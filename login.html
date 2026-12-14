@@ -86,6 +86,7 @@ form.addEventListener("submit", async (event) => {
     status.textContent = "Login successful. Your secure session is active. Dashboard setup is the next step.";
     status.className = "note ok";
     button.textContent = "✓ Signed in";
+    setTimeout(() => location.replace("index.html"), 500);
   } catch (error) {
     status.textContent = error?.message || "Unable to sign in. Please try again.";
     status.className = "note error";
