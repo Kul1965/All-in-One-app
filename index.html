@@ -2591,32 +2591,30 @@ create policy "Public access" on shop_state for all using (true) with check (tru
         const finalPrice = getSellingPriceAfterDiscount(p);
         const unitProfit = (finalPrice - Number(p.cost || 0)).toFixed(0);
         return `
-          <div class="card-3d p-3.5 space-y-2.5">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[10px] font-mono-num bg-emerald-950 px-2 py-0.5 rounded text-emerald-300 border border-emerald-700">${p.code}</span>
-                  <span class="text-[10px] text-emerald-400">${p.category || 'General'} • GST ${p.gstRate || 0}%</span>
-                </div>
-                <h3 class="font-extrabold text-sm text-white mt-1">${p.name}</h3>
-              </div>
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold ${Number(p.stock) <= 5 ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-emerald-500/20 text-emerald-300'}">
+          <div class="card-3d p-3.5 sm:p-4 space-y-3 w-full min-w-0 overflow-hidden">
+            <div class="flex items-center justify-between gap-2 min-w-0">
+              <span class="text-[10px] font-mono-num bg-emerald-950 px-2.5 py-1 rounded-lg text-emerald-300 border border-emerald-700 shrink-0">${p.code}</span>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold whitespace-nowrap shrink-0 ${Number(p.stock) <= 5 ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-emerald-500/20 text-emerald-300'}">
                 Bacha: ${p.stock}
               </span>
             </div>
-
-            <div class="grid grid-cols-4 gap-1.5 bg-[#051e16] p-2 rounded-xl text-center text-[11px]">
-              <div><span class="text-emerald-400 block text-[9px]">Kharid</span><strong class="font-mono-num">Rs ${p.cost}</strong></div>
-              <div><span class="text-emerald-400 block text-[9px]">Bechne Rate</span><strong class="font-mono-num text-[#f5b921]">Rs ${finalPrice}</strong></div>
-              <div><span class="text-emerald-400 block text-[9px]">Profit/pc</span><strong class="font-mono-num text-emerald-400">+Rs ${unitProfit}</strong></div>
-              <div><span class="text-emerald-400 block text-[9px]">Bikri</span><strong class="font-mono-num">${p.sold || 0} sold</strong></div>
+            <div class="min-w-0">
+              <div class="text-[11px] leading-snug text-emerald-300 break-words">${p.category || 'General'} • GST ${p.gstRate || 0}%</div>
+              <h3 class="font-extrabold text-base sm:text-lg text-white mt-1.5 leading-snug break-words">${p.name}</h3>
             </div>
 
-            <div class="flex items-center justify-between pt-1">
-              <span class="text-[10px] text-amber-300 font-semibold">${p.offerTag ? '🏷️ ' + p.offerTag : ''}</span>
-              <div class="flex gap-2">
-                <button onclick="openProductQr('${p.id}')" class="pill-dark px-2.5 py-1 rounded-lg text-[11px]">📷 QR</button>
-                <button onclick="restockProduct('${p.id}')" class="pill-gold px-2.5 py-1 rounded-lg text-[11px]">+ Stock</button>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 bg-[#051e16] p-3 rounded-xl text-center">
+              <div class="min-w-0"><span class="text-emerald-400 block text-[10px]">Kharid</span><strong class="font-mono-num text-sm block mt-1 break-words">Rs ${p.cost}</strong></div>
+              <div class="min-w-0"><span class="text-emerald-400 block text-[10px]">Bechne Rate</span><strong class="font-mono-num text-sm text-[#f5b921] block mt-1 break-words">Rs ${finalPrice}</strong></div>
+              <div class="min-w-0"><span class="text-emerald-400 block text-[10px]">Profit/pc</span><strong class="font-mono-num text-sm text-emerald-400 block mt-1 break-words">+Rs ${unitProfit}</strong></div>
+              <div class="min-w-0"><span class="text-emerald-400 block text-[10px]">Bikri</span><strong class="font-mono-num text-sm block mt-1 break-words">${p.sold || 0} sold</strong></div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 min-w-0">
+              <span class="text-[11px] text-amber-300 font-semibold min-w-0 break-words">${p.offerTag ? '🏷️ ' + p.offerTag : ''}</span>
+              <div class="flex gap-2 shrink-0">
+                <button onclick="openProductQr('${p.id}')" class="pill-dark px-3 py-2 rounded-lg text-xs">📷 QR</button>
+                <button onclick="restockProduct('${p.id}')" class="pill-gold px-3 py-2 rounded-lg text-xs">+ Stock</button>
               </div>
             </div>
           </div>
