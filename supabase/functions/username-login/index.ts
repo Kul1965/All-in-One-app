@@ -27,7 +27,10 @@ Deno.serve(async (req: Request) => {
     const body = await req.json();
     const username = String(body?.username ?? "").trim().toLowerCase();
     const password = String(body?.password ?? "");
-    if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username) || password.length < 1 || password.length > 256) {
+    if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)) {
+      return new Response(JSON.stringify({ error: "Invalid username or password" }), { status: 400, headers: { ...headers, "Content-Type": "application/json" } });
+    }
+    if (body?.action !== "resend_confirmation" && (password.length < 1 || password.length > 256)) {
       return new Response(JSON.stringify({ error: "Invalid username or password" }), { status: 400, headers: { ...headers, "Content-Type": "application/json" } });
     }
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
