@@ -65,7 +65,7 @@ async function init(){
     if(authCheck.error){
       const message=authCheck.error.message||"";
       if(/invalid jwt|unrecognized jwt kid|bad_jwt/i.test(message)){
-        cloud.textContent="☁ Old/invalid login token — signing in again…";
+        document.getElementById("cloudStatusText").textContent="RE-AUTHENTICATING";document.getElementById("cloudStatusHint").textContent="PLEASE WAIT";
         await supabase.auth.signOut({scope:"local"});
         location.replace("login.html?reason=session");
         return;
@@ -81,10 +81,10 @@ async function init(){
     if(!profileCheck.data){document.getElementById("cloudStatusText").textContent="PROFILE CHECK";showToast("Login is valid, but this account has no All-in-One profile yet.");return}
     const adminName=profileCheck.data.full_name||profileCheck.data.username||user.email||"Super Admin";
     document.getElementById("adminLine").textContent="SUPER ADMIN: "+adminName+" · ONLINE";
-    cloud.textContent="☁ Cloud: Live";
+    document.getElementById("cloudStatusText").textContent="CLOUD LIVE";document.getElementById("cloudStatusHint").textContent="SECURE SYNC ACTIVE";
   }catch(e){
     const message=e?.message||"Unknown error";
-    document.getElementById("cloudStatusText").textContent="CLOUD ERROR";
+    document.getElementById("cloudStatusText").textContent="CLOUD ERROR";document.getElementById("cloudStatusHint").textContent="TAP REFRESH TO RETRY";
     showToast(message);
   }
 }
