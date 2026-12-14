@@ -33,6 +33,19 @@ Deno.serve(async (req: Request) => {
     const admin = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data: profile } = await admin.from("platform_profiles").select("auth_email").eq("username", username).maybeSingle();
     const authClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+    if (body?.action === "resend_confirmation") {
+      if (profile?.auth_email) {
+        const { error: resendError } = await authClient.auth.resend({
+          type: "signup",
+          email: profile.auth_email,
+          options: { emailRedirectTo: "https://kul1965.github.io/All-in-One-app/" },
+        });
+        if (resendError) throw resendError;
+      }
+      return new Response(JSON.stringify({ message: "Confirmation email request processed. Check your inbox and use the newest message." }), {
+        status: 200, headers: { ...headers, "Content-Type": "application/json" },
+      });
+    }
     const { data, error } = await authClient.auth.signInWithPassword({
       email: profile?.auth_email ?? "unknown-account@invalid.allinone-app",
       password,
