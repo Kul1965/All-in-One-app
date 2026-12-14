@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06251d">
+<title>All-in-One-app | Secure Login</title>
+<style>
+:root{color-scheme:dark;--bg:#041a14;--panel:#0d382b;--panel2:#08291f;--green:#18c997;--gold:#f2bd42;--muted:#a6c8bb;--line:#17664f}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,#14533e 0%,#06251d 48%,#03130f 100%);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#f4f8f4}
+.login{width:min(100%,440px);padding:28px 23px;border:1px solid #a58a3e;border-radius:28px;background:linear-gradient(145deg,#104534,#08291f 75%);box-shadow:0 24px 60px #0008}
+.logo{width:70px;height:70px;margin:0 auto 16px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(145deg,#21d6a2,#0b9875);color:#03251c;font-size:24px;font-weight:950;box-shadow:0 7px 0 #07523f}
+h1{text-align:center;color:var(--gold);font-size:clamp(25px,7vw,32px);margin:0;letter-spacing:.2px}
+.sub{text-align:center;color:var(--muted);margin:8px 0 26px;line-height:1.5}
+label{display:block;margin:16px 0 7px;color:#a9e5ce;font-weight:750;font-size:14px}
+input{width:100%;min-height:54px;border:1px solid var(--line);border-radius:15px;background:#031b14;color:#fff;padding:0 15px;font-size:16px;outline:none}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
+.password{display:flex;gap:8px}.password input{flex:1;min-width:0}.eye{border:1px solid var(--line);border-radius:14px;background:#0b3b2d;color:#d9f7e9;padding:0 14px;font-size:18px}
+.submit{width:100%;min-height:55px;margin-top:23px;border:0;border-radius:16px;background:linear-gradient(100deg,#f4cb55,#e7a91e);color:#211803;font-size:17px;font-weight:900;box-shadow:0 6px 0 #80580b;cursor:pointer}
+.submit:disabled{opacity:.65;cursor:wait}.note{min-height:42px;margin:17px 0 0;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}.note.error{color:#ff9a9a}.note.ok{color:#70e6b9}
+.footer{text-align:center;color:#79a998;font-size:12px;margin-top:22px}
+</style>
+</head>
+<body>
+<main class="login">
+  <div class="logo">AI</div>
+  <h1>All-in-One-app</h1>
+  <p class="sub">One platform. Many businesses. Secure access.</p>
+  <form id="loginForm" autocomplete="on">
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="30" placeholder="Enter your username" required>
+    <label for="password">Password</label>
+    <div class="password">
+      <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" placeholder="Enter your password" required>
+      <button class="eye" type="button" id="togglePassword" aria-label="Show password">◉</button>
+    </div>
+    <button class="submit" id="loginButton" type="submit">🔐 Secure Login</button>
+    <p class="note" id="status" role="status" aria-live="polite">Use the username and password created for your All-in-One account.</p>
+  </form>
+  <div class="footer">Protected by Supabase Authentication</div>
+</main>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
+
+const SUPABASE_URL = "https://afqobtagblejkefbywea.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao";
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+
+const form = document.getElementById("loginForm");
+const usernameInput = document.getElementById("username");
+const passwordInput = document.getElementById("password");
+const button = document.getElementById("loginButton");
+const status = document.getElementById("status");
+
+document.getElementById("togglePassword").addEventListener("click", () => {
+  const visible = passwordInput.type === "password";
+  passwordInput.type = visible ? "text" : "password";
+  document.getElementById("togglePassword").setAttribute("aria-label", visible ? "Hide password" : "Show password");
+});
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const username = usernameInput.value.trim().toLowerCase();
+  const password = passwordInput.value;
+  if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)) {
+    status.textContent = "Username 3–30 characters ka hona chahiye.";
+    status.className = "note error";
+    return;
+  }
+  button.disabled = true;
+  button.textContent = "Checking account…";
+  status.textContent = "Securely signing in…";
+  status.className = "note";
+  try {
+    const { data, error } = await supabase.functions.invoke("username-login", {
+      body: { username, password }
+    });
+    if (error || !data?.session) throw new Error(data?.error || "Invalid username or password");
+    const { error: sessionError } = await supabase.auth.setSession({
+      access_token: data.session.access_token,
+      refresh_token: data.session.refresh_token
+    });
+    if (sessionError) throw sessionError;
+    status.textContent = "Login successful. Your secure session is active. Dashboard setup is the next step.";
+    status.className = "note ok";
+    button.textContent = "✓ Signed in";
+  } catch (error) {
+    status.textContent = error?.message || "Unable to sign in. Please try again.";
+    status.className = "note error";
+    button.disabled = false;
+    button.textContent = "🔐 Secure Login";
+  }
+});
+</script>
+</body>
+</html>
