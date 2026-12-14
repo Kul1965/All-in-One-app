@@ -43,7 +43,7 @@ main{max-width:1100px;margin:auto;padding:20px 16px}.welcome{display:flex;align-
 <nav class="bottom"><button class="active" data-target="home"><b>⌂</b>Home</button><button data-target="business"><b>🏢</b>Business</button><button data-target="operations"><b>⚙</b>Work</button><button data-target="management"><b>📊</b>Reports</button><button id="bottomAccount"><b>♙</b>Account</button></nav><div id="toast" role="status" aria-live="polite"></div>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
-const supabase=createClient("https://afqobtagblejkefbywea.supabase.co","sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const supabase=createClient("https://afqobtagblejkefbywea.supabase.co","sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",{auth:{storageKey:"all-in-one-app-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const toast=document.getElementById("toast");let toastTimer;
 function showToast(s){toast.textContent=s;toast.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.style.display="none",2600)}
 function tick(){const d=new Date();document.getElementById("clock").textContent=d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});document.getElementById("date").textContent=d.toLocaleDateString([],{day:"2-digit",month:"short",year:"numeric"})}tick();setInterval(tick,30000);
