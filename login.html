@@ -46,7 +46,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
 const SUPABASE_URL = "https://afqobtagblejkefbywea.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  auth: { storageKey: "all-in-one-app-auth-v1", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
 
 const form = document.getElementById("loginForm");
