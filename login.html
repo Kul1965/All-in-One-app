@@ -101,9 +101,13 @@ form.addEventListener("submit", async (event) => {
   status.textContent = "Securely signing in…";
   status.className = "note";
   try {
-    const { data, error } = await supabase.functions.invoke("username-login", {
+    const request = supabase.functions.invoke("username-login", {
       body: { username, password }
     });
+    const timeout = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error("Server response mein der ho rahi hai. Network check karke dobara try karein.")), 15000)
+    );
+    const { data, error } = await Promise.race([request, timeout]);
     if (error || !data?.session) throw new Error(data?.error || "Invalid username or password");
     const { error: sessionError } = await supabase.auth.setSession({
       access_token: data.session.access_token,
