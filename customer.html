@@ -16,19 +16,28 @@ main{width:min(100%,760px);margin:auto}.brand{display:flex;align-items:center;ga
   <header class="brand"><div class="logo">AI</div><div><h1>Customer Portal</h1><p>Secure account · Direct business support</p></div></header>
   <section id="storePanel" class="panel"><div class="topline"><div><h2 id="storeName">Loading store…</h2><p class="muted" id="storeType">Checking this business store.</p></div><span class="tag">OFFICIAL STORE</span></div></section>
   <section id="authPanel" class="panel">
-    <h2>Sign in or create account</h2>
-    <p class="muted">Email verification milega. Agar email mein 6-digit code aaye to yahan enter karein; agar sign-in link aaye to email wala link click karein. Dono tareeqon se account isi business se securely link hoga.</p>
-    <div class="field"><label for="customerName">Your name</label><input id="customerName" maxlength="100" autocomplete="name" placeholder="Full name"></div>
-    <div class="field"><label for="customerEmail">Email address</label><input id="customerEmail" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required></div>
-    <div class="field"><label for="customerPhone">Phone (optional)</label><input id="customerPhone" type="tel" maxlength="30" autocomplete="tel" placeholder="+country code and number"></div>
-    <div class="field"><label for="customerAddress">Delivery address (optional)</label><textarea id="customerAddress" rows="2" maxlength="500" autocomplete="street-address" placeholder="Your address"></textarea></div>
-    <button id="sendCode" class="primary wide">✉ Send verification code</button>
-    <div id="otpArea" class="hidden"><div class="field"><label for="otpCode">Email verification code</label><input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Enter code from email"></div><button id="verifyCode" class="primary wide">Verify & open my account</button></div>
+    <h2>Customer account</h2>
+    <p class="muted">Email ya OTP ki zaroorat nahi. Mobile number aur apna password use karke register ya sign in karein. Naya account admin approval ke baad active hoga.</p>
+    <div class="row" style="margin:14px 0"><button id="modeLogin" class="secondary" type="button">Sign in</button><button id="modeRegister" class="primary" type="button">New registration</button></div>
+    <div id="registerFields" class="hidden">
+      <div class="field"><label for="customerName">Your name</label><input id="customerName" maxlength="100" autocomplete="name" placeholder="Full name"></div>
+      <div class="field"><label for="customerAddress">Address</label><textarea id="customerAddress" rows="2" maxlength="500" autocomplete="street-address" placeholder="Your address"></textarea></div>
+    </div>
+    <div class="field"><label for="customerPhone">Mobile number (with country code)</label><input id="customerPhone" type="tel" maxlength="20" autocomplete="tel" placeholder="+91 98765 43210"></div>
+    <div class="field"><label for="customerPassword">Password</label><input id="customerPassword" type="password" minlength="8" maxlength="72" autocomplete="current-password" placeholder="At least 8 characters"></div>
+    <button id="loginCustomer" class="primary wide" type="button">Sign in</button>
+    <button id="registerCustomer" class="primary wide hidden" type="button">Create account</button>
     <p id="authStatus" class="status" role="status" aria-live="polite"></p>
+  </section>
+  <section id="pendingPanel" class="panel hidden">
+    <h2 id="pendingTitle">Approval pending</h2>
+    <p id="pendingMessage" class="muted">Your registration has been sent to the business admin. Your customer dashboard and Messenger will open after approval.</p>
+    <div class="row"><button id="checkApproval" class="primary" type="button">Check approval</button><button id="pendingSignOut" class="secondary" type="button">Sign out</button></div>
+    <p id="pendingStatus" class="status" role="status" aria-live="polite"></p>
   </section>
   <section id="dashboardPanel" class="panel hidden">
     <div class="topline"><div><h2 id="welcomeName">Welcome</h2><p class="muted">Your customer account and private support inbox.</p></div><button id="signOut" class="secondary">Sign out</button></div>
-    <div class="stats"><div class="stat"><small>Customer account</small><b id="customerStatus">Active</b></div><div class="stat"><small>Unread replies</small><b id="unreadCount">0</b></div></div>
+    <div class="stats"><div class="stat"><small>Customer account</small><b id="customerStatus">Approved</b></div><div class="stat"><small>Unread replies</small><b id="unreadCount">0</b></div></div>
     <div class="row"><button id="copyStoreLink" class="secondary">Copy store link</button><button id="newChat" class="primary">＋ Message admin</button></div>
     <p class="muted">Messages go only to this business's authorised admin/staff inbox. OTP codes are never sent through chat.</p>
   </section>
@@ -41,7 +50,7 @@ main{width:min(100%,760px);margin:auto}.brand{display:flex;align-items:center;ga
     </div>
     <p id="chatStatus" class="status" role="status" aria-live="polite"></p>
   </section>
-  <p class="foot">Protected by Supabase Authentication and business-level access policies.</p>
+  <p class="foot">Mobile + password login · Admin approval · Business-level access policies.</p>
 </main>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
@@ -50,7 +59,7 @@ const SUPABASE_KEY="sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao";
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:"aio-customer-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const params=new URLSearchParams(location.search),slug=(params.get("business")||"").trim();
 const $=id=>document.getElementById(id);
-let business=null,customer=null,user=null,conversations=[],activeConversation=null,channel=null,emailPending="";
+let business=null,customer=null,user=null,conversations=[],activeConversation=null,channel=null,authMode="login";
 function status(id,message,type=""){const el=$(id);el.textContent=message;el.className="status "+type;}
 function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function show(id,on){$(id).classList.toggle("hidden",!on);}
@@ -62,33 +71,69 @@ async function loadBusiness(){
  business=data[0];$("storeName").textContent=business.business_name;$("storeType").textContent=business.business_type+" · Customer support and account";
  $("chatBusinessName").textContent=business.business_name+" · Admin support";
 }
-async function sendCode(){
- const email=$("customerEmail").value.trim().toLowerCase(),name=$("customerName").value.trim();
- if(!business)throw new Error("Store not available.");
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error("Valid email address enter karein.");
- if(name.length<2)throw new Error("Please enter your name.");
- $("sendCode").disabled=true;status("authStatus","Sending secure email code…");
- try{
-  localStorage.setItem("aio-customer-draft-"+slug,JSON.stringify({name,phone:$("customerPhone").value.trim(),address:$("customerAddress").value.trim(),email}));
-  const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.href}});
-  if(error)throw error;
-  emailPending=email;show("otpArea",true);status("authStatus","Email verification sent. Inbox/spam check karein. 6-digit code ho to enter karein; sign-in link ho to us par click karein.","ok");
- }finally{$("sendCode").disabled=false;}
+function setAuthMode(mode){
+ authMode=mode;const registering=mode==="register";
+ show("registerFields",registering);show("loginCustomer",!registering);show("registerCustomer",registering);
+ $("modeLogin").className=registering?"secondary":"primary";
+ $("modeRegister").className=registering?"primary":"secondary";
+ $("customerPassword").setAttribute("autocomplete",registering?"new-password":"current-password");
+ status("authStatus",registering?"Naya account banayein. Admin approval ke baad dashboard khulega.":"Apne mobile number aur password se sign in karein.");
 }
-async function verifyCode(){
- const token=$("otpCode").value.trim();
- if(!emailPending||token.length<6)throw new Error("Email se mila verification code enter karein.");
- $("verifyCode").disabled=true;status("authStatus","Verifying code and linking customer account…");
- try{
-  const {data,error}=await supabase.auth.verifyOtp({email:emailPending,token,type:"email"});
-  if(error)throw error;
-  user=data.user;if(!user)throw new Error("Verification succeeded but user session was not returned.");
-  const linked=await supabase.rpc("customer_portal_register",{p_business_slug:slug,p_name:$("customerName").value.trim(),p_phone:$("customerPhone").value.trim()||null,p_address:$("customerAddress").value.trim()||null});
-  if(linked.error)throw linked.error;
-  customer=linked.data?.[0];if(!customer)throw new Error("Customer profile could not be linked.");localStorage.removeItem("aio-customer-draft-"+slug);
-  show("authPanel",false);show("dashboardPanel",true);$("welcomeName").textContent="Welcome, "+customer.customer_name;
+function normalisePhone(value){return String(value||"").trim().replace(/[^\d+]/g,"");}
+async function finishCustomerLogin(){
+ const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
+ if(sessionError)throw sessionError;
+ user=sessionData.session?.user||user;
+ if(!user)throw new Error("Login session not found.");
+ const phone=user.phone||normalisePhone($("customerPhone").value);
+ const name=$("customerName")?.value.trim()||user.user_metadata?.full_name||"";
+ const address=$("customerAddress")?.value.trim()||"";
+ const linked=await supabase.rpc("customer_portal_register_phone",{p_business_slug:slug,p_name:name,p_phone:phone,p_address:address||null});
+ if(linked.error)throw linked.error;
+ customer=linked.data?.[0];if(!customer)throw new Error("Customer profile could not be loaded.");
+ if(customer.portal_status==="approved"){
+  show("authPanel",false);show("pendingPanel",false);show("dashboardPanel",true);
+  $("welcomeName").textContent="Welcome, "+customer.customer_name;$("customerStatus").textContent="Approved";
   await loadConversations();
- }finally{$("verifyCode").disabled=false;}
+ }else{
+  show("authPanel",false);show("dashboardPanel",false);show("chatPanel",false);show("pendingPanel",true);
+  $("pendingTitle").textContent=customer.portal_status==="rejected"?"Registration not approved":"Approval pending";
+  $("pendingMessage").textContent=customer.portal_status==="rejected"?"The business admin has not approved this account. Please contact the business directly.":"Your registration has been sent to the business admin. Your customer dashboard and Messenger will open after approval.";
+  status("pendingStatus",customer.portal_status==="rejected"?"Please contact the business admin.":"You can check again after the admin reviews your registration.","ok");
+ }
+}
+async function registerCustomer(){
+ if(!business)throw new Error("Store not available.");
+ const phone=normalisePhone($("customerPhone").value),name=$("customerName").value.trim(),password=$("customerPassword").value;
+ if(name.length<2)throw new Error("Please enter your name.");
+ if(!/^\+[1-9]\d{7,14}$/.test(phone))throw new Error("Mobile number country code ke saath likhein, jaise +919876543210.");
+ if(password.length<8)throw new Error("Password kam se kam 8 characters ka hona chahiye.");
+ $("registerCustomer").disabled=true;status("authStatus","Creating your customer account…");
+ try{
+  const {data,error}=await supabase.auth.signUp({phone,password,options:{data:{full_name:name,account_type:"customer"}}});
+  if(error)throw error;
+  if(!data.session){
+   status("authStatus","Supabase phone confirmation abhi ON hai. Bina OTP ke chalane ke liye Supabase Dashboard → Authentication → Providers → Phone mein Confirm phone OFF karna hoga. Account bana hai, lekin session nahi mila.","error");
+   return;
+  }
+  user=data.user;await finishCustomerLogin();
+ }finally{$("registerCustomer").disabled=false;}
+}
+async function loginCustomer(){
+ if(!business)throw new Error("Store not available.");
+ const phone=normalisePhone($("customerPhone").value),password=$("customerPassword").value;
+ if(!/^\+[1-9]\d{7,14}$/.test(phone))throw new Error("Mobile number country code ke saath likhein, jaise +919876543210.");
+ if(!password)throw new Error("Password enter karein.");
+ $("loginCustomer").disabled=true;status("authStatus","Signing in…");
+ try{
+  const {data,error}=await supabase.auth.signInWithPassword({phone,password});
+  if(error)throw error;user=data.user;await finishCustomerLogin();
+ }finally{$("loginCustomer").disabled=false;}
+}
+async function checkApproval(){
+ if(!user)throw new Error("Please sign in again.");
+ $("checkApproval").disabled=true;status("pendingStatus","Checking account approval…");
+ try{await finishCustomerLogin();}finally{$("checkApproval").disabled=false;}
 }
 async function loadConversations(){
  const {data,error}=await supabase.from("customer_conversations").select("id,subject,status,last_message_at,created_at").eq("business_id",business.business_id).eq("customer_user_id",user.id).order("last_message_at",{ascending:false});
@@ -125,20 +170,33 @@ async function sendMessage(event){
  }finally{btn.disabled=false;}
 }
 async function restoreSession(){
- const draftRaw=localStorage.getItem("aio-customer-draft-"+slug);if(draftRaw){try{const draft=JSON.parse(draftRaw);$("customerName").value=draft.name||"";$("customerEmail").value=draft.email||"";$("customerPhone").value=draft.phone||"";$("customerAddress").value=draft.address||"";}catch(e){localStorage.removeItem("aio-customer-draft-"+slug);}}
  const {data,error}=await supabase.auth.getSession();if(error||!data.session||!business)return;
- user=data.session.user;const {data:linked,error:linkError}=await supabase.rpc("customer_portal_register",{p_business_slug:slug,p_name:$("customerName").value.trim()||null,p_phone:$("customerPhone").value.trim()||null,p_address:$("customerAddress").value.trim()||null});
- if(linkError){status("authStatus","Enter your name and verify your email to connect this store account.");return;}
- customer=linked?.[0];if(customer){localStorage.removeItem("aio-customer-draft-"+slug);show("authPanel",false);show("dashboardPanel",true);$("welcomeName").textContent="Welcome, "+customer.customer_name;await loadConversations();}
+ user=data.session.user;
+ const {data:rows,error:lookupError}=await supabase.from("customers").select("id,name,phone,address,portal_status").eq("business_id",business.business_id).eq("auth_user_id",user.id).limit(1);
+ if(lookupError)throw lookupError;
+ if(!rows?.length){status("authStatus","Please sign in or complete registration for this store.");return;}
+ const row=rows[0];customer={customer_id:row.id,customer_name:row.name,customer_phone:row.phone,customer_address:row.address,portal_status:row.portal_status};
+ if(row.portal_status==="approved"){
+  show("authPanel",false);show("dashboardPanel",true);$("welcomeName").textContent="Welcome, "+row.name;$("customerStatus").textContent="Approved";await loadConversations();
+ }else{
+  show("authPanel",false);show("pendingPanel",true);
+  $("pendingTitle").textContent=row.portal_status==="rejected"?"Registration not approved":"Approval pending";
+  $("pendingMessage").textContent=row.portal_status==="rejected"?"The business admin has not approved this account. Please contact the business directly.":"Your registration is waiting for admin approval. Dashboard and Messenger will open after approval.";
+ }
 }
-$("sendCode").addEventListener("click",async()=>{try{await sendCode()}catch(e){status("authStatus",e.message||"Could not send code.","error");}});
-$("verifyCode").addEventListener("click",async()=>{try{await verifyCode()}catch(e){status("authStatus",e.message||"Could not verify code.","error");}});
+$("modeLogin").addEventListener("click",()=>setAuthMode("login"));
+$("modeRegister").addEventListener("click",()=>setAuthMode("register"));
+$("loginCustomer").addEventListener("click",async()=>{try{await loginCustomer()}catch(e){status("authStatus",e.message||"Sign in failed.","error");}});
+$("registerCustomer").addEventListener("click",async()=>{try{await registerCustomer()}catch(e){status("authStatus",e.message||"Registration failed.","error");}});
+$("checkApproval").addEventListener("click",async()=>{try{await checkApproval()}catch(e){status("pendingStatus",e.message||"Could not check approval.","error");}});
+$("pendingSignOut").addEventListener("click",async()=>{await supabase.auth.signOut();location.reload();});
 $("newChat").addEventListener("click",async()=>{try{await startConversation();}catch(e){status("chatStatus",e.message||"Could not start chat.","error");}});
 $("backChats").addEventListener("click",()=>{show("threadArea",false);activeConversation=null;renderChatList();});
 $("messageForm").addEventListener("submit",async e=>{try{await sendMessage(e)}catch(err){status("chatStatus",err.message||"Message not sent.","error");}});
 $("signOut").addEventListener("click",async()=>{if(channel)await supabase.removeChannel(channel);await supabase.auth.signOut();location.reload();});
 $("copyStoreLink").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);status("chatStatus","Store link copied. Share it with your customers.","ok");}catch{status("chatStatus","Copy failed. Please copy the browser address manually.","error");}});
 await loadBusiness();
+setAuthMode("login");
 try{await restoreSession();}catch(e){status("authStatus",e.message||"Unable to restore customer session.","error");}
 </script>
 </body>
