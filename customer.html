@@ -77,9 +77,8 @@ function setAuthMode(mode){
  $("modeLogin").className=registering?"secondary":"primary";
  $("modeRegister").className=registering?"primary":"secondary";
  $("customerPassword").setAttribute("autocomplete",registering?"new-password":"current-password");
- status("authStatus",registering?"Naya account banayein. Admin approval ke baad dashboard khulega.":"Apne mobile number aur password se sign in karein.");
+ status("authStatus",registering?"Naya username aur password banayein. Admin approval ke baad dashboard khulega.":"Apne username aur password se sign in karein.");
 }
-function normalisePhone(value){return String(value||"").trim().replace(/[^\d+]/g,"");}
 async function finishCustomerLogin(){
  const {data:sessionData,error:sessionError}=await supabase.auth.getSession();
  if(sessionError)throw sessionError;
@@ -104,9 +103,9 @@ async function finishCustomerLogin(){
 }
 async function registerCustomer(){
  if(!business)throw new Error("Store not available.");
- const phone=normalisePhone($("customerPhone").value),name=$("customerName").value.trim(),password=$("customerPassword").value;
+ const username=String($("customerUsername").value||"").trim().toLowerCase(),name=$("customerName").value.trim(),password=$("customerPassword").value;
  if(name.length<2)throw new Error("Please enter your name.");
- if(!/^\+[1-9]\d{7,14}$/.test(phone))throw new Error("Mobile number country code ke saath likhein, jaise +919876543210.");
+ if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username))throw new Error("Username 3-30 characters ka ho: letters, numbers, dot, underscore ya hyphen.");
  if(password.length<8)throw new Error("Password kam se kam 8 characters ka hona chahiye.");
  $("registerCustomer").disabled=true;status("authStatus","Creating your customer account…");
  try{
@@ -122,8 +121,8 @@ async function registerCustomer(){
 }
 async function loginCustomer(){
  if(!business)throw new Error("Store not available.");
- const phone=normalisePhone($("customerPhone").value),password=$("customerPassword").value;
- if(!/^\+[1-9]\d{7,14}$/.test(phone))throw new Error("Mobile number country code ke saath likhein, jaise +919876543210.");
+ const username=String($("customerUsername").value||"").trim().toLowerCase(),password=$("customerPassword").value;
+ if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username))throw new Error("Username 3-30 characters ka ho: letters, numbers, dot, underscore ya hyphen.");
  if(!password)throw new Error("Password enter karein.");
  $("loginCustomer").disabled=true;status("authStatus","Signing in…");
  try{
