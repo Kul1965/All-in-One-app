@@ -92,6 +92,7 @@ async function verifyCode(){
 async function loadConversations(){
  const {data,error}=await supabase.from("customer_conversations").select("id,subject,status,last_message_at,created_at").eq("business_id",business.business_id).eq("customer_user_id",user.id).order("last_message_at",{ascending:false});
  if(error)throw error;conversations=data||[];
+ if(!channel){channel=supabase.channel("customer-portal-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"customer_messages"},async payload=>{try{await loadConversations();if(activeConversation&&payload.new?.conversation_id===activeConversation)await openConversation(activeConversation);}catch(e){console.warn("Customer messenger refresh failed",e);}}).subscribe();}
  const ids=conversations.map(x=>x.id);let unread=[];
  if(ids.length){const u=await supabase.from("customer_messages").select("id,conversation_id").in("conversation_id",ids).neq("sender_id",user.id).is("read_at",null);if(u.error)throw u.error;unread=u.data||[];}
  $("unreadCount").textContent=String(unread.length);
