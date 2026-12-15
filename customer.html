@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06251d">
+<title>Customer Portal | All-in-One-app</title>
+<style>
+:root{color-scheme:dark;--bg:#031b14;--panel:#0b3829;--panel2:#06271d;--gold:#f4c342;--mint:#a9dfca;--line:#34785d;--muted:#91bca9}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 10% 0%,#15543c,transparent 42%),var(--bg);color:#f3faf5;font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:18px 14px 40px}
+main{width:min(100%,760px);margin:auto}.brand{display:flex;align-items:center;gap:12px;margin:5px 0 18px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#ffe77c,#e9ad20);display:grid;place-items:center;color:#2d2105;font-weight:1000;font-size:20px;box-shadow:0 4px 0 #8d5d0a}.brand h1{font-size:19px;color:var(--gold);margin:0}.brand p{margin:3px 0 0;color:var(--muted);font-size:12px}.panel{border:1px solid #4b8e6d;border-radius:22px;padding:18px;background:linear-gradient(145deg,#104332,#06251c);box-shadow:0 14px 34px #0005;margin:12px 0}.panel h2{color:var(--gold);margin:0 0 7px;font-size:22px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:12px;font-weight:800;color:#a9e8ce}.field input,.field textarea{width:100%;border:1px solid var(--line);border-radius:13px;background:#031f17;color:#fff;padding:13px;font:inherit;font-size:15px;outline:none}.field input:focus,.field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2c94c22}.primary,.secondary{border-radius:13px;padding:13px 16px;font-weight:900;font-size:14px;cursor:pointer}.primary{border:1px solid #ffe48b;background:linear-gradient(110deg,#ffe77c,#e9ad20);color:#2d2105;box-shadow:0 4px 0 #8d5d0a}.secondary{border:1px solid #438667;background:#0b3a2b;color:#d5f4e7}.primary:disabled{opacity:.55}.wide{width:100%}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.hidden{display:none!important}.status{min-height:22px;color:#a9dfca;font-size:13px;margin:12px 0 0;line-height:1.5}.status.error{color:#ffaaa0}.status.ok{color:#7ce5b8}.topline{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}.tag{border:1px solid #997b2e;border-radius:999px;padding:6px 10px;color:#ffdf7b;font-size:11px;font-weight:850}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:14px 0}.stat{padding:12px;border:1px solid #327456;border-radius:15px;background:#082c20}.stat small{display:block;color:var(--muted);font-size:11px}.stat b{display:block;color:#ffe17a;font-size:21px;margin-top:3px}.chat-list{display:grid;gap:8px}.chat-item{width:100%;text-align:left;border:1px solid #2b684e;border-radius:13px;padding:12px;background:#08271d;color:#effff6}.chat-item.active{border-color:var(--gold);background:#104332}.chat-item small{display:block;color:#9fc8b7;margin-top:4px}.messages{height:min(48vh,470px);min-height:220px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:10px;background:#041f17;border:1px solid #2b684e;border-radius:14px}.bubble{max-width:88%;padding:10px 12px;border-radius:14px;background:#123e2e;align-self:flex-start;overflow-wrap:anywhere}.bubble.mine{background:#285b3c;align-self:flex-end}.bubble p{margin:0;white-space:pre-wrap}.bubble small{display:block;color:#a9cdbb;font-size:10px;margin-top:6px}.composer{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:10px}.composer textarea{min-width:0;min-height:48px;max-height:130px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:#031f17;color:#fff;padding:11px;font:inherit}.foot{color:#759f8d;text-align:center;font-size:11px;margin:18px 0}@media(min-width:650px){body{padding-top:28px}.panel{padding:22px}.dashboard-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:12px;align-items:start}}
+</style>
+</head>
+<body>
+<main>
+  <header class="brand"><div class="logo">AI</div><div><h1>Customer Portal</h1><p>Secure account · Direct business support</p></div></header>
+  <section id="storePanel" class="panel"><div class="topline"><div><h2 id="storeName">Loading store…</h2><p class="muted" id="storeType">Checking this business store.</p></div><span class="tag">OFFICIAL STORE</span></div></section>
+  <section id="authPanel" class="panel">
+    <h2>Sign in or create account</h2>
+    <p class="muted">Email par one-time verification code aayega. Verify hone ke baad aapka account isi business ke customer record se securely link hoga.</p>
+    <div class="field"><label for="customerName">Your name</label><input id="customerName" maxlength="100" autocomplete="name" placeholder="Full name"></div>
+    <div class="field"><label for="customerEmail">Email address</label><input id="customerEmail" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required></div>
+    <div class="field"><label for="customerPhone">Phone (optional)</label><input id="customerPhone" type="tel" maxlength="30" autocomplete="tel" placeholder="+country code and number"></div>
+    <div class="field"><label for="customerAddress">Delivery address (optional)</label><textarea id="customerAddress" rows="2" maxlength="500" autocomplete="street-address" placeholder="Your address"></textarea></div>
+    <button id="sendCode" class="primary wide">✉ Send verification code</button>
+    <div id="otpArea" class="hidden"><div class="field"><label for="otpCode">Email verification code</label><input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Enter code from email"></div><button id="verifyCode" class="primary wide">Verify & open my account</button></div>
+    <p id="authStatus" class="status" role="status" aria-live="polite"></p>
+  </section>
+  <section id="dashboardPanel" class="panel hidden">
+    <div class="topline"><div><h2 id="welcomeName">Welcome</h2><p class="muted">Your customer account and private support inbox.</p></div><button id="signOut" class="secondary">Sign out</button></div>
+    <div class="stats"><div class="stat"><small>Customer account</small><b id="customerStatus">Active</b></div><div class="stat"><small>Unread replies</small><b id="unreadCount">0</b></div></div>
+    <div class="row"><button id="copyStoreLink" class="secondary">Copy store link</button><button id="newChat" class="primary">＋ Message admin</button></div>
+    <p class="muted">Messages go only to this business's authorised admin/staff inbox. OTP codes are never sent through chat.</p>
+  </section>
+  <section id="chatPanel" class="panel hidden">
+    <div class="topline"><div><h2>💬 Business Messenger</h2><p class="muted" id="chatBusinessName">Private support conversation</p></div><button id="backChats" class="secondary">Back</button></div>
+    <div id="chatList" class="chat-list"></div>
+    <div id="threadArea" class="hidden">
+      <div id="messages" class="messages" aria-live="polite"></div>
+      <form id="messageForm" class="composer"><textarea id="messageBody" maxlength="3000" placeholder="Type your message…" required></textarea><button class="primary" type="submit">Send</button></form>
+    </div>
+    <p id="chatStatus" class="status" role="status" aria-live="polite"></p>
+  </section>
+  <p class="foot">Protected by Supabase Authentication and business-level access policies.</p>
+</main>
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
+const SUPABASE_URL="https://afqobtagblejkefbywea.supabase.co";
+const SUPABASE_KEY="sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao";
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:"aio-customer-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const params=new URLSearchParams(location.search),slug=(params.get("business")||"").trim();
+const $=id=>document.getElementById(id);
+let business=null,customer=null,user=null,conversations=[],activeConversation=null,channel=null,emailPending="";
+function status(id,message,type=""){const el=$(id);el.textContent=message;el.className="status "+type;}
+function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function show(id,on){$(id).classList.toggle("hidden",!on);}
+function dateLabel(value){return value?new Date(value).toLocaleString():"";}
+async function loadBusiness(){
+ if(!slug){$("storeName").textContent="Store link is incomplete";$("storeType").textContent="Please open the customer link shared by the business.";show("authPanel",false);return;}
+ const {data,error}=await supabase.rpc("customer_portal_business",{p_slug:slug});
+ if(error||!data?.length){$("storeName").textContent="Store not available";$("storeType").textContent="This store link is invalid or the business is not active.";show("authPanel",false);return;}
+ business=data[0];$("storeName").textContent=business.business_name;$("storeType").textContent=business.business_type+" · Customer support and account";
+ $("chatBusinessName").textContent=business.business_name+" · Admin support";
+}
+async function sendCode(){
+ const email=$("customerEmail").value.trim().toLowerCase(),name=$("customerName").value.trim();
+ if(!business)throw new Error("Store not available.");
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error("Valid email address enter karein.");
+ if(name.length<2)throw new Error("Please enter your name.");
+ $("sendCode").disabled=true;status("authStatus","Sending secure email code…");
+ try{
+  const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.href}});
+  if(error)throw error;
+  emailPending=email;show("otpArea",true);status("authStatus","Verification code sent. Email inbox and spam folder check karein.","ok");
+ }finally{$("sendCode").disabled=false;}
+}
+async function verifyCode(){
+ const token=$("otpCode").value.trim();
+ if(!emailPending||token.length<6)throw new Error("Email se mila verification code enter karein.");
+ $("verifyCode").disabled=true;status("authStatus","Verifying code and linking customer account…");
+ try{
+  const {data,error}=await supabase.auth.verifyOtp({email:emailPending,token,type:"email"});
+  if(error)throw error;
+  user=data.user;if(!user)throw new Error("Verification succeeded but user session was not returned.");
+  const linked=await supabase.rpc("customer_portal_register",{p_business_slug:slug,p_name:$("customerName").value.trim(),p_phone:$("customerPhone").value.trim()||null,p_address:$("customerAddress").value.trim()||null});
+  if(linked.error)throw linked.error;
+  customer=linked.data?.[0];if(!customer)throw new Error("Customer profile could not be linked.");
+  show("authPanel",false);show("dashboardPanel",true);$("welcomeName").textContent="Welcome, "+customer.customer_name;
+  await loadConversations();
+ }finally{$("verifyCode").disabled=false;}
+}
+async function loadConversations(){
+ const {data,error}=await supabase.from("customer_conversations").select("id,subject,status,last_message_at,created_at").eq("business_id",business.business_id).eq("customer_user_id",user.id).order("last_message_at",{ascending:false});
+ if(error)throw error;conversations=data||[];
+ const ids=conversations.map(x=>x.id);let unread=[];
+ if(ids.length){const u=await supabase.from("customer_messages").select("id,conversation_id").in("conversation_id",ids).neq("sender_id",user.id).is("read_at",null);if(u.error)throw u.error;unread=u.data||[];}
+ $("unreadCount").textContent=String(unread.length);
+ show("chatPanel",true);renderChatList();
+}
+function renderChatList(){
+ const list=$("chatList");list.innerHTML=conversations.length?conversations.map(c=>'<button class="chat-item '+(activeConversation===c.id?"active":"")+'" data-id="'+c.id+'"><b>'+escapeHtml(c.subject||"Customer support")+'</b><small>'+escapeHtml(c.status)+" · "+escapeHtml(dateLabel(c.last_message_at))+'</small></button>').join(""):'<div class="muted">No conversations yet. Tap “Message admin” to start a private chat.</div>';
+ list.querySelectorAll("[data-id]").forEach(b=>b.addEventListener("click",()=>openConversation(b.dataset.id)));
+}
+async function openConversation(id){
+ activeConversation=id;const {data,error}=await supabase.from("customer_messages").select("id,sender_id,body,message_type,created_at,read_at").eq("conversation_id",id).order("created_at",{ascending:true}).limit(300);
+ if(error)throw error;
+ const msgs=data||[];$("messages").innerHTML=msgs.map(m=>'<div class="bubble '+(m.sender_id===user.id?"mine":"")+'"><p>'+escapeHtml(m.body)+'</p><small>'+ (m.sender_id===user.id?"You":"Business admin")+" · "+escapeHtml(dateLabel(m.created_at))+(m.sender_id===user.id&&m.read_at?" · Seen":"")+'</small></div>').join("")||'<div class="muted">Start the conversation with the business admin.</div>';
+ await supabase.from("customer_messages").update({read_at:new Date().toISOString()}).eq("conversation_id",id).neq("sender_id",user.id).is("read_at",null);
+ show("threadArea",true);renderChatList();$("messages").scrollTop=$("messages").scrollHeight;
+}
+async function startConversation(){
+ const existing=conversations.find(c=>c.status==="open")||conversations[0];
+ if(existing){await openConversation(existing.id);return;}
+ const {data,error}=await supabase.from("customer_conversations").insert({business_id:business.business_id,customer_id:customer.customer_id,customer_user_id:user.id,customer_name:customer.customer_name,subject:"Customer support"}).select("id,subject,status,last_message_at,created_at").single();
+ if(error)throw error;conversations.unshift(data);await openConversation(data.id);
+}
+async function sendMessage(event){
+ event.preventDefault();const body=$("messageBody").value.trim();if(!body||!activeConversation)return;
+ const btn=$("messageForm").querySelector("button");btn.disabled=true;
+ try{
+  const {error}=await supabase.from("customer_messages").insert({conversation_id:activeConversation,sender_id:user.id,body,message_type:"text"});
+  if(error)throw error;$("messageBody").value="";await openConversation(activeConversation);await loadConversations();
+ }finally{btn.disabled=false;}
+}
+async function restoreSession(){
+ const {data,error}=await supabase.auth.getSession();if(error||!data.session||!business)return;
+ user=data.session.user;const {data:linked,error:linkError}=await supabase.rpc("customer_portal_register",{p_business_slug:slug,p_name:$("customerName").value.trim()||null,p_phone:null,p_address:null});
+ if(linkError){status("authStatus","Enter your name and verify your email to connect this store account.");return;}
+ customer=linked?.[0];if(customer){show("authPanel",false);show("dashboardPanel",true);$("welcomeName").textContent="Welcome, "+customer.customer_name;await loadConversations();}
+}
+$("sendCode").addEventListener("click",async()=>{try{await sendCode()}catch(e){status("authStatus",e.message||"Could not send code.","error");}});
+$("verifyCode").addEventListener("click",async()=>{try{await verifyCode()}catch(e){status("authStatus",e.message||"Could not verify code.","error");}});
+$("newChat").addEventListener("click",async()=>{try{await startConversation();}catch(e){status("chatStatus",e.message||"Could not start chat.","error");}});
+$("backChats").addEventListener("click",()=>{show("threadArea",false);activeConversation=null;renderChatList();});
+$("messageForm").addEventListener("submit",async e=>{try{await sendMessage(e)}catch(err){status("chatStatus",err.message||"Message not sent.","error");}});
+$("signOut").addEventListener("click",async()=>{if(channel)await supabase.removeChannel(channel);await supabase.auth.signOut();location.reload();});
+$("copyStoreLink").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);status("chatStatus","Store link copied. Share it with your customers.","ok");}catch{status("chatStatus","Copy failed. Please copy the browser address manually.","error");}});
+await loadBusiness();
+try{await restoreSession();}catch(e){status("authStatus",e.message||"Unable to restore customer session.","error");}
+</script>
+</body>
+</html>
