@@ -17,13 +17,13 @@ main{width:min(100%,760px);margin:auto}.brand{display:flex;align-items:center;ga
   <section id="storePanel" class="panel"><div class="topline"><div><h2 id="storeName">Loading store…</h2><p class="muted" id="storeType">Checking this business store.</p></div><span class="tag">OFFICIAL STORE</span></div></section>
   <section id="authPanel" class="panel">
     <h2>Customer account</h2>
-    <p class="muted">Email ya OTP ki zaroorat nahi. Mobile number aur apna password use karke register ya sign in karein. Naya account admin approval ke baad active hoga.</p>
+    <p class="muted">Phone, email ya OTP ki zaroorat nahi. Apna username aur password banayein. Naya account admin approval ke baad active hoga.</p>
     <div class="row" style="margin:14px 0"><button id="modeLogin" class="secondary" type="button">Sign in</button><button id="modeRegister" class="primary" type="button">New registration</button></div>
     <div id="registerFields" class="hidden">
       <div class="field"><label for="customerName">Your name</label><input id="customerName" maxlength="100" autocomplete="name" placeholder="Full name"></div>
       <div class="field"><label for="customerAddress">Address</label><textarea id="customerAddress" rows="2" maxlength="500" autocomplete="street-address" placeholder="Your address"></textarea></div>
     </div>
-    <div class="field"><label for="customerPhone">Mobile number (with country code)</label><input id="customerPhone" type="tel" maxlength="20" autocomplete="tel" placeholder="+91 98765 43210"></div>
+    <div class="field"><label for="customerUsername">Username</label><input id="customerUsername" type="text" minlength="3" maxlength="30" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. ram123"></div>
     <div class="field"><label for="customerPassword">Password</label><input id="customerPassword" type="password" minlength="8" maxlength="72" autocomplete="current-password" placeholder="At least 8 characters"></div>
     <button id="loginCustomer" class="primary wide" type="button">Sign in</button>
     <button id="registerCustomer" class="primary wide hidden" type="button">Create account</button>
@@ -85,10 +85,10 @@ async function finishCustomerLogin(){
  if(sessionError)throw sessionError;
  user=sessionData.session?.user||user;
  if(!user)throw new Error("Login session not found.");
- const phone=user.phone||normalisePhone($("customerPhone").value);
+ const username=String($("customerUsername").value||user.user_metadata?.username||"").trim().toLowerCase();
  const name=$("customerName")?.value.trim()||user.user_metadata?.full_name||"";
  const address=$("customerAddress")?.value.trim()||"";
- const linked=await supabase.rpc("customer_portal_register_phone",{p_business_slug:slug,p_name:name,p_phone:phone,p_address:address||null});
+ const linked=await supabase.rpc("customer_portal_register_username",{p_business_slug:slug,p_username:username,p_name:name,p_address:address||null});
  if(linked.error)throw linked.error;
  customer=linked.data?.[0];if(!customer)throw new Error("Customer profile could not be loaded.");
  if(customer.portal_status==="approved"){
@@ -110,10 +110,11 @@ async function registerCustomer(){
  if(password.length<8)throw new Error("Password kam se kam 8 characters ka hona chahiye.");
  $("registerCustomer").disabled=true;status("authStatus","Creating your customer account…");
  try{
-  const {data,error}=await supabase.auth.signUp({phone,password,options:{data:{full_name:name,account_type:"customer"}}});
+  const email=username+"."+business.business_id.replace(/-/g,"")+"@customer-login.invalid";
+  const {data,error}=await supabase.auth.signUp({email,password,options:{data:{full_name:name,username,account_type:"customer"}}});
   if(error)throw error;
   if(!data.session){
-   status("authStatus","Supabase phone confirmation abhi ON hai. Bina OTP ke chalane ke liye Supabase Dashboard → Authentication → Providers → Phone mein Confirm phone OFF karna hoga. Account bana hai, lekin session nahi mila.","error");
+   status("authStatus","Supabase Email provider mein Confirm email ON hai. Bina OTP/email verification ke chalane ke liye Authentication → Providers → Email mein Confirm email OFF karein. Account bana hai, lekin session nahi mila.","error");
    return;
   }
   user=data.user;await finishCustomerLogin();
@@ -126,7 +127,8 @@ async function loginCustomer(){
  if(!password)throw new Error("Password enter karein.");
  $("loginCustomer").disabled=true;status("authStatus","Signing in…");
  try{
-  const {data,error}=await supabase.auth.signInWithPassword({phone,password});
+  const email=username+"."+business.business_id.replace(/-/g,"")+"@customer-login.invalid";
+  const {data,error}=await supabase.auth.signInWithPassword({email,password});
   if(error)throw error;user=data.user;await finishCustomerLogin();
  }finally{$("loginCustomer").disabled=false;}
 }
