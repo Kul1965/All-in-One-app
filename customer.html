@@ -17,7 +17,7 @@ main{width:min(100%,760px);margin:auto}.brand{display:flex;align-items:center;ga
   <section id="storePanel" class="panel"><div class="topline"><div><h2 id="storeName">Loading store…</h2><p class="muted" id="storeType">Checking this business store.</p></div><span class="tag">OFFICIAL STORE</span></div></section>
   <section id="authPanel" class="panel">
     <h2>Sign in or create account</h2>
-    <p class="muted">Email par one-time verification code aayega. Verify hone ke baad aapka account isi business ke customer record se securely link hoga.</p>
+    <p class="muted">Email verification milega. Agar email mein 6-digit code aaye to yahan enter karein; agar sign-in link aaye to email wala link click karein. Dono tareeqon se account isi business se securely link hoga.</p>
     <div class="field"><label for="customerName">Your name</label><input id="customerName" maxlength="100" autocomplete="name" placeholder="Full name"></div>
     <div class="field"><label for="customerEmail">Email address</label><input id="customerEmail" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required></div>
     <div class="field"><label for="customerPhone">Phone (optional)</label><input id="customerPhone" type="tel" maxlength="30" autocomplete="tel" placeholder="+country code and number"></div>
@@ -69,9 +69,10 @@ async function sendCode(){
  if(name.length<2)throw new Error("Please enter your name.");
  $("sendCode").disabled=true;status("authStatus","Sending secure email code…");
  try{
+  localStorage.setItem("aio-customer-draft-"+slug,JSON.stringify({name,phone:$("customerPhone").value.trim(),address:$("customerAddress").value.trim(),email}));
   const {error}=await supabase.auth.signInWithOtp({email,options:{shouldCreateUser:true,emailRedirectTo:location.href}});
   if(error)throw error;
-  emailPending=email;show("otpArea",true);status("authStatus","Verification code sent. Email inbox and spam folder check karein.","ok");
+  emailPending=email;show("otpArea",true);status("authStatus","Email verification sent. Inbox/spam check karein. 6-digit code ho to enter karein; sign-in link ho to us par click karein.","ok");
  }finally{$("sendCode").disabled=false;}
 }
 async function verifyCode(){
@@ -84,7 +85,7 @@ async function verifyCode(){
   user=data.user;if(!user)throw new Error("Verification succeeded but user session was not returned.");
   const linked=await supabase.rpc("customer_portal_register",{p_business_slug:slug,p_name:$("customerName").value.trim(),p_phone:$("customerPhone").value.trim()||null,p_address:$("customerAddress").value.trim()||null});
   if(linked.error)throw linked.error;
-  customer=linked.data?.[0];if(!customer)throw new Error("Customer profile could not be linked.");
+  customer=linked.data?.[0];if(!customer)throw new Error("Customer profile could not be linked.");localStorage.removeItem("aio-customer-draft-"+slug);
   show("authPanel",false);show("dashboardPanel",true);$("welcomeName").textContent="Welcome, "+customer.customer_name;
   await loadConversations();
  }finally{$("verifyCode").disabled=false;}
@@ -124,10 +125,11 @@ async function sendMessage(event){
  }finally{btn.disabled=false;}
 }
 async function restoreSession(){
+ const draftRaw=localStorage.getItem("aio-customer-draft-"+slug);if(draftRaw){try{const draft=JSON.parse(draftRaw);$("customerName").value=draft.name||"";$("customerEmail").value=draft.email||"";$("customerPhone").value=draft.phone||"";$("customerAddress").value=draft.address||"";}catch(e){localStorage.removeItem("aio-customer-draft-"+slug);}}
  const {data,error}=await supabase.auth.getSession();if(error||!data.session||!business)return;
- user=data.session.user;const {data:linked,error:linkError}=await supabase.rpc("customer_portal_register",{p_business_slug:slug,p_name:$("customerName").value.trim()||null,p_phone:null,p_address:null});
+ user=data.session.user;const {data:linked,error:linkError}=await supabase.rpc("customer_portal_register",{p_business_slug:slug,p_name:$("customerName").value.trim()||null,p_phone:$("customerPhone").value.trim()||null,p_address:$("customerAddress").value.trim()||null});
  if(linkError){status("authStatus","Enter your name and verify your email to connect this store account.");return;}
- customer=linked?.[0];if(customer){show("authPanel",false);show("dashboardPanel",true);$("welcomeName").textContent="Welcome, "+customer.customer_name;await loadConversations();}
+ customer=linked?.[0];if(customer){localStorage.removeItem("aio-customer-draft-"+slug);show("authPanel",false);show("dashboardPanel",true);$("welcomeName").textContent="Welcome, "+customer.customer_name;await loadConversations();}
 }
 $("sendCode").addEventListener("click",async()=>{try{await sendCode()}catch(e){status("authStatus",e.message||"Could not send code.","error");}});
 $("verifyCode").addEventListener("click",async()=>{try{await verifyCode()}catch(e){status("authStatus",e.message||"Could not verify code.","error");}});
