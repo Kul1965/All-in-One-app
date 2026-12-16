@@ -535,6 +535,8 @@ let posWirelessChannel=null,posWirelessRoom=null;
 async function openWirelessScannerPairing(){
  if(!window.QRCode){showToast("QR library is loading. Try again.");return;}
  if(!window.crypto||!crypto.randomUUID){showToast("Secure room generation is not supported in this browser.");return;}
+ if(["localhost","127.0.0.1","0.0.0.0"].includes(location.hostname)){showToast("Wireless pairing needs the published HTTPS app link. Localhost only opens on this device.");return;}
+ if(!window.isSecureContext){showToast("Wireless pairing needs HTTPS. Open the published secure app link.");return;}
  if(posWirelessChannel){try{await supabase.removeChannel(posWirelessChannel);}catch{}posWirelessChannel=null;}
  const room=crypto.randomUUID().replace(/-/g,"");
  const link=new URL("./wireless-scanner.html",window.location.href);link.searchParams.set("room",room);
@@ -547,7 +549,7 @@ async function openWirelessScannerPairing(){
  overlay.querySelector("#copyWirelessLink").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(link.href);showToast("Scanner link copied.");}catch{overlay.querySelector("#wirelessPairLink").select();showToast("Link select ho gaya; Copy karein.");}});
  posWirelessRoom=room;
  posWirelessChannel=supabase.channel("pos-scanner-"+room,{config:{broadcast:{ack:true,self:false},private:false}})
- .on("broadcast",{event:"barcode"},{},async({payload})=>{if(closed||!payload||typeof payload.code!=="string")return;const code=payload.code.trim();if(!code)return;const status=overlay.querySelector("#wirelessPairStatus");if(status)status.textContent="Received from "+String(payload.scannerName||"Mobile scanner")+": "+code;await lookupAndAddPosProduct(code);})
+ .on("broadcast",{event:"barcode"},async({payload})=>{if(closed||!payload||typeof payload.code!=="string")return;const code=payload.code.trim();if(!code)return;const status=overlay.querySelector("#wirelessPairStatus");if(status)status.textContent="Received from "+String(payload.scannerName||"Mobile scanner")+": "+code;await lookupAndAddPosProduct(code);})
  .subscribe(status=>{const el=overlay.querySelector("#wirelessPairStatus");if(!el||closed)return;el.textContent=status==="SUBSCRIBED"?"🟢 Connected. Multiple scanner mobiles can join this QR room.":status==="CHANNEL_ERROR"?"Connection error. Check Supabase Realtime and internet.":"Connecting… ("+status+")";});
 }
 
