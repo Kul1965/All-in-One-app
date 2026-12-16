@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06251d">
+<title>Wireless POS Scanner | All-in-One-app</title>
+<style>
+:root{color-scheme:dark;--bg:#031b14;--panel:#082d22;--line:#287354;--gold:#f4c342;--mint:#a9dfca}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 10% 0%,#14553d 0,transparent 48%),var(--bg);color:#f2fff7;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:18px 14px calc(24px + env(safe-area-inset-bottom))}
+main{width:min(100%,560px);margin:0 auto}
+header,.card{border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#0b3c2c,#05251b);padding:18px;margin-bottom:14px;box-shadow:0 12px 28px #0005,inset 0 1px #ffffff12}
+h1{font-size:22px;color:var(--gold);margin:0 0 6px}
+h2{font-size:17px;color:var(--mint);margin:0 0 12px}
+p{color:#b5d9c9;line-height:1.5;font-size:14px}
+#reader{width:100%;min-height:220px;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#00170f;margin:12px 0}
+#reader video{width:100%!important;object-fit:cover}
+button{border:1px solid #ffe58b;border-radius:13px;padding:13px 16px;background:linear-gradient(110deg,#ffe77c,#e9ad20);color:#2d2105;font-weight:900;font-size:15px;min-height:48px}
+button.secondary{background:#0b382a;color:#c8f5e1;border-color:#287354}
+button:disabled{opacity:.5}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+.actions button{flex:1}
+input{width:100%;padding:14px;border:1px solid #287354;border-radius:13px;background:#031a12;color:#effff7;font-size:16px;margin:7px 0 10px}
+.status{padding:12px;border-radius:12px;background:#031a12;border:1px solid #1b6048;color:#bff4d9;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+small{color:#86bba3}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>📱 Wireless POS Scanner</h1>
+<p>Connect this phone to the POS billing screen. Scan a product barcode and it will be added to the other phone's bill.</p>
+<div class="status" id="connectionStatus">Checking scanner room…</div>
+</header>
+<section class="card">
+<h2>1. Connect this phone</h2>
+<label for="scannerName">Scanner name</label>
+<input id="scannerName" maxlength="30" value="Mobile Scanner" autocomplete="nickname">
+<div class="actions"><button id="startCamera">Start Scanner Camera</button><button class="secondary" id="stopCamera" disabled>Stop</button></div>
+<div id="reader"></div>
+<div class="status" id="scanStatus" aria-live="polite">Camera has not started. Tap Start Scanner Camera.</div>
+</section>
+<section class="card">
+<h2>2. Manual barcode entry</h2>
+<p>If Safari or a device blocks camera access, you can type or paste a barcode here and send it to POS.</p>
+<label for="manualCode">Barcode / QR value</label>
+<input id="manualCode" placeholder="Enter or paste barcode" autocomplete="off" autocapitalize="off">
+<button id="sendManual" style="width:100%">Send Code to POS</button>
+</section>
+<section class="card">
+<p><strong>Safari tip:</strong> Open this page in Safari using the secure HTTPS link, allow Camera access, then tap Start Scanner Camera. Keep this page open while billing.</p>
+<small>Only share the pairing QR/link with trusted staff. Anyone with the active link can send scan codes to this POS session.</small>
+</section>
+</main>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script type="module">
+import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
+const SUPABASE_URL="https://afqobtagblejkefbywea.supabase.co";
+const SUPABASE_KEY="sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao";
+const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
+const params=new URLSearchParams(location.search);
+const room=params.get("room");
+const statusEl=document.getElementById("connectionStatus");
+const scanStatus=document.getElementById("scanStatus");
+const startBtn=document.getElementById("startCamera");
+const stopBtn=document.getElementById("stopCamera");
+const nameInput=document.getElementById("scannerName");
+let channel=null,scanner=null,connected=false,starting=false,lastCode="",lastAt=0;
+function setStatus(el,msg){el.textContent=msg;}
+function makeId(){return crypto.randomUUID?crypto.randomUUID():String(Date.now())+"-"+Math.random().toString(36).slice(2);}
+if(!room||!/^[a-f0-9]{32}$/i.test(room)){
+ setStatus(statusEl,"Invalid pairing link. Scan the QR code again from the POS screen.");
+ startBtn.disabled=true;
+}else{
+ channel=supabase.channel("pos-scanner-"+room,{config:{broadcast:{ack:true,self:false},private:false}})
+ .subscribe(state=>{
+  connected=state==="SUBSCRIBED";
+  setStatus(statusEl,connected?"🟢 Connected to POS. This phone can send barcode scans.":state==="CHANNEL_ERROR"?"Connection failed. Check internet and Supabase Realtime.":"Connecting to POS… ("+state+")");
+ });
+}
+async function sendCode(raw){
+ const code=String(raw||"").trim();if(!code)return;
+ if(!connected||!channel){setStatus(scanStatus,"Not connected to POS yet. Keep this page open and wait for connection.");return;}
+ const result=await channel.send({type:"broadcast",event:"barcode",payload:{code,scannerName:(nameInput.value.trim()||"Mobile Scanner").slice(0,30),scanId:makeId(),sentAt:Date.now()}});
+ if(result!=="ok"){setStatus(scanStatus,"Could not send code. Check the connection and try again.");return;}
+ setStatus(scanStatus,"✓ Sent to POS: "+code);
+}
+async function startCamera(){
+ if(starting||scanner)return;
+ if(!window.isSecureContext){setStatus(scanStatus,"Camera needs a secure HTTPS website. Open the published HTTPS link, not localhost or an HTTP address.");return;}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setStatus(scanStatus,"This browser does not provide camera access. Use the manual barcode field below or open this link in Safari/Chrome.");return;}
+ if(!window.Html5Qrcode){setStatus(scanStatus,"Scanner library is still loading. Refresh this page and try again.");return;}
+ starting=true;startBtn.disabled=true;
+ try{
+  const F=window.Html5QrcodeSupportedFormats||{};
+  const formats=["QR_CODE","EAN_13","EAN_8","UPC_A","UPC_E","CODE_128","CODE_39","ITF","DATA_MATRIX"].map(k=>F[k]).filter(v=>v!==undefined);
+  scanner=new Html5Qrcode("reader",formats.length?{formatsToSupport:formats,verbose:false}:{verbose:false});
+  await scanner.start({facingMode:"environment"},{fps:10,qrbox:(w,h)=>({width:Math.min(300,w*.88),height:Math.min(180,h*.42)}),aspectRatio:1.5},async decoded=>{
+   const now=Date.now();if(decoded===lastCode&&now-lastAt<1400)return;lastCode=decoded;lastAt=now;
+   await sendCode(decoded);
+  },()=>{});
+  stopBtn.disabled=false;setStatus(scanStatus,"Camera active. Point it at a barcode or QR code.");
+ }catch(error){
+  try{if(scanner){if(scanner.isScanning)await scanner.stop();scanner.clear();}}catch{}
+  scanner=null;startBtn.disabled=false;
+  const msg=error&&error.message?error.message:String(error);
+  setStatus(scanStatus,"Camera could not start: "+msg+". Allow camera permission in Safari settings, then try again.");
+ }finally{starting=false;}
+}
+async function stopCamera(){
+ if(!scanner)return;
+ try{if(scanner.isScanning)await scanner.stop();scanner.clear();}catch{}
+ scanner=null;startBtn.disabled=false;stopBtn.disabled=true;setStatus(scanStatus,"Camera stopped.");
+}
+startBtn.addEventListener("click",startCamera);
+stopBtn.addEventListener("click",stopCamera);
+document.getElementById("sendManual").addEventListener("click",async()=>{const input=document.getElementById("manualCode");await sendCode(input.value);input.value="";});
+document.getElementById("manualCode").addEventListener("keydown",async e=>{if(e.key==="Enter"){e.preventDefault();document.getElementById("sendManual").click();}});
+window.addEventListener("pagehide",()=>{try{if(scanner&&scanner.isScanning)scanner.stop();if(channel)supabase.removeChannel(channel);}catch{}});
+</script>
+</body>
+</html>
