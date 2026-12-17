@@ -448,7 +448,7 @@ async function renderDeliveryWorkspace(){
   async function loadAdmin(){
    const id=c.querySelector("#dBiz").value;
    const [sales,jobs,members,customers]=await Promise.all([
-    supabase.from("sales").select("id,invoice_number,customer_id,customer_name,grand_total,created_at").eq("business_id",id).order("created_at",{ascending:false}).limit(100),
+    supabase.from("sales").select("id,invoice_number,customer_id,customer_name,grand_total,created_at,status,payment_status,payment_reference,order_source").eq("business_id",id).order("created_at",{ascending:false}).limit(100),
     supabase.from("delivery_jobs").select("id,sale_id,customer_id,customer_name,customer_phone,delivery_address,assigned_to,status,created_at,delivered_at").eq("business_id",id).order("created_at",{ascending:false}).limit(100),
     supabase.from("business_memberships").select("user_id,role").eq("business_id",id).eq("status","active").order("created_at"),
     supabase.from("customers").select("id,name,phone,address").eq("business_id",id).order("name").limit(1000)
