@@ -57,7 +57,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
 const SUPABASE_URL="https://afqobtagblejkefbywea.supabase.co";
 const SUPABASE_KEY="sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao";
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:"aio-customer-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const params=new URLSearchParams(location.search),slug=(params.get("business")||"").trim();
+const params=new URLSearchParams(location.search),slug=(params.get("business")||"").trim(),inviteToken=(params.get("invite")||"").trim(),inviteName=(params.get("name")||"").trim();
 const $=id=>document.getElementById(id);
 let business=null,customer=null,user=null,conversations=[],activeConversation=null,channel=null,authMode="login";
 function status(id,message,type=""){const el=$(id);el.textContent=message;el.className="status "+type;}
@@ -87,7 +87,7 @@ async function finishCustomerLogin(){
  const username=String($("customerUsername").value||user.user_metadata?.username||"").trim().toLowerCase();
  const name=$("customerName")?.value.trim()||user.user_metadata?.full_name||"";
  const address=$("customerAddress")?.value.trim()||"";
- const linked=await supabase.rpc("customer_portal_register_username",{p_business_slug:slug,p_username:username,p_name:name,p_address:address||null});
+ const linked=inviteToken?await supabase.rpc("customer_portal_claim_invite",{p_business_slug:slug,p_invite_token:inviteToken,p_username:username,p_name:name,p_address:address||null}):await supabase.rpc("customer_portal_register_username",{p_business_slug:slug,p_username:username,p_name:name,p_address:address||null});
  if(linked.error)throw linked.error;
  customer=linked.data?.[0];if(!customer)throw new Error("Customer profile could not be loaded.");
  if(customer.portal_status==="approved"){
@@ -197,7 +197,8 @@ $("messageForm").addEventListener("submit",async e=>{try{await sendMessage(e)}ca
 $("signOut").addEventListener("click",async()=>{if(channel)await supabase.removeChannel(channel);await supabase.auth.signOut();location.reload();});
 $("copyStoreLink").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(location.href);status("chatStatus","Store link copied. Share it with your customers.","ok");}catch{status("chatStatus","Copy failed. Please copy the browser address manually.","error");}});
 await loadBusiness();
-setAuthMode("login");
+if(inviteToken){if(inviteName&&!$("customerName").value)$("customerName").value=inviteName;setAuthMode("register");status("authStatus","Bill se aaya hua customer link hai. Apna username aur password banayein; admin approval ke baad portal khulega.","ok");}
+else setAuthMode("login");
 try{await restoreSession();}catch(e){status("authStatus",e.message||"Unable to restore customer session.","error");}
 </script>
 </body>
