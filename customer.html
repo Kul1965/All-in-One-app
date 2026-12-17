@@ -236,7 +236,8 @@ await loadBusiness();
 if(inviteToken){if(inviteName&&!$("customerName").value)$("customerName").value=inviteName;setAuthMode("register");status("authStatus","Bill se aaya hua customer link hai. Apna username aur password banayein; admin approval ke baad portal khulega.","ok");}
 else setAuthMode("login");
 try{await restoreSession();}catch(e){status("authStatus",e.message||"Unable to restore customer session.","error");}
-if(location.hash){setTimeout(()=>{const target=document.querySelector(location.hash);if(target&&!target.classList.contains("hidden"))target.scrollIntoView({behavior:"smooth",block:"start"});},500);}
+if(customer?.customer_id){const requested=location.hash.slice(1);if(requested==="chatPanel"){show("dashboardPanel",false);show("chatPanel",true);await loadConversations();}else if(requested==="customerBills"){show("dashboardPanel",false);show("customerBills",true);await loadCustomerBills();}else if(requested==="dashboardPanel"){show("dashboardPanel",true);}}
+if(location.hash){setTimeout(()=>{const target=document.querySelector(location.hash);if(target&&!target.classList.contains("hidden"))target.scrollIntoView({behavior:"smooth",block:"start"});},250);}
 </script>
 </body>
 </html>
