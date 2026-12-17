@@ -66,7 +66,7 @@ function escapeHtml(value){return String(value??"").replace(/[&<>"']/g,c=>({"&":
 function show(id,on){$(id).classList.toggle("hidden",!on);}
 function dateLabel(value){return value?new Date(value).toLocaleString():"";}
 async function loadBusiness(){
- if(!slug){location.replace(new URL("./businesses.html",location.href).href);return;}
+ if(!slug){location.replace(new URL("./shop.html",location.href).href);return;}
  const {data,error}=await supabase.rpc("customer_portal_business",{p_slug:slug});
  if(error||!data?.length){$("storeName").textContent="Store not available";$("storeType").textContent="This store link is invalid or the business is not active.";show("authPanel",false);return;}
  business=data[0];$("storeName").textContent=business.business_name;$("storeType").textContent=business.business_type+" · Customer support and account";
