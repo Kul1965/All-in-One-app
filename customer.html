@@ -144,9 +144,9 @@ async function loadCustomerDeliveries(){
  if(error){box.textContent="Delivery tracking unavailable: "+error.message;return;}
  const rows=data||[];
  if(!rows.length){box.innerHTML='<p class="muted">No delivery has been arranged for your bills yet. When the business dispatches an order, tracking will appear here.</p>';return;}
- const labels=["Order placed","Assigned","On the way","Delivered"];
+ const labels=["Order placed","Assigned","Accepted","Picked up","On the way","Delivered"];
  box.innerHTML=rows.map(j=>{
-  const current=j.status==="delivered"?3:j.status==="out_for_delivery"?2:j.status==="assigned"?1:j.status==="pending"?0:-1;
+  const current=j.status==="delivered"?5:j.status==="out_for_delivery"?4:j.status==="picked_up"?3:j.status==="accepted"?2:j.status==="assigned"?1:j.status==="pending"?0:-1;
   const progress=labels.map((label,i)=>'<div style="flex:1;min-width:0;text-align:center"><div style="height:5px;border-radius:8px;background:'+(current>=i?"#f4c342":"#285b44")+';margin-bottom:6px"></div><small style="font-size:9px;color:'+(current>=i?"#ffe17a":"#91bca9")+'">'+label+'</small></div>').join("");
   return '<article style="border:1px solid #34785d;border-radius:15px;padding:13px;margin:10px 0;background:#06271d"><div class="topline"><div><b>'+escapeHtml(j.invoice_number||"Delivery order")+'</b><p class="muted" style="margin:4px 0">'+escapeHtml(dateLabel(j.created_at))+'</p></div><span class="tag">'+escapeHtml(String(j.status||"pending").replaceAll("_"," ").toUpperCase())+'</span></div><p class="muted">🛵 Delivery partner: <b style="color:#ffe17a">'+escapeHtml(j.delivery_person||"Not assigned")+'</b></p><p class="muted">📍 '+escapeHtml(j.delivery_address||"Address not available")+'</p>'+(j.status==="cancelled"?'<p style="color:#ffaaa0">This delivery was cancelled. Please contact the business.</p>':'<div style="display:flex;gap:4px;margin-top:13px">'+progress+'</div>')+(j.dispatched_at?'<p class="muted" style="margin-top:10px">Dispatched: '+escapeHtml(dateLabel(j.dispatched_at))+'</p>':'')+(j.delivered_at?'<p class="status ok">Delivered: '+escapeHtml(dateLabel(j.delivered_at))+'</p>':'')+'</article>';
  }).join("");
