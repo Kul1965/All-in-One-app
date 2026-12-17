@@ -424,7 +424,7 @@ async function loadStoreSettings(businessId,business){
    supabase.from("business_memberships").select("role,status").eq("business_id",businessId).eq("user_id",currentAdminUser.id).maybeSingle(),
    supabase.from("platform_admins").select("role,status").eq("user_id",currentAdminUser.id).maybeSingle()
   ]);
-  if(error)throw error;if(me){}if(me?.error)throw me.error;if(ae)throw ae;
+  if(error)throw error;if(me)throw me;if(ae)throw ae;
   const canEdit=admin?.status==="active"||(membership?.status==="active"&&["owner","admin"].includes(membership.role));
   const saved=row?.settings||{},v={...(BUSINESS_SETTINGS_DEFAULTS.online_store||{}),...(saved.online_store||{})};
   const url=location.origin+location.pathname.replace(/[^/]*$/,"")+"shop.html?business="+encodeURIComponent(business.slug);
