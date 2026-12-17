@@ -93,7 +93,7 @@ async function finishCustomerLogin(){
  customer=linked.data?.[0];if(!customer)throw new Error("Customer profile could not be loaded.");
  if(customer.portal_status==="approved"){
   show("authPanel",false);show("pendingPanel",false);show("dashboardPanel",true);
-  $("welcomeName").textContent="Welcome, "+customer.customer_name;$("customerStatus").textContent="Approved";
+  $("welcomeName").textContent=customer.customer_name;$("customerAvatar").textContent=(customer.customer_name||"C").trim().charAt(0).toUpperCase();$("profileAddress").textContent=customer.customer_address||customer.customer_phone||"Customer account";$("profileBusiness").textContent=business.business_name+" · Approved";$("customerStatus").textContent="Approved";
   await loadCustomerBills();await loadConversations();show("customerNav",true);
  }else{
   show("authPanel",false);show("dashboardPanel",false);show("chatPanel",false);show("pendingPanel",true);
