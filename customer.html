@@ -196,12 +196,12 @@ async function sendMessage(event){
 async function restoreSession(){
  const {data,error}=await supabase.auth.getSession();if(error||!data.session||!business)return;
  user=data.session.user;
- const {data:rows,error:lookupError}=await supabase.from("customers").select("id,name,phone,address,portal_status").eq("business_id",business.business_id).eq("auth_user_id",user.id).limit(1);
+ const {data:rows,error:lookupError}=await supabase.from("customers").select("id,name,phone,address,portal_status,photo_path").eq("business_id",business.business_id).eq("auth_user_id",user.id).limit(1);
  if(lookupError)throw lookupError;
  if(!rows?.length){status("authStatus","Please sign in or complete registration for this store.");return;}
  const row=rows[0];customer={customer_id:row.id,customer_name:row.name,customer_phone:row.phone,customer_address:row.address,portal_status:row.portal_status};
  if(row.portal_status==="approved"){
-  show("authPanel",false);show("dashboardPanel",true);$("welcomeName").textContent=row.name;$("customerAvatar").textContent=(row.name||"C").trim().charAt(0).toUpperCase();$("profileAddress").textContent=row.address||row.phone||"Customer account";$("profileBusiness").textContent=business.business_name+" · Approved";$("customerStatus").textContent="Approved";await loadCustomerBills();await loadCustomerDeliveries();await loadConversations();show("customerNav",true);
+  show("authPanel",false);show("dashboardPanel",true);$("welcomeName").textContent=row.name;$("customerAvatar").textContent=(row.name||"C").trim().charAt(0).toUpperCase();if(row.photo_path){const {data:photo}=await supabase.storage.from("customer-photos").createSignedUrl(row.photo_path,3600);if(photo?.signedUrl)$("customerAvatar").innerHTML='<img src="'+escapeHtml(photo.signedUrl)+'" alt="Your profile photo" style="width:100%;height:100%;object-fit:cover;border-radius:50%">';}$("profileAddress").textContent=row.address||row.phone||"Customer account";$("profileBusiness").textContent=business.business_name+" · Approved";$("customerStatus").textContent="Approved";await loadCustomerBills();await loadCustomerDeliveries();await loadConversations();show("customerNav",true);
  }else{
   show("authPanel",false);show("pendingPanel",true);
   $("pendingTitle").textContent=row.portal_status==="rejected"?"Registration not approved":"Approval pending";
