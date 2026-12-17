@@ -38,7 +38,7 @@ main{width:min(100%,760px);margin:auto}.brand{display:flex;align-items:center;ga
   <section id="dashboardPanel" class="panel hidden">
     <div class="profile-card"><div class="avatar" id="customerAvatar">C</div><div class="profile-meta"><b id="welcomeName">Welcome</b><small id="profileAddress">Your customer profile</small><small id="profileBusiness"></small></div><button id="signOut" class="secondary">Logout</button></div><div class="row" style="margin-top:14px"><button id="openStore" class="secondary">🛍️ Store & Offers</button><button id="openBills" class="primary">🧾 My Bills</button></div>
     <div class="stats"><div class="stat"><small>Customer account</small><b id="customerStatus">Approved</b></div><div class="stat"><small>Unread replies</small><b id="unreadCount">0</b></div></div>
-    <div class="row"><button id="copyStoreLink" class="secondary">Copy store link</button><button id="newChat" class="primary">＋ Message admin</button></div><section id="customerBills" class="panel" style="margin:14px 0 0;padding:14px"><div class="topline"><h2 style="font-size:18px">🧾 My Bills & Purchases</h2><button id="refreshBills" class="secondary" type="button">Refresh</button></div><div id="billHistory" class="muted">Loading your bills…</div></section>
+    <div class="row"><button id="copyStoreLink" class="secondary">Copy store link</button><button id="newChat" class="primary">＋ Message admin</button></div><section id="deliveryTracking" class="panel" style="margin:14px 0 0;padding:14px"><div class="topline"><h2 style="font-size:18px">🛵 Live Order Tracking</h2><button id="refreshDeliveries" class="secondary" type="button">Refresh</button></div><p class="muted">Delivery partner aur order status yahan automatically update hoga.</p><div id="deliveryHistory" class="muted">Loading delivery updates…</div></section><section id="customerBills" class="panel" style="margin:14px 0 0;padding:14px"><div class="topline"><h2 style="font-size:18px">🧾 My Bills & Purchases</h2><button id="refreshBills" class="secondary" type="button">Refresh</button></div><div id="billHistory" class="muted">Loading your bills…</div></section>
     <p class="muted">Messages go only to this business's authorised admin/staff inbox. OTP codes are never sent through chat.</p>
   </section>
   <section id="chatPanel" class="panel hidden">
@@ -94,7 +94,7 @@ async function finishCustomerLogin(){
  if(customer.portal_status==="approved"){
   show("authPanel",false);show("pendingPanel",false);show("dashboardPanel",true);
   $("welcomeName").textContent=customer.customer_name;$("customerAvatar").textContent=(customer.customer_name||"C").trim().charAt(0).toUpperCase();$("profileAddress").textContent=customer.customer_address||customer.customer_phone||"Customer account";$("profileBusiness").textContent=business.business_name+" · Approved";$("customerStatus").textContent="Approved";
-  await loadCustomerBills();await loadConversations();show("customerNav",true);
+  await loadCustomerBills();await loadCustomerDeliveries();await loadConversations();show("customerNav",true);
  }else{
   show("authPanel",false);show("dashboardPanel",false);show("chatPanel",false);show("pendingPanel",true);
   $("pendingTitle").textContent=customer.portal_status==="rejected"?"Registration not approved":"Approval pending";
@@ -136,6 +136,20 @@ async function checkApproval(){
  if(!user)throw new Error("Please sign in again.");
  $("checkApproval").disabled=true;status("pendingStatus","Checking account approval…");
  try{await finishCustomerLogin();}finally{$("checkApproval").disabled=false;}
+}
+async function loadCustomerDeliveries(){
+ const box=$("deliveryHistory");if(!box||!customer?.customer_id){if(box)box.textContent="Sign in to track your deliveries.";return;}
+ box.textContent="Checking your delivery updates…";
+ const {data,error}=await supabase.rpc("customer_portal_my_deliveries",{p_business_slug:slug});
+ if(error){box.textContent="Delivery tracking unavailable: "+error.message;return;}
+ const rows=data||[];
+ if(!rows.length){box.innerHTML='<p class="muted">No delivery has been arranged for your bills yet. When the business dispatches an order, tracking will appear here.</p>';return;}
+ const labels=["Order placed","Assigned","On the way","Delivered"];
+ box.innerHTML=rows.map(j=>{
+  const current=j.status==="delivered"?3:j.status==="out_for_delivery"?2:j.status==="assigned"?1:j.status==="pending"?0:-1;
+  const progress=labels.map((label,i)=>'<div style="flex:1;min-width:0;text-align:center"><div style="height:5px;border-radius:8px;background:'+(current>=i?"#f4c342":"#285b44")+';margin-bottom:6px"></div><small style="font-size:9px;color:'+(current>=i?"#ffe17a":"#91bca9")+'">'+label+'</small></div>').join("");
+  return '<article style="border:1px solid #34785d;border-radius:15px;padding:13px;margin:10px 0;background:#06271d"><div class="topline"><div><b>'+escapeHtml(j.invoice_number||"Delivery order")+'</b><p class="muted" style="margin:4px 0">'+escapeHtml(dateLabel(j.created_at))+'</p></div><span class="tag">'+escapeHtml(String(j.status||"pending").replaceAll("_"," ").toUpperCase())+'</span></div><p class="muted">🛵 Delivery partner: <b style="color:#ffe17a">'+escapeHtml(j.delivery_person||"Not assigned")+'</b></p><p class="muted">📍 '+escapeHtml(j.delivery_address||"Address not available")+'</p>'+(j.status==="cancelled"?'<p style="color:#ffaaa0">This delivery was cancelled. Please contact the business.</p>':'<div style="display:flex;gap:4px;margin-top:13px">'+progress+'</div>')+(j.dispatched_at?'<p class="muted" style="margin-top:10px">Dispatched: '+escapeHtml(dateLabel(j.dispatched_at))+'</p>':'')+(j.delivered_at?'<p class="status ok">Delivered: '+escapeHtml(dateLabel(j.delivered_at))+'</p>':'')+'</article>';
+ }).join("");
 }
 async function loadCustomerBills(){
  const box=$("billHistory");if(!box||!customer?.customer_id){if(box)box.textContent="Sign in to view your bills.";return;}
@@ -187,7 +201,7 @@ async function restoreSession(){
  if(!rows?.length){status("authStatus","Please sign in or complete registration for this store.");return;}
  const row=rows[0];customer={customer_id:row.id,customer_name:row.name,customer_phone:row.phone,customer_address:row.address,portal_status:row.portal_status};
  if(row.portal_status==="approved"){
-  show("authPanel",false);show("dashboardPanel",true);$("welcomeName").textContent=row.name;$("customerAvatar").textContent=(row.name||"C").trim().charAt(0).toUpperCase();$("profileAddress").textContent=row.address||row.phone||"Customer account";$("profileBusiness").textContent=business.business_name+" · Approved";$("customerStatus").textContent="Approved";await loadCustomerBills();await loadConversations();show("customerNav",true);
+  show("authPanel",false);show("dashboardPanel",true);$("welcomeName").textContent=row.name;$("customerAvatar").textContent=(row.name||"C").trim().charAt(0).toUpperCase();$("profileAddress").textContent=row.address||row.phone||"Customer account";$("profileBusiness").textContent=business.business_name+" · Approved";$("customerStatus").textContent="Approved";await loadCustomerBills();await loadCustomerDeliveries();await loadConversations();show("customerNav",true);
  }else{
   show("authPanel",false);show("pendingPanel",true);
   $("pendingTitle").textContent=row.portal_status==="rejected"?"Registration not approved":"Approval pending";
@@ -197,6 +211,10 @@ async function restoreSession(){
 $("openStore").addEventListener("click",()=>{const u=new URL("./shop.html",location.href);u.searchParams.set("business",slug);location.href=u.href;});
 $("openBills").addEventListener("click",()=>{document.getElementById("customerBills").scrollIntoView({behavior:"smooth",block:"start"});});
 $("refreshBills").addEventListener("click",loadCustomerBills);
+$("refreshDeliveries").addEventListener("click",loadCustomerDeliveries);
+window.addEventListener("focus",()=>{if(customer?.customer_id)loadCustomerDeliveries();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&customer?.customer_id)loadCustomerDeliveries();});
+window.setInterval(()=>{if(!document.hidden&&customer?.customer_id)loadCustomerDeliveries();},30000);
 $("navStore").addEventListener("click",e=>{e.preventDefault();const u=new URL("./shop.html",location.href);u.searchParams.set("business",slug);location.href=u.href;});
 $("navBills").addEventListener("click",()=>document.getElementById("customerBills").scrollIntoView({behavior:"smooth",block:"start"}));
 $("navChat").addEventListener("click",()=>document.getElementById("chatPanel").scrollIntoView({behavior:"smooth",block:"start"}));
