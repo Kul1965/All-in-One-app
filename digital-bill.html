@@ -16,15 +16,21 @@
 <div class="actions"><button onclick="window.print()">🖨 Print / Save PDF</button><button class="secondary" onclick="history.back()">Back</button></div>
 </main>
 <script>
-(function(){
+(async function(){
  const root=document.getElementById("content");
  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const money=(v,c)=>esc(c||"INR")+" "+Number(v||0).toFixed(2);
  try{
   const encoded=new URLSearchParams(location.search).get("data");
   if(!encoded)throw new Error("Digital bill data is missing. Please scan the QR printed on the saved receipt.");
-  const raw=decodeURIComponent(escape(atob(encoded)));
-  const b=JSON.parse(raw);
+  const base64=encoded.slice(1).replace(/-/g,"+").replace(/_/g,"/");
+  const binary=atob(base64+"=".repeat((4-base64.length%4)%4));
+  let raw="";
+  if(encoded[0]==="z"){if(!("DecompressionStream" in window))throw new Error("Please open this digital bill in an updated Chrome or Safari browser.");const bytes=Uint8Array.from(binary,ch=>ch.charCodeAt(0));const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));raw=await new Response(stream).text();}
+  else if(encoded[0]==="j")raw=decodeURIComponent(escape(binary));
+  else raw=decodeURIComponent(escape(atob(encoded)));
+  let b=JSON.parse(raw);
+  if(b.i){b={business:b.b,invoice:b.i,date:b.d,customer:b.n,phone:b.p,address:b.a,paymentMethod:b.m,currency:b.c,subtotal:b.s,tax:b.t,total:b.g,items:(b.x||[]).map(x=>({name:x[0],sku:x[1],quantity:x[2],unit:x[3],price:x[4],taxRate:x[5],lineTotal:x[6]}))};}
   if(!b.invoice||!Array.isArray(b.items))throw new Error("This bill QR is invalid or incomplete.");
   const rows=b.items.map(x=>'<tr><td>'+esc(x.name)+(x.sku?'<br><small>SKU: '+esc(x.sku)+'</small>':'')+'</td><td class="qty">'+Number(x.quantity||0)+' '+esc(x.unit||"")+'</td><td>'+money(x.price,b.currency)+'</td><td>'+money(x.lineTotal,b.currency)+'</td></tr>').join("");
   root.innerHTML='<article class="bill"><h1>'+esc(b.business||"Business")+'</h1><p class="subtitle">TAX INVOICE / SALES RECEIPT</p><div class="meta"><div><strong>Invoice Number</strong>'+esc(b.invoice)+'</div><div><strong>Date & Time</strong>'+esc(b.date||"")+'</div><div><strong>Payment Mode</strong>'+esc(String(b.paymentMethod||"").toUpperCase())+'</div><div><strong>Document</strong>Customer Copy</div></div><div class="customer"><b>Bill To</b><br>'+esc(b.customer||"Walk-in Customer")+(b.phone?'<br>Phone: '+esc(b.phone):"")+(b.address?'<br>'+esc(b.address):"")+'</div><table class="items"><thead><tr><th>Item</th><th class="qty">Qty</th><th>Rate</th><th>Amount</th></tr></thead><tbody>'+rows+'</tbody></table><div class="summary"><div class="sumrow"><span>Subtotal</span><b>'+money(b.subtotal,b.currency)+'</b></div><div class="sumrow"><span>Tax</span><b>'+money(b.tax,b.currency)+'</b></div><div class="sumrow grand"><span>GRAND TOTAL</span><span>'+money(b.total,b.currency)+'</span></div></div><div class="payment">This is a digitally generated bill. Please keep it for your records.</div><p class="thanks">Thank you for shopping with us!</p></article>';
