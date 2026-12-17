@@ -238,6 +238,6 @@ else setAuthMode("login");
 try{await restoreSession();}catch(e){status("authStatus",e.message||"Unable to restore customer session.","error");}
 if(customer?.portal_status==="approved"){show("dashboardPanel",true);show("chatPanel",false);show("customerBills",false);await loadConversations();}
 if(location.hash){setTimeout(()=>{const target=document.querySelector(location.hash);if(target&&!target.classList.contains("hidden"))target.scrollIntoView({behavior:"smooth",block:"start"});},250);}
-</script>
+function goPage(file){const u=new URL("./"+file,location.href);u.searchParams.set("business",slug);location.href=u.href;}const storeUrl=new URL("./shop.html",location.href);storeUrl.searchParams.set("business",slug);const storeLink=document.querySelector("header a");if(storeLink)storeLink.href=storeUrl.href;$("navStore").href=storeUrl.href;$("navBills").onclick=()=>goPage("orders.html");$("navChat").onclick=()=>goPage("messenger.html");$("navProfile").onclick=()=>goPage("account.html");</script>
 </body>
 </html>
