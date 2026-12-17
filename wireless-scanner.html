@@ -87,7 +87,7 @@ async function sendCode(raw){
  setStatus(scanStatus,"✓ Sent to POS: "+code);
 }
 async function startCamera(){
- if(starting||scanner)return;
+ if(starting)return;if(scanner){if(scanner.isScanning){setStatus(scanStatus,"Camera is already active.");return;}try{scanner.clear();}catch{}scanner=null;}
  if(!window.isSecureContext){setStatus(scanStatus,"Camera needs a secure HTTPS website. Open the published HTTPS link, not localhost or an HTTP address.");return;}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setStatus(scanStatus,"This browser does not provide camera access. Use the manual barcode field below or open this link in Safari/Chrome.");return;}
  if(!window.Html5Qrcode){setStatus(scanStatus,"Scanner library is still loading. Refresh this page and try again.");return;}
@@ -117,7 +117,8 @@ startBtn.addEventListener("click",startCamera);
 stopBtn.addEventListener("click",stopCamera);
 document.getElementById("sendManual").addEventListener("click",async()=>{const input=document.getElementById("manualCode");await sendCode(input.value);input.value="";});
 document.getElementById("manualCode").addEventListener("keydown",async e=>{if(e.key==="Enter"){e.preventDefault();document.getElementById("sendManual").click();}});
-window.addEventListener("pagehide",()=>{try{if(scanner&&scanner.isScanning)scanner.stop();if(channel)supabase.removeChannel(channel);}catch{}});
+window.addEventListener("pagehide",()=>{const oldScanner=scanner;scanner=null;starting=false;try{if(oldScanner){if(oldScanner.isScanning)oldScanner.stop();oldScanner.clear();}}catch{}try{if(channel)supabase.removeChannel(channel);}catch{}connected=false;});
+window.addEventListener("pageshow",()=>{if(room&&(!channel||!connected)){channel=supabase.channel("pos-scanner-"+room,{config:{broadcast:{ack:true,self:false},private:false}}).subscribe(state=>{connected=state==="SUBSCRIBED";setStatus(statusEl,connected?"🟢 Connected to POS. This phone can send barcode scans.":state==="CHANNEL_ERROR"?"Connection failed. Check internet and Supabase Realtime.":"Connecting to POS… ("+state+")");});}});
 </script>
 </body>
 </html>
