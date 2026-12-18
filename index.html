@@ -237,10 +237,15 @@ async function init(){
     if(profileCheck.error)throw new Error("Profile database: "+profileCheck.error.message);
     if(!profileCheck.data){setText("cloudStatusText","PROFILE CHECK");showToast("Login is valid, but this account has no All-in-One profile yet.");await supabase.auth.signOut({scope:"local"});location.replace("login.html");return}
     // Never infer an account role from a successful login or profile row.
-    const [adminCheck,memberCheck,customerCheck]=await Promise.all([
+    setText("cloudStatusText","VERIFYING ACCESS");
+    const roleChecks=Promise.all([
       supabase.from("platform_admins").select("role,status").eq("user_id",user.id).maybeSingle(),
       supabase.from("business_memberships").select("business_id,role,status").eq("user_id",user.id).eq("status","active"),
       supabase.from("customers").select("business_id,businesses!inner(slug)").eq("auth_user_id",user.id).eq("portal_status","approved")
+    ]);
+    const [adminCheck,memberCheck,customerCheck]=await Promise.race([
+      roleChecks,
+      new Promise((_,reject)=>setTimeout(()=>reject(new Error("Role verification timed out. Internet connection check karke Refresh dabayein.")),15000))
     ]);
     if(adminCheck.error)throw new Error("Role verification failed: "+adminCheck.error.message);
     if(memberCheck.error)throw new Error("Business access verification failed: "+memberCheck.error.message);
@@ -688,10 +693,14 @@ function settingsSection(icon,title,description,body){return '<details class="se
 async function renderAccountWorkspace(){
  const c=document.getElementById("moduleContent");
  try{
-  const [{data:profile,error:profileError},{data:admin,error:adminError},{data:memberships,error:membershipError}] = await Promise.all([
+  const accountQueries=Promise.all([
    supabase.from("platform_profiles").select("id,username,auth_email,full_name,phone,contact_email,preferred_language,avatar_path").eq("id",currentAdminUser.id).maybeSingle(),
    supabase.from("platform_admins").select("role,status").eq("user_id",currentAdminUser.id).maybeSingle(),
    supabase.from("business_memberships").select("business_id,role,status,businesses(name)").eq("user_id",currentAdminUser.id).eq("status","active")
+  ]);
+  const [{data:profile,error:profileError},{data:admin,error:adminError},{data:memberships,error:membershipError}]=await Promise.race([
+   accountQueries,
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error("Account details load timed out. Refresh karke dobara kholein.")),12000))
   ]);
   if(profileError)throw profileError;if(adminError)throw adminError;if(membershipError)throw membershipError;
   if(!profile)throw new Error("Your All-in-One profile could not be found.");
