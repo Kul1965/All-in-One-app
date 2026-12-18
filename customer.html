@@ -36,7 +36,7 @@ async function init(){
  const {data:settings}=await db.from("business_settings").select("settings").eq("business_id",business.business_id).maybeSingle();
  business.currency=settings?.settings?.regional?.currency||"INR";$("businessName").textContent=business.business_name;$("welcome").textContent="Welcome, "+customer.name+"!";$("homeGreeting").textContent="Hello, "+customer.name;$("tagline").textContent=settings?.settings?.online_store?.tagline||"Your shopping and order dashboard";$("accountState").textContent="✓ Approved Customer";
  $("profileName").value=customer.name||"";$("profilePhone").value=customer.phone||"";$("profileAddress").value=customer.address||"";
- await Promise.all([loadProducts(),loadOrders(),loadTracking(),loadMessages(),loadReviews()]);
+ await Promise.all([loadProducts(),loadOrders(),loadTracking(),loadMessages()]);await loadReviews();
 }
 async function loadProducts(){const {data,error}=await db.from("products").select("id,name,description,sku,selling_price,mrp,tax_rate,image_path,unit,track_inventory").eq("business_id",business.business_id).eq("is_active",true).order("name").limit(300);if(error)throw error;products=data||[];drawProducts("shop");drawProducts("offers");$("featured").innerHTML=products.slice(0,4).map(productCard).join("")||'<div class="empty">No products listed yet.</div>';wireAdd()}
 function productCard(p){const deal=Number(p.mrp)>Number(p.selling_price);let src=p.image_path?SB_URL+"/storage/v1/object/public/product-images/"+encodeURIComponent(p.image_path):"";return '<article class="card product">'+(src?'<img src="'+esc(src)+'" alt="'+esc(p.name)+'" onerror="this.style.display=\'none\'">':'<div style="height:100px;display:grid;place-items:center;font-size:42px">🛍️</div>')+'<div class="inside"><b>'+esc(p.name)+'</b><p class="muted">'+esc(p.description||"")+'</p><div class="price">'+money(p.selling_price)+'</div>'+(deal?'<span class="old">'+money(p.mrp)+'</span> <span class="pill">Offer</span>':'')+'<button class="primary" data-add="'+p.id+'" style="width:100%;margin-top:10px">＋ Add to Cart</button></div></article>'}
@@ -54,8 +54,8 @@ async function loadReviews(){
  reviews=data||[];
  const mine=reviews.find(r=>r.customer_id===customer.customer_id);
  $("myReview").innerHTML=mine?'<div class="line"><b>Your review</b><p class="price">'+('★'.repeat(mine.rating))+('☆'.repeat(5-mine.rating))+'</p><p>'+esc(mine.review||"")+'</p><small class="muted">'+new Date(mine.created_at).toLocaleDateString()+'</small></div>':'';
- $("reviewForm").style.display=mine?"none":"block";
- $("reviewHint").textContent=mine?"Thanks for sharing your experience!":"Review submit karne ke liye is store se kam se kam ek order hona zaroori hai.";
+ $("reviewForm").style.display=(mine||!orders.length)?"none":"block";
+ $("reviewHint").textContent=mine?"Thanks for sharing your experience!":(!orders.length?"Order place karne ke baad review submit kar sakte hain.":"Review submit karne ke liye is store se kam se kam ek order hona zaroori hai.");
  $("reviewsList").innerHTML=reviews.map(r=>'<div class="line"><div class="row"><b>'+esc(r.customer_name||"Customer")+'</b><span class="price">'+('★'.repeat(r.rating))+('☆'.repeat(5-r.rating))+'</span></div><p>'+esc(r.review||"")+'</p><small class="muted">'+new Date(r.created_at).toLocaleDateString()+'</small></div>').join("")||'<div class="empty">No reviews yet. Be the first to share your experience.</div>';
 }
 $("reviewForm").onsubmit=async e=>{
