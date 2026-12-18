@@ -48,6 +48,27 @@ main{max-width:1100px;margin:auto;padding:20px 16px}.welcome{display:flex;align-
 .unified-bubble-sender b{font-size:10px;color:#185d40;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .unified-bubble-sender small{margin-left:auto;color:#b5d6c6;font-size:8px;white-space:nowrap}
 .unified-bubble p{margin:0;color:#123e2b!important;white-space:pre-wrap;font-size:14px;line-height:1.5;font-weight:500;overflow-wrap:anywhere}.unified-bubble.mine{background:linear-gradient(145deg,#baf0cf,#98e4b8)!important;border:1px solid #55b77e!important;color:#123e2b!important}.unified-bubble-sender b{color:#164f35!important}.unified-bubble-sender small{color:#376c50!important}.unified-delete-message{display:block;margin:7px 0 0 auto;border:1px solid #6cae88;border-radius:8px;padding:3px 9px;background:#e7f7ed;color:#8b302b;font-size:10px;font-weight:800}.unified-delete-message:disabled{opacity:.5}
+/* Match the deep-green reference chat bubbles */
+.unified-bubble-row.theirs .unified-bubble.customer,
+.unified-bubble-row.theirs .unified-bubble.staff{
+ background:linear-gradient(145deg,#0d4035,#0a332b)!important;
+ border:1px solid #4c947c!important;
+ border-bottom-left-radius:4px;
+ color:#f2fff8!important;
+}
+.unified-bubble-row.mine .unified-bubble{
+ background:linear-gradient(145deg,#176b52,#105541)!important;
+ border:1px solid #52a987!important;
+ border-bottom-right-radius:4px;
+ color:#f4fff8!important;
+}
+.unified-bubble p{color:#f3fff8!important;font-size:15px;line-height:1.5}
+.unified-bubble-sender{display:inline-flex;max-width:100%;width:max-content;align-items:center;gap:6px;padding:5px 8px;border:1px solid #74b99b;border-radius:10px;background:#082e26;margin-bottom:8px}
+.unified-bubble-sender b{color:#d9ffea!important;font-size:11px}
+.unified-bubble-sender small{color:#b8e6cf!important;font-size:9px}
+.unified-bubble-avatar{border:1px solid #9de2bd!important}
+.unified-delete-message{background:#e5f8ec;color:#174a35;border-color:#75b998}
+
 .unified-message-count{font-size:8px!important;color:#e8cf79!important;opacity:.95}
 .unified-compose{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:7px;padding:9px;background:#08291f;border-top:1px solid #285c48}
 .unified-compose textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:42px;max-height:100px;border:1px solid #39765e;border-radius:12px;background:#f0f8f1;color:#163528;padding:10px;font:inherit}
