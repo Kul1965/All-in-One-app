@@ -174,7 +174,17 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       }
       say("Login successful. Dashboard khol rahe hain…", "ok");
       button.textContent = "✓ Signed in";
-      window.location.assign(new URL("./index.html", window.location.href).href);
+      const nextParam=new URLSearchParams(window.location.search).get("next");
+      let destination=new URL("./index.html",window.location.href);
+      if(nextParam){
+        try{
+          const requested=new URL(nextParam,window.location.href);
+          if(requested.origin===window.location.origin&&requested.pathname.endsWith("/customer.html")&&requested.searchParams.get("business")){
+            destination=requested;
+          }
+        }catch{}
+      }
+      window.location.assign(destination.href);
     } catch (error) {
       say(error?.message || "Login nahi ho paya. Dobara try karein.");
       busy = false;
