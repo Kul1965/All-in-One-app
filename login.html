@@ -55,10 +55,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
   const resendButton = document.getElementById("resendButton");
   const installButton = document.getElementById("installAppBtn");
   const installHint = document.getElementById("installAppHint");
-  const say = (message, kind = "error") => {
-    status.textContent = message;
-    status.className = "note " + kind;
-  };
+  const say = (message, kind = "error") => { status.textContent = message; status.className = "note " + kind; };
 
   document.getElementById("togglePassword").addEventListener("click", () => {
     const visible = passwordInput.type === "password";
@@ -68,45 +65,31 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
 
   let client = null;
   if (window.supabase && typeof window.supabase.createClient === "function") {
-    client = window.supabase.createClient(
-      "https://afqobtagblejkefbywea.supabase.co",
+    client = window.supabase.createClient("https://afqobtagblejkefbywea.supabase.co",
       "sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",
-      { auth: { storageKey: "all-in-one-app-auth-v1", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
-    );
+      { auth: { storageKey: "all-in-one-app-auth-v1", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   } else {
-    say("Login service load nahi hui. Internet check karke page refresh karein.");
+    say("Login library load nahi hui. Internet check karke page refresh karein.");
   }
 
-  form.addEventListener("submit", async (event) => {
+  form.addEventListener("submit", async event => {
     event.preventDefault();
     event.stopPropagation();
-    if (!client) {
-      say("Login service load nahi hui. Page refresh karke dobara try karein.");
-      return;
-    }
+    if (!client) { say("Login service available nahi hai. Page refresh karein."); return; }
     const username = usernameInput.value.trim().toLowerCase();
     const password = passwordInput.value;
-    if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)) {
-      say("Username 3–30 characters ka hona chahiye.");
-      return;
-    }
-    if (!password) {
-      say("Password enter karein.");
-      return;
-    }
+    if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)) { say("Username 3–30 characters ka hona chahiye."); return; }
+    if (!password) { say("Password enter karein."); return; }
     button.disabled = true;
     button.textContent = "Checking account…";
     say("Securely signing in…", "pending");
     try {
       const request = client.functions.invoke("username-login", { body: { username, password } });
-      const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("Server response mein der ho rahi hai. Internet check karke dobara try karein.")), 20000));
+      const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("Server response mein der hai. Internet check karke dobara try karein.")), 20000));
       const { data, error } = await Promise.race([request, timeout]);
       if (error) throw new Error(data?.error || error.message || "Login request failed.");
       if (!data?.session?.access_token || !data?.session?.refresh_token) throw new Error(data?.error || "Username ya password galat hai.");
-      const { error: sessionError } = await client.auth.setSession({
-        access_token: data.session.access_token,
-        refresh_token: data.session.refresh_token
-      });
+      const { error: sessionError } = await client.auth.setSession({ access_token: data.session.access_token, refresh_token: data.session.refresh_token });
       if (sessionError) throw sessionError;
       say("Login successful. Dashboard khol rahe hain…", "ok");
       button.textContent = "✓ Signed in";
@@ -119,12 +102,9 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
   });
 
   resendButton.addEventListener("click", async () => {
-    if (!client) { say("Login service load nahi hui."); return; }
+    if (!client) { say("Login service available nahi hai."); return; }
     const username = usernameInput.value.trim().toLowerCase();
-    if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)) {
-      say("Pehle apna sahi username enter karein.");
-      return;
-    }
+    if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)) { say("Pehle apna sahi username enter karein."); return; }
     resendButton.disabled = true;
     say("Confirmation request bhej rahe hain…", "pending");
     try {
@@ -133,22 +113,12 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       say(data?.message || "Request process ho gayi.", "ok");
     } catch (error) {
       say(error?.message || "Email request nahi bhej paye.");
-    } finally {
-      resendButton.disabled = false;
-    }
+    } finally { resendButton.disabled = false; }
   });
 
   let deferredInstallPrompt = null;
-  window.addEventListener("beforeinstallprompt", event => {
-    event.preventDefault();
-    deferredInstallPrompt = event;
-    if (installHint) installHint.textContent = "Ready to install on this device";
-  });
-  window.addEventListener("appinstalled", () => {
-    deferredInstallPrompt = null;
-    if (installHint) installHint.textContent = "App installed successfully";
-    if (installButton) installButton.hidden = true;
-  });
+  window.addEventListener("beforeinstallprompt", event => { event.preventDefault(); deferredInstallPrompt = event; if (installHint) installHint.textContent = "Ready to install on this device"; });
+  window.addEventListener("appinstalled", () => { deferredInstallPrompt = null; if (installHint) installHint.textContent = "App installed successfully"; if (installButton) installButton.hidden = true; });
   installButton.addEventListener("click", async () => {
     if (deferredInstallPrompt) {
       deferredInstallPrompt.prompt();
@@ -156,9 +126,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       deferredInstallPrompt = null;
       if (installHint) installHint.textContent = choice?.outcome === "accepted" ? "Installing All-in-One App…" : "You can install it anytime from this button.";
     } else if (installHint) {
-      installHint.textContent = /iphone|ipad|ipod/i.test(navigator.userAgent)
-        ? "Safari: Share button → Add to Home Screen."
-        : "Chrome: ⋮ menu → Install app or Add to Home screen.";
+      installHint.textContent = /iphone|ipad|ipod/i.test(navigator.userAgent) ? "Safari: Share button → Add to Home Screen." : "Chrome: ⋮ menu → Install app or Add to Home screen.";
     }
   });
 
@@ -166,126 +134,6 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
     window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
   }
 })();
-</script>
-<script>
-const form = document.getElementById("loginForm");
-const usernameInput = document.getElementById("username");
-const passwordInput = document.getElementById("password");
-const button = document.getElementById("loginButton");
-const status = document.getElementById("status");
-let loginHandlerReady = false;
-form.addEventListener("submit", event => {
-  if (!loginHandlerReady) {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    status.textContent = "Login service load nahi hui. Internet check karke page refresh karein.";
-    status.className = "note error";
-  }
-}, true);
-if (!window.supabase || typeof window.supabase.createClient !== "function") {
-  status.textContent = "Secure login library load nahi hui. Internet check karke refresh karein.";
-  status.className = "note error";
-} else {
-const SUPABASE_URL = "https://afqobtagblejkefbywea.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao";
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { storageKey: "all-in-one-app-auth-v1", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-});
-loginHandlerReady = true;
-
-
-const SUPABASE_URL = "https://afqobtagblejkefbywea.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao";
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-  auth: { storageKey: "all-in-one-app-auth-v1", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-});
-
-document.getElementById("togglePassword").addEventListener("click", () => {
-  const visible = passwordInput.type === "password";
-  passwordInput.type = visible ? "text" : "password";
-  document.getElementById("togglePassword").setAttribute("aria-label", visible ? "Hide password" : "Show password");
-});
-
-document.getElementById("resendButton").addEventListener("click", async () => {
-  const username = usernameInput.value.trim().toLowerCase();
-  if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)) {
-    status.textContent = "Pehle apna username acharya65 enter karein.";
-    status.className = "note error";
-    return;
-  }
-  const resendButton = document.getElementById("resendButton");
-  resendButton.disabled = true;
-  status.textContent = "Confirmation email request bhej rahe hain…";
-  status.className = "note";
-  try {
-    const { data, error } = await supabase.functions.invoke("username-login", {
-      body: { username, action: "resend_confirmation" }
-    });
-    if (error) throw error;
-    status.textContent = data?.message || "Agar confirmation pending hai to email bhej diya gaya hai. Spam folder bhi check karein.";
-    status.className = "note ok";
-  } catch (error) {
-    status.textContent = "Email request nahi bhej paye. Thodi der baad dobara try karein.";
-    status.className = "note error";
-  } finally {
-    resendButton.disabled = false;
-  }
-});
-
-window.addEventListener("error", event => {
-  if (event?.message) {
-    status.textContent = "Login page error: " + event.message;
-    status.className = "note error";
-  }
-});
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  const username = usernameInput.value.trim().toLowerCase();
-  const password = passwordInput.value;
-  if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)) {
-    status.textContent = "Username 3–30 characters ka hona chahiye.";
-    status.className = "note error";
-    return;
-  }
-  button.disabled = true;
-  button.textContent = "Checking account…";
-  status.textContent = "Securely signing in…";
-  status.className = "note";
-  try {
-    const request = supabase.functions.invoke("username-login", {
-      body: { username, password }
-    });
-    const timeout = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error("Server response mein der ho rahi hai. Network check karke dobara try karein.")), 15000)
-    );
-    const { data, error } = await Promise.race([request, timeout]);
-    if (error || !data?.session) throw new Error(data?.error || "Invalid username or password");
-    const { error: sessionError } = await supabase.auth.setSession({
-      access_token: data.session.access_token,
-      refresh_token: data.session.refresh_token
-    });
-    if (sessionError) throw sessionError;
-    status.textContent = "Login successful. Your secure session is active. Dashboard setup is the next step.";
-    status.className = "note ok";
-    button.textContent = "✓ Signed in";
-    setTimeout(() => location.replace("index.html"), 500);
-  } catch (error) {
-    status.textContent = error?.message || "Unable to sign in. Please try again.";
-    status.className = "note error";
-    button.disabled = false;
-    button.textContent = "🔐 Secure Login";
-  }
-});
-let deferredInstallPrompt=null;
-const installButton=document.getElementById("installAppBtn"),installHint=document.getElementById("installAppHint");
-window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;if(installHint)installHint.textContent="Ready to install on this device";});
-window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;if(installHint)installHint.textContent="App installed successfully";if(installButton)installButton.hidden=true;});
-if(installButton)installButton.addEventListener("click",async()=>{
- if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;if(installHint)installHint.textContent=choice?.outcome==="accepted"?"Installing All-in-One App…":"You can install it anytime from this button.";return;}
- if(installHint)installHint.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?"Safari: Share button → Add to Home Screen.":"Chrome: ⋮ menu → Install app or Add to Home screen.";
-});
-if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(error=>console.warn("App worker registration failed",error)));}
-}
 </script>
 </body>
 </html>
