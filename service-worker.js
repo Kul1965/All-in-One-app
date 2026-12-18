@@ -1,4 +1,4 @@
-const CACHE_NAME = "all-in-one-shell-v4";
+const CACHE_NAME = "all-in-one-shell-v5";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -18,7 +18,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).then(response => {
+    event.respondWith(fetch(request, { cache: "no-store" }).then(response => {
       if (response && response.ok) {
         const copy = response.clone();
         caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
