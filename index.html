@@ -38,11 +38,17 @@ main{max-width:1100px;margin:auto;padding:20px 16px}.welcome{display:flex;align-
 .unified-chat-head b{color:#f3d36c;overflow-wrap:anywhere}
 .unified-chat-head small{color:#a9cdbc;font-size:11px}
 .unified-chat-messages{display:flex;flex-direction:column;gap:8px;overflow:auto;padding:10px;background:radial-gradient(ellipse at top,#10402e,#071e17)}
-.unified-bubble{max-width:86%;padding:9px 11px;border-radius:13px;background:#123e2e;overflow-wrap:anywhere}
-.unified-bubble.mine{align-self:flex-end;background:#1d7254;border:1px solid #3a9a72}
-.unified-bubble.theirs{align-self:flex-start;border:1px solid #285c48}
-.unified-bubble small{display:block;color:#b5d6c6;font-size:9px;margin-bottom:4px}
-.unified-bubble p{margin:0;color:#f0f8f3;white-space:pre-wrap;font-size:14px}
+.unified-bubble-row{display:flex;width:100%}.unified-bubble-row.mine{justify-content:flex-end}.unified-bubble-row.theirs{justify-content:flex-start}
+.unified-bubble{max-width:86%;padding:8px 10px;border-radius:14px;background:#123e2e;overflow-wrap:anywhere;box-shadow:0 2px 7px #00150f55}
+.unified-bubble.mine{background:#1d7254;border:1px solid #3a9a72;border-bottom-right-radius:4px}
+.unified-bubble.theirs{border:1px solid #39735b;border-bottom-left-radius:4px}
+.unified-bubble-sender{display:flex;align-items:center;gap:5px;margin-bottom:5px;min-width:0}
+.unified-bubble-avatar{width:21px;height:21px;flex:0 0 21px;border-radius:50%;object-fit:cover;border:1px solid #e9c65a;background:#164c38}
+.unified-bubble-fallback{display:grid;place-items:center;color:#fff;font-size:10px;font-weight:900}
+.unified-bubble-sender b{font-size:10px;color:#f3d36c;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unified-bubble-sender small{margin-left:auto;color:#b5d6c6;font-size:8px;white-space:nowrap}
+.unified-bubble p{margin:0;color:#f0f8f3;white-space:pre-wrap;font-size:14px;line-height:1.4}
+.unified-message-count{font-size:8px!important;color:#e8cf79!important;opacity:.95}
 .unified-compose{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:7px;padding:9px;background:#08291f;border-top:1px solid #285c48}
 .unified-compose textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:42px;max-height:100px;border:1px solid #39765e;border-radius:12px;background:#f0f8f1;color:#163528;padding:10px;font:inherit}
 .unified-compose button{border:0;border-radius:50%;background:linear-gradient(145deg,#f8dc78,#c79722);color:#173323;font-size:23px;font-weight:900}
@@ -1244,19 +1250,19 @@ async function renderMessengerWorkspace(){
    customers.forEach(x=>{const cv=customerById.get(x.id);if(cv){x.conversationId=cv.id;x.lastAt=cv.last_message_at;}});
    const teamIds=(tc.data||[]).map(x=>x.id),customerIds=(cc.data||[]).map(x=>x.id);
    const [tu,cu]=await Promise.all([
-    teamIds.length?supabase.from("admin_member_messages").select("conversation_id").in("conversation_id",teamIds).neq("sender_id",currentAdminUser.id).is("read_at",null):Promise.resolve({data:[],error:null}),
-    customerIds.length?supabase.from("customer_messages").select("conversation_id").in("conversation_id",customerIds).neq("sender_id",currentAdminUser.id).is("read_at",null):Promise.resolve({data:[],error:null})
+    teamIds.length?supabase.from("admin_member_messages").select("conversation_id,sender_id,read_at").in("conversation_id",teamIds):Promise.resolve({data:[],error:null}),
+    customerIds.length?supabase.from("customer_messages").select("conversation_id,sender_id,read_at").in("conversation_id",customerIds):Promise.resolve({data:[],error:null})
    ]);
    if(tu.error)throw tu.error;if(cu.error)throw cu.error;
-   const counts={};[...(tu.data||[]),...(cu.data||[])].forEach(x=>counts[x.conversation_id]=(counts[x.conversation_id]||0)+1);
-   [...staff,...customers].forEach(x=>{x.unread=x.conversationId?(counts[x.conversationId]||0):0;});
+   const counts={},unreadCounts={};[...(tu.data||[]),...(cu.data||[])].forEach(x=>{counts[x.conversation_id]=(counts[x.conversation_id]||0)+1;if(x.sender_id!==currentAdminUser.id&&!x.read_at)unreadCounts[x.conversation_id]=(unreadCounts[x.conversation_id]||0)+1;});
+   [...staff,...customers].forEach(x=>{x.messageCount=x.conversationId?(counts[x.conversationId]||0):0;x.unread=x.conversationId?(unreadCounts[x.conversationId]||0):0;});
    directory=[...staff,...customers].sort((a,b)=>(b.lastAt?new Date(b.lastAt).getTime():0)-(a.lastAt?new Date(a.lastAt).getTime():0)||a.name.localeCompare(b.name));
    drawContacts();
   }
   function drawContacts(){
    const q=search.value.trim().toLowerCase(),shown=directory.filter(x=>(x.name+" "+x.role+" "+x.phone).toLowerCase().includes(q));
    c.querySelector("#unifiedCount").textContent=shown.length+" contacts";
-   contacts.innerHTML=shown.length?shown.map(x=>'<button type="button" class="unified-contact '+(active?.key===x.key?"active":"")+'" data-contact="'+escapeHtml(x.key)+'">'+avatarMarkup(x)+'<b>'+escapeHtml(x.name)+'</b><small>'+ (x.type==="customer"?"🛍 Customer":"👥 "+escapeHtml(x.role))+'</small>'+(x.unread?'<em>'+x.unread+'</em>':'')+'</button>').join(""):'<div class="module-empty">Is business mein koi active Staff ya portal Customer nahi mila.</div>';
+   contacts.innerHTML=shown.length?shown.map(x=>'<button type="button" class="unified-contact '+(active?.key===x.key?"active":"")+'" data-contact="'+escapeHtml(x.key)+'">'+avatarMarkup(x)+'<b>'+escapeHtml(x.name)+'</b><small>'+ (x.type==="customer"?"🛍 Customer":"👥 "+escapeHtml(x.role))+'</small><small class="unified-message-count">'+x.messageCount+' संदेश</small>'+(x.unread?'<em>'+x.unread+'</em>':'')+'</button>').join(""):'<div class="module-empty">Is business mein koi active Staff ya portal Customer nahi mila.</div>';
    contacts.querySelectorAll("[data-contact]").forEach(b=>b.onclick=()=>openContact(b.dataset.contact));
   }
   async function ensureConversation(person){
@@ -1285,7 +1291,13 @@ async function renderMessengerWorkspace(){
    }catch(e){pane.innerHTML='<div class="module-empty">'+escapeHtml(e.message||"Chat load nahi hua.")+'</div>';showToast(e.message||"Chat load nahi hua.");}
   }
   function drawMessages(person){
-   pane.innerHTML=activeMessages.length?activeMessages.map(x=>'<div class="unified-bubble '+(x.sender_id===currentAdminUser.id?"mine":"theirs")+'"><small>'+(x.sender_id===currentAdminUser.id?"You":(person.type==="customer"?"Customer":"Staff"))+' · '+moduleDate(x.created_at)+'</small><p>'+escapeHtml(x.body)+'</p></div>').join(""):'<div class="module-empty">Abhi koi message nahi hai. Neeche se pehla message bhejein.</div>';
+   const adminName=(document.getElementById("adminLine")?.textContent||"Super Admin").replace(/^.*?:\\s*/,"").split(" · ")[0]||"Admin";
+   const adminPhoto=currentAvatarPath?supabase.storage.from("admin-avatars").getPublicUrl(currentAvatarPath).data.publicUrl:"";
+   pane.innerHTML=activeMessages.length?activeMessages.map(x=>{
+    const mine=x.sender_id===currentAdminUser.id,who=mine?{name:adminName,photo:adminPhoto}:person;
+    const mini=who.photo?'<img class="unified-bubble-avatar" src="'+escapeHtml(who.photo)+'" alt="">':'<span class="unified-bubble-avatar unified-bubble-fallback">'+escapeHtml((who.name||"?").trim().slice(0,1).toUpperCase())+'</span>';
+    return '<div class="unified-bubble-row '+(mine?"mine":"theirs")+'"><div class="unified-bubble '+(mine?"mine":"theirs")+'"><div class="unified-bubble-sender">'+mini+'<b>'+escapeHtml(who.name|| (mine?"Admin":person.type==="customer"?"Customer":"Staff"))+'</b><small>'+moduleDate(x.created_at)+'</small></div><p>'+escapeHtml(x.body)+'</p></div></div>';
+   }).join(""):'<div class="module-empty">Abhi koi message nahi hai. Neeche se pehla message bhejein.</div>';
    pane.scrollTop=pane.scrollHeight;
   }
   c.querySelector("#unifiedForm").onsubmit=async e=>{
