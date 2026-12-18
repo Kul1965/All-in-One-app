@@ -569,8 +569,8 @@ async function dataCleanupLoadCounts(){
  await getActiveSuperAdmin();const counts={};
  for(const group of DATA_CLEANUP_GROUPS){
   if(group.key==="customers"){counts[group.key]=(await dataCleanupCustomerEligible()).length;continue;}
-  const results=await Promise.all(group.tables.map(table=>supabase.from(table).select("id",{count:"exact",head:true})));
-  for(let i=0;i<results.length;i++)if(results[i].error)throw new Error(group.tables[i]+": "+results[i].error.message);
+  const visibleTables=group.key==="sales"?["sales"]:group.key==="orders"?["restaurant_orders"]:group.key==="purchases"?["purchase_orders"]:group.key==="messages"?["customer_messages","admin_member_messages"]:group.tables;const results=await Promise.all(visibleTables.map(table=>supabase.from(table).select("id",{count:"exact",head:true})));
+  for(let i=0;i<results.length;i++)if(results[i].error)throw new Error(visibleTables[i]+": "+results[i].error.message);
   counts[group.key]=results.reduce((sum,r)=>sum+(r.count||0),0);
  }
  dataCleanupCounts=counts;return counts;
@@ -639,7 +639,7 @@ async function renderDataBackupCleanup(){
     const backup=JSON.parse(await file.text());if(backup.format!=="all-in-one-app-business-record-backup"||!backup.tables||typeof backup.tables!=="object")throw new Error("This is not a supported All-in-One-app backup.");
     for(const table of Object.keys(backup.tables))if(!DATA_CLEANUP_TABLES.includes(table)||!Array.isArray(backup.tables[table]))throw new Error("Backup contains an unsupported table: "+table);
     const rows=Object.values(backup.tables).reduce((n,a)=>n+a.length,0);if(!rows)throw new Error("Backup has no records to restore.");
-    if(!confirm("Restore "+rows+" records from this JSON backup? Existing records with matching IDs may be updated."))return;
+    if(!confirm("Restore "+rows+" records from this JSON backup? Records with matching IDs will be skipped; only missing records are restored."))return;
     for(const group of DATA_CLEANUP_GROUPS)for(const table of group.restoreOrder){const batch=backup.tables[table]||[];for(let i=0;i<batch.length;i+=200){const {error}=await supabase.from(table).upsert(batch.slice(i,i+200),{onConflict:"id",ignoreDuplicates:true});if(error)throw new Error(table+": "+error.message);}}
     await dataCleanupLoadCounts();dataCleanupRenderRows();dataCleanupSetStatus("Restore completed: "+rows+" records processed.");
    }catch(err){dataCleanupSetStatus("Restore failed: "+(err.message||"Unknown error"));}finally{e.target.value="";}
