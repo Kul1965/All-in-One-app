@@ -374,14 +374,17 @@ async function renderCustomersWorkspace(){
 async function renderStaffWorkspace(){
  const content=document.getElementById("moduleContent");
  try{
-  const [businessResult,adminResult]=await Promise.all([
-   supabase.from("businesses").select("id,name,status").order("name"),
+  const [membershipResult,adminResult]=await Promise.all([
+   supabase.from("business_memberships").select("business_id,role,status").eq("user_id",currentAdminUser.id).eq("status","active"),
    supabase.from("platform_admins").select("role,status").eq("user_id",currentAdminUser.id).maybeSingle()
   ]);
-  if(businessResult.error)throw businessResult.error;
+  if(membershipResult.error)throw membershipResult.error;
   if(adminResult.error)throw adminResult.error;
-  const businesses=businessResult.data||[];
-  if(!businesses.length){content.innerHTML='<div class="module-empty">No business is available for this account yet.</div>';return;}
+  const manageableBusinessIds=(membershipResult.data||[]).filter(m=>["owner","admin"].includes(m.role)).map(m=>m.business_id);
+  const {data:businessRows,error:businessError}=await supabase.from("businesses").select("id,name,status").order("name");
+  if(businessError)throw businessError;
+  const businesses=(businessRows||[]).filter(b=>manageableBusinessIds.includes(b.id));
+  if(!businesses.length){content.innerHTML='<div class="module-empty">Is account ke paas kisi Business ka active Owner/Admin access nahi hai. Business Owner se Staff account banwane ko kahein.</div>';return;}
   content.innerHTML='<div class="module-card"><h3>👥 Staff & Permissions</h3><p class="module-help">Business-wise team directory. Every member belongs to a separate business and can be assigned to a branch.</p><div class="module-field"><label for="staffBusinessSelect">Business</label><select id="staffBusinessSelect">'+businesses.map(b=>'<option value="'+escapeHtml(b.id)+'">'+escapeHtml(b.name)+' · '+escapeHtml(b.status)+'</option>').join("")+'</select></div><input id="staffSearch" type="search" placeholder="Search staff name, email, phone or role…"></div><div id="staffAddPanel"></div><div id="staffDirectory"><div class="module-loading">Loading team members…</div></div>';
   const select=document.getElementById("staffBusinessSelect"),search=document.getElementById("staffSearch"),addPanel=document.getElementById("staffAddPanel"),panel=document.getElementById("staffDirectory");
   const load=async()=>{
