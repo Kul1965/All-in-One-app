@@ -115,6 +115,50 @@ body.menu-open #dashboardSearch{visibility:hidden;pointer-events:none}.navwrap{z
 .delivery-intro{border-color:#d4b34a!important}.rider-jobs-card{border-color:#4ba77e!important}.rider-job{align-items:flex-start!important;gap:12px!important}.rider-job-info{min-width:0;display:flex;flex-direction:column;gap:5px}.rider-job-info small{overflow-wrap:anywhere}.rider-job-actions{min-width:130px;display:flex;flex-direction:column;gap:7px}.rider-job-actions button,.rider-verify button{border:1px solid #9ed8b4!important;background:linear-gradient(145deg,#eafff0,#bfe8ce)!important;color:#174d35!important;border-radius:11px!important;padding:10px!important;font-weight:850!important}.rider-verify{display:flex;flex-direction:column;gap:6px}.rider-verify input{width:100%;min-width:0;box-sizing:border-box}@media(max-width:520px){.rider-job{flex-direction:column!important}.rider-job-actions{width:100%;min-width:0;display:grid;grid-template-columns:1fr 1fr}.rider-verify{grid-column:1/-1}}
 
 .install-row{display:flex;align-items:center;justify-content:center;gap:10px;padding:7px 12px;background:#06251d;border-bottom:1px solid #1d604b}.install-app-btn{border:1px solid #f4d77c;border-radius:999px;padding:8px 16px;background:linear-gradient(110deg,#ffe77c,#e7a91e);color:#2c2005;font-weight:900;font-size:13px;box-shadow:0 3px 0 #80580b;cursor:pointer}.install-help{font-size:11px;color:#a9dfca}
+/* Mobile dashboard layout correction */
+@media(max-width:600px){
+  body{padding-bottom:78px;overflow-x:hidden}
+  .top{padding:10px 12px 9px}
+  .brandrow{gap:8px}
+  .logo{width:44px;height:44px;font-size:17px}
+  .brand h1{font-size:clamp(16px,4.8vw,21px);letter-spacing:.1px}
+  .brand p{font-size:10px}
+  .adminline{font-size:10px;margin-top:6px}
+  .statusrow{gap:5px;margin-top:8px}
+  .status{min-height:34px;padding:4px 2px;font-size:8px}
+  .status strong{font-size:8px}
+  .cloud-copy strong{font-size:7px}
+  .cloud-copy small{font-size:5.5px}
+  .navwrap{padding:6px 8px}
+  .nav{gap:6px;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a,.nav-action,.nav-menu summary{font-size:11px;padding:9px 11px;border-radius:16px}
+  .nav-menu-panel{width:min(270px,calc(100vw - 24px));left:12px;max-height:65vh}
+  main{padding:16px 12px 24px}
+  .welcome h2{font-size:23px}
+  .welcome p{font-size:14px}
+  .pill{font-size:11px;padding:8px 10px}
+  .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0 18px;align-items:stretch}
+  .action{display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;padding:9px 6px;white-space:normal;overflow-wrap:anywhere;line-height:1.2;font-size:12px;border-radius:12px}
+  .dashboard-search{margin-top:14px;padding:13px;border-radius:17px}
+  .dashboard-search label{font-size:16px}
+  .dashboard-search input{width:100%;min-width:0;font-size:15px;padding:12px}
+  .notice{margin-top:14px;padding:12px 13px;font-size:12px;line-height:1.45}
+  .sectionhead{margin:17px 0 10px}
+  .sectionhead h3{font-size:17px}
+  .grid{gap:9px}
+  .card{min-height:105px;padding:12px;border-radius:16px}
+  .bottom{padding:6px 5px calc(6px + env(safe-area-inset-bottom))}
+  .bottom b{font-size:18px}
+}
+@media(max-width:380px){
+  .actions{gap:6px}
+  .action{font-size:11px;padding:8px 4px}
+  .statusrow{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cloud{grid-column:1/-1}
+  .welcome h2{font-size:21px}
+  .nav a,.nav-action,.nav-menu summary{font-size:10px;padding:8px 9px}
+}
 </style></head><body>
 <header class="top"><div class="brandrow"><button type="button" class="logo logo-upload" id="adminAvatarBtn" aria-label="Upload Super Admin photo" title="Tap to add or change Super Admin photo"><span id="logoFallback">AI</span><img id="adminAvatarImg" alt="Super Admin profile photo" hidden></button><input class="avatar-file-input" id="adminAvatarInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="brand"><h1>ALL-IN-ONE APP</h1><p>One platform · Many businesses</p></div></div>
 <div class="adminline" id="adminLine">SUPER ADMIN · ONLINE</div>
