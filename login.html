@@ -42,7 +42,6 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
     <p class="note" id="status" role="status" aria-live="polite">Login page ready. Username aur password enter karke Secure Login dabayein.</p>
   </form>
   <div style="text-align:center;margin-top:18px;padding:13px;border:1px solid #347557;border-radius:14px;background:#082d21;color:#c9ead9;font-size:13px">Looking to shop? <a href="./shop.html" style="color:#ffe28a;font-weight:850">Browse businesses & products</a><br><a href="./shop.html" style="display:inline-block;margin-top:8px;color:#a9e5ce">Customer login / My Orders</a></div>
-  <button type="button" class="install-app" id="installAppBtn">⬇ Install All-in-One App</button><p class="install-hint" id="installAppHint">Install on your phone for quick access.</p>
   <div class="footer">Protected by Supabase Authentication</div>
 </main>
 <script>
@@ -53,8 +52,6 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
   const button = document.getElementById("loginButton");
   const status = document.getElementById("status");
   const resendButton = document.getElementById("resendButton");
-  const installButton = document.getElementById("installAppBtn");
-  const installHint = document.getElementById("installAppHint");
   const say = (message, kind = "error") => {
     status.textContent = message;
     status.className = "note " + kind;
