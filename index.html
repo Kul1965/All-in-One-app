@@ -400,17 +400,22 @@ async function init(){
     const roleChecks=Promise.all([
       supabase.from("platform_admins").select("role,status").eq("user_id",user.id).maybeSingle(),
       supabase.from("business_memberships").select("business_id,role,status").eq("user_id",user.id).eq("status","active"),
-      supabase.from("customers").select("business_id,businesses!inner(slug)").eq("auth_user_id",user.id).eq("portal_status","approved")
+      supabase.from("customers").select("business_id,businesses!inner(slug)").eq("auth_user_id",user.id).eq("portal_status","approved"),
+      supabase.from("employee_profiles").select("business_id,job_title,employment_status").eq("user_id",user.id).eq("job_title","delivery_boy").eq("employment_status","active")
     ]);
-    const [adminCheck,memberCheck,customerCheck]=await Promise.race([
+    const [adminCheck,memberCheck,customerCheck,deliveryStaffCheck]=await Promise.race([
       roleChecks,
       new Promise((_,reject)=>setTimeout(()=>reject(new Error("Role verification timed out. Internet connection check karke Refresh dabayein.")),15000))
     ]);
     if(adminCheck.error)throw new Error("Role verification failed: "+adminCheck.error.message);
     if(memberCheck.error)throw new Error("Business access verification failed: "+memberCheck.error.message);
     if(customerCheck.error)throw new Error("Customer access verification failed: "+customerCheck.error.message);
+    if(deliveryStaffCheck.error)throw new Error("Delivery staff verification failed: "+deliveryStaffCheck.error.message);
     const isSuperAdmin=adminCheck.data?.role==="super_admin"&&adminCheck.data?.status==="active";
-    const memberships=memberCheck.data||[], customerRows=customerCheck.data||[];
+    const memberships=memberCheck.data||[], customerRows=customerCheck.data||[], deliveryProfiles=deliveryStaffCheck.data||[];
+    if(!isSuperAdmin&&memberships.some(m=>m.status==="active")&&deliveryProfiles.some(e=>memberships.some(m=>m.business_id===e.business_id))){
+      location.replace("./rider.html");return;
+    }
     if(!isSuperAdmin&&!memberships.length&&customerRows.length){
       if(customerRows.length===1&&customerRows[0].businesses?.slug){
         location.replace("./customer.html?business="+encodeURIComponent(customerRows[0].businesses.slug));return;
