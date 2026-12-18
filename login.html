@@ -37,7 +37,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" placeholder="Enter your password" required>
       <button class="eye" type="button" id="togglePassword" aria-label="Show password">◉</button>
     </div>
-    <button class="submit" id="loginButton" type="button" onclick="window.allInOneLogin && window.allInOneLogin()" onpointerdown="this.dataset.touchSeen='1';document.getElementById('status').textContent='Touch received — connecting…'" ontouchstart="this.dataset.touchSeen='1';document.getElementById('status').textContent='Touch received — connecting…'">🔐 Secure Login</button>
+    <button class="submit" id="loginButton" type="submit">🔐 Secure Login</button>
     <button class="resend" id="resendButton" type="button">✉ Resend confirmation email</button>
     <p class="note" id="status" role="status" aria-live="polite">Login page ready. Username aur password enter karke Secure Login dabayein.</p>
   </form>
@@ -140,10 +140,11 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       button.textContent = "🔐 Secure Login";
     }
   };
-  form.onsubmit = function(event) {
+  form.addEventListener("submit", function(event) {
     event.preventDefault();
-    window.allInOneLogin();
-  };
+    if (typeof window.allInOneLogin === "function") window.allInOneLogin();
+    else say("Login page load ho raha hai. Ek baar refresh karein.", "error");
+  });
 
   resendButton.addEventListener("click", async () => {
     if (busy) return;
