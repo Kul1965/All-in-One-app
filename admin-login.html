@@ -207,30 +207,6 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
     }
   });
 
-  let deferredInstallPrompt = null;
-  window.addEventListener("beforeinstallprompt", event => {
-    event.preventDefault();
-    deferredInstallPrompt = event;
-    installHint.textContent = "Ready to install on this device";
-  });
-  window.addEventListener("appinstalled", () => {
-    deferredInstallPrompt = null;
-    installHint.textContent = "App installed successfully";
-    installButton.hidden = true;
-  });
-  installButton.addEventListener("click", async () => {
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      const choice = await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      installHint.textContent = choice?.outcome === "accepted" ? "Installing All-in-One App…" : "You can install it anytime from this button.";
-    } else {
-      installHint.textContent = /iphone|ipad|ipod/i.test(navigator.userAgent)
-        ? "On iPhone/iPad: open in Safari → Share → Add to Home Screen."
-        : "Chrome: ⋮ menu → Install app or Add to Home screen.";
-    }
-  });
-
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
   }
