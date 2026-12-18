@@ -417,7 +417,7 @@ async function renderStaffWorkspace(){
    const profileMap=new Map(profiles.map(p=>[p.id,p])),branchMap=new Map(branches.map(b=>[b.id,b.name]));
    const own=myMembershipResult.data;
    const canManage=businessResult.data.status==="active"&&own?.status==="active"&&["owner","admin"].includes(own.role);
-   addPanel.innerHTML=canManage?'<div class="module-card"><h3>＋ Create New Staff Account</h3><form id="staffAddForm" class="module-form"><div class="module-field"><label for="staffFullName">Full name *</label><input id="staffFullName" maxlength="120" placeholder="Delivery Boy name" required></div><div class="module-field"><label for="staffPhone">Mobile number</label><input id="staffPhone" type="tel" maxlength="40" placeholder="Mobile number"></div><div class="module-field full"><label for="staffAddress">Home address</label><input id="staffAddress" maxlength="300" placeholder="House, street, area, city"></div><div class="module-field full"><label for="staffPhoto">Staff photo</label><input id="staffPhoto" type="file" accept="image/jpeg,image/png,image/webp"><small class="module-help">JPG, PNG or WEBP · up to 3 MB</small></div><div class="module-field"><label for="staffUsername">Login username *</label><input id="staffUsername" maxlength="30" pattern="[a-z0-9][a-z0-9._-]{2,29}" autocapitalize="none" placeholder="deliveryboy01" required><small class="module-help">3–30 letters, numbers, dot, dash or underscore.</small></div><div class="module-field full"><label for="staffEmail">Email (optional)</label><input id="staffEmail" type="email" maxlength="254" placeholder="Email ho to likhein"></div><div class="module-field full"><label for="staffPassword">Temporary login password *</label><input id="staffPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required><small class="module-help">Staff ko password securely batayein; pehli login ke baad change karwayein.</small></div><div class="module-field"><label for="staffNewRole">Business role</label><select id="staffNewRole"><option value="staff">Staff</option><option value="manager">Manager</option>'+(own.role==="owner"?'<option value="admin">Admin</option>':"")+'</select></div><div class="module-field"><label for="staffNewBranch">Branch assignment</label><select id="staffNewBranch"><option value="">All branches</option>'+branches.map(b=>'<option value="'+escapeHtml(b.id)+'">'+escapeHtml(b.name)+'</option>').join("")+'</select></div><div class="module-field"><label for="staffJobTitle">Job title</label><select id="staffJobTitle"><option value="delivery_boy" selected>Delivery Boy / Porter</option><option value="staff">General Staff</option><option value="cook">Cook</option><option value="cashier">Cashier</option><option value="storekeeper">Store Keeper</option><option value="manager">Manager</option><option value="other">Other</option></select></div><div class="module-field full"><button type="button" class="module-primary" id="staffAddButton">＋ Create Staff Account</button><div id="staffCreateStatus" role="status" aria-live="polite" style="margin-top:10px;min-height:24px;font-weight:700;color:#bcebd5"></div><small class="module-help">Email optional hai. Username aur password se login hoga. Photo aur address bhi staff profile mein save honge.</small></div></form></div>':'';
+   addPanel.innerHTML=canManage?'<div class="module-card"><h3>＋ Create New Staff Account</h3><form id="staffAddForm" class="module-form"><div class="module-field"><label for="staffFullName">Full name *</label><input id="staffFullName" maxlength="120" placeholder="Delivery Boy name" required></div><div class="module-field"><label for="staffPhone">Mobile number</label><input id="staffPhone" type="tel" maxlength="40" placeholder="Mobile number"></div><div class="module-field full"><label for="staffAddress">Home address</label><input id="staffAddress" maxlength="300" placeholder="House, street, area, city"></div><div class="module-field full"><label for="staffPhoto">Staff photo</label><input id="staffPhoto" type="file" accept="image/jpeg,image/png,image/webp"><small class="module-help">JPG, PNG or WEBP · up to 12 MB (auto-compressed)</small></div><div class="module-field"><label for="staffUsername">Login username *</label><input id="staffUsername" maxlength="30" pattern="[a-z0-9][a-z0-9._-]{2,29}" autocapitalize="none" placeholder="deliveryboy01" required><small class="module-help">3–30 letters, numbers, dot, dash or underscore.</small></div><div class="module-field full"><label for="staffEmail">Email (optional)</label><input id="staffEmail" type="email" maxlength="254" placeholder="Email ho to likhein"></div><div class="module-field full"><label for="staffPassword">Temporary login password *</label><input id="staffPassword" type="password" minlength="8" autocomplete="new-password" placeholder="At least 8 characters" required><small class="module-help">Staff ko password securely batayein; pehli login ke baad change karwayein.</small></div><div class="module-field"><label for="staffNewRole">Business role</label><select id="staffNewRole"><option value="staff">Staff</option><option value="manager">Manager</option>'+(own.role==="owner"?'<option value="admin">Admin</option>':"")+'</select></div><div class="module-field"><label for="staffNewBranch">Branch assignment</label><select id="staffNewBranch"><option value="">All branches</option>'+branches.map(b=>'<option value="'+escapeHtml(b.id)+'">'+escapeHtml(b.name)+'</option>').join("")+'</select></div><div class="module-field"><label for="staffJobTitle">Job title</label><select id="staffJobTitle"><option value="delivery_boy" selected>Delivery Boy / Porter</option><option value="staff">General Staff</option><option value="cook">Cook</option><option value="cashier">Cashier</option><option value="storekeeper">Store Keeper</option><option value="manager">Manager</option><option value="other">Other</option></select></div><div class="module-field full"><button type="button" class="module-primary" id="staffAddButton">＋ Create Staff Account</button><div id="staffCreateStatus" role="status" aria-live="polite" style="margin-top:10px;min-height:24px;font-weight:700;color:#bcebd5"></div><small class="module-help">Email optional hai. Username aur password se login hoga. Photo aur address bhi staff profile mein save honge.</small></div></form></div>':'';
    if(canManage){
     const {data:rules,error:rulesError}=await supabase.from("business_role_permissions").select("role,permission_key,enabled").eq("business_id",businessId);
     if(rulesError)throw rulesError;
@@ -458,12 +458,40 @@ async function renderStaffWorkspace(){
     if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)){sayCreate("Username 3–30 characters ka hona chahiye.");return;}
     if(password.length<8){sayCreate("Password kam se kam 8 characters ka hona chahiye.");return;}
     if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){sayCreate("Email sahi format mein likhein, ya blank chhod dein.");return;}
-    if(photo&&(!["image/jpeg","image/png","image/webp"].includes(photo.type)||photo.size>3*1024*1024)){sayCreate("Photo JPG, PNG ya WEBP ho aur 3 MB se chhoti ho.");return;}
+    if(photo&&(!["image/jpeg","image/png","image/webp"].includes(photo.type)||photo.size>12*1024*1024)){sayCreate("Photo JPG, PNG ya WEBP ho aur 12 MB se chhoti ho.");return;}
     button.disabled=true;button.textContent="Creating login…";sayCreate("Account create ho raha hai…");
     try{
-     let photoBase64="";
-     if(photo){const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("Photo read nahi ho payi."));reader.readAsDataURL(photo);});photoBase64=String(dataUrl).split(",")[1]||"";}
-     const {data,error}=await supabase.functions.invoke("create-staff-account",{body:{business_id:businessId,full_name:fullName,username,email,phone,address,password,member_role:role,branch_id:branch,job_title:jobTitle,photo_base64:photoBase64,photo_content_type:photo?.type||""}});
+     let photoBase64="",photoContentType="";
+     if(photo){
+      sayCreate("Photo automatically compress ho rahi hai…");
+      const compressed=await new Promise((resolve,reject)=>{
+       const objectUrl=URL.createObjectURL(photo),img=new Image();
+       img.onload=()=>{
+        try{
+         let scale=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight)),blob=null,attempt=0;
+         const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");
+         if(!ctx)throw new Error("Photo compression supported nahi hai.");
+         const encode=quality=>new Promise((res,rej)=>canvas.toBlob(b=>b?res(b):rej(new Error("Photo compress nahi ho payi.")),"image/jpeg",quality));
+         (async()=>{
+          while(attempt<7){
+           canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+           ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+           blob=await encode([0.82,0.74,0.66,0.58,0.54,0.50,0.46][attempt]);
+           if(blob.size<=600*1024)break;
+           scale*=0.82;attempt++;
+          }
+          if(!blob||blob.size>900*1024)throw new Error("Photo compress nahi ho payi. Chhoti photo select karein.");
+          resolve(blob);
+         })().catch(reject).finally(()=>URL.revokeObjectURL(objectUrl));
+        }catch(e){URL.revokeObjectURL(objectUrl);reject(e);}
+       };
+       img.onerror=()=>{URL.revokeObjectURL(objectUrl);reject(new Error("Photo open nahi ho payi."));};
+       img.src=objectUrl;
+      });
+      const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(new Error("Compressed photo read nahi ho payi."));reader.readAsDataURL(compressed);});
+      photoBase64=String(dataUrl).split(",")[1]||"";photoContentType="image/jpeg";
+     }
+     const {data,error}=await supabase.functions.invoke("create-staff-account",{body:{business_id:businessId,full_name:fullName,username,email,phone,address,password,member_role:role,branch_id:branch,job_title:jobTitle,photo_base64:photoBase64,photo_content_type:photoContentType}});
      if(error)throw new Error(data?.error||error.message||"Staff account create nahi hua.");
      if(data?.error)throw new Error(data.error);
      sayCreate("Staff account created. Login username: "+username);
