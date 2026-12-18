@@ -23,6 +23,9 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
 
 .install-app{position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:block;width:100%;min-height:46px;margin-top:16px;border:1px solid #4b9874;border-radius:14px;background:#082d21;color:#d9f5e8;font-weight:850;font-size:14px;cursor:pointer}.install-hint{min-height:18px;margin:7px 0 0;text-align:center;color:#a6c8bb;font-size:12px}
 </style>
+<script>
+(function(){try{if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(regs){regs.forEach(function(reg){reg.update().catch(function(){});});}).catch(function(){});}}catch(e){}})();
+</script>
 </head>
 <body>
 <main class="login">
@@ -100,7 +103,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
   };
 
   let busy = false;
-  form.addEventListener("submit", async event => {
+  form.onsubmit = async function(event) {
     event.preventDefault();
     if (busy) return;
     const username = usernameInput.value.trim().toLowerCase();
@@ -139,7 +142,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       button.disabled = false;
       button.textContent = "🔐 Secure Login";
     }
-  });
+  };
 
   resendButton.addEventListener("click", async () => {
     if (busy) return;
