@@ -1232,7 +1232,7 @@ async function renderMessengerWorkspace(){
    }
    const pmap=new Map(profiles.map(x=>[x.id,x])),emap=new Map(employees.map(x=>[x.user_id,x]));
    const staff=memberships.map(m=>{const p=pmap.get(m.user_id)||{},e=emap.get(m.user_id)||{};return {key:"staff:"+m.user_id,id:m.user_id,type:"staff",name:p.full_name||"Team member",role:e.job_title||m.role,phone:p.phone||e.phone||"",photo:p.avatar_path?supabase.storage.from("admin-avatars").getPublicUrl(p.avatar_path).data.publicUrl:"",lastAt:null,unread:0};});
-   const customers=(cr.data||[]).filter(x=>x.auth_user_id).map(x=>({key:"customer:"+x.id,id:x.id,type:"customer",userId:x.auth_user_id,name:x.name||"Customer",role:"Customer",phone:x.phone||"",photo:x.photo_path?supabase.storage.from("customer-photos").getPublicUrl(x.photo_path).data.publicUrl:"",lastAt:null,unread:0,portalStatus:x.portal_status||""}));
+   const customers=await Promise.all((cr.data||[]).filter(x=>x.auth_user_id).map(async x=>{let photo="";if(x.photo_path){const signed=await supabase.storage.from("customer-photos").createSignedUrl(x.photo_path,3600);if(!signed.error)photo=signed.data.signedUrl;}return {key:"customer:"+x.id,id:x.id,type:"customer",userId:x.auth_user_id,name:x.name||"Customer",role:"Customer",phone:x.phone||"",photo,lastAt:null,unread:0,portalStatus:x.portal_status||""};}));
    const [tc,cc]=await Promise.all([
     supabase.from("admin_member_conversations").select("id,target_user_id,last_message_at").eq("business_id",businessId),
     supabase.from("customer_conversations").select("id,customer_id,last_message_at").eq("business_id",businessId)
@@ -1280,7 +1280,7 @@ async function renderMessengerWorkspace(){
     const r=await supabase.from(table).select("id,sender_id,body,created_at,read_at").eq("conversation_id",id).order("created_at",{ascending:true}).limit(500);
     if(r.error)throw r.error;activeMessages=r.data||[];
     const unread=activeMessages.filter(x=>x.sender_id!==currentAdminUser.id&&!x.read_at).map(x=>x.id);
-    if(unread.length){const u=await supabase.from(table).update({read_at:new Date().toISOString()}).in("id",unread);if(u.error)console.warn(u.error);}
+    if(unread.length){const u=await supabase.from(table).update({read_at:new Date().toISOString()}).in("id",unread);if(u.error)console.warn(u.error);}person.unread=0;
     drawMessages(person);txt.disabled=false;send.disabled=false;drawContacts();
    }catch(e){pane.innerHTML='<div class="module-empty">'+escapeHtml(e.message||"Chat load nahi hua.")+'</div>';showToast(e.message||"Chat load nahi hua.");}
   }
