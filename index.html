@@ -152,6 +152,24 @@ body.menu-open #dashboardSearch{visibility:hidden;pointer-events:none}.navwrap{z
   .bottom b{font-size:18px}
 }
 @media(max-width:380px){
+  /* Compact mobile header: remove install strip and keep all status cards on one row. */
+  .install-row{display:none!important}
+  .top{padding:7px 10px 7px}
+  .brandrow{gap:7px}
+  .logo{width:36px;height:36px;font-size:15px;border-width:2px}
+  .logo-upload:after{width:15px;height:15px;font-size:8px}
+  .brand h1{font-size:16px;letter-spacing:0}
+  .brand p{font-size:9px;margin-top:2px}
+  .adminline{font-size:9px;margin:4px 0 0 3px}
+  .statusrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:5px}
+  .status{min-height:29px;padding:3px 2px;gap:2px;font-size:7px}
+  .status span{font-size:9px}
+  .status strong{font-size:7px}
+  .cloud{grid-column:auto;padding:3px 2px;gap:2px}
+  .cloud-mark{width:12px;flex-basis:12px;font-size:11px}
+  .cloud-copy strong{font-size:6px}
+  .cloud-copy small{font-size:5px}
+  .cloud-live-dot{width:4px;height:4px;flex-basis:4px}
   .actions{gap:6px}
   .action{font-size:11px;padding:8px 4px}
   .statusrow{grid-template-columns:repeat(2,minmax(0,1fr))}
