@@ -443,7 +443,7 @@ async function renderStaffWorkspace(){
     event.preventDefault();
     event.stopPropagation();
     const button=createButton;
-    const sayCreate=message=>{if(createStatus)createStatus.textContent=message;showToast(message);};
+    const sayCreate=message=>{const liveStatus=addPanel.querySelector("#staffCreateStatus");if(liveStatus)liveStatus.textContent=message;showToast(message);};
     const email=document.getElementById("staffEmail").value.trim().toLowerCase();
     const username=document.getElementById("staffUsername").value.trim().toLowerCase();
     const fullName=document.getElementById("staffFullName").value.trim();
