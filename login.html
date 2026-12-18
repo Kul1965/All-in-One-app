@@ -44,20 +44,39 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
   <button type="button" class="install-app" id="installAppBtn">⬇ Install All-in-One App</button><p class="install-hint" id="installAppHint">Install on your phone for quick access.</p>
   <div class="footer">Protected by Supabase Authentication</div>
 </main>
-<script type="module">
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.0";
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const form = document.getElementById("loginForm");
+const usernameInput = document.getElementById("username");
+const passwordInput = document.getElementById("password");
+const button = document.getElementById("loginButton");
+const status = document.getElementById("status");
+let loginHandlerReady = false;
+form.addEventListener("submit", event => {
+  if (!loginHandlerReady) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    status.textContent = "Login service load nahi hui. Internet check karke page refresh karein.";
+    status.className = "note error";
+  }
+}, true);
+if (!window.supabase || typeof window.supabase.createClient !== "function") {
+  status.textContent = "Secure login library load nahi hui. Internet check karke refresh karein.";
+  status.className = "note error";
+} else {
+const SUPABASE_URL = "https://afqobtagblejkefbywea.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+  auth: { storageKey: "all-in-one-app-auth-v1", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+loginHandlerReady = true;
+
 
 const SUPABASE_URL = "https://afqobtagblejkefbywea.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao";
 const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
   auth: { storageKey: "all-in-one-app-auth-v1", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
 });
-
-const form = document.getElementById("loginForm");
-const usernameInput = document.getElementById("username");
-const passwordInput = document.getElementById("password");
-const button = document.getElementById("loginButton");
-const status = document.getElementById("status");
 
 document.getElementById("togglePassword").addEventListener("click", () => {
   const visible = passwordInput.type === "password";
@@ -91,6 +110,12 @@ document.getElementById("resendButton").addEventListener("click", async () => {
   }
 });
 
+window.addEventListener("error", event => {
+  if (event?.message) {
+    status.textContent = "Login page error: " + event.message;
+    status.className = "note error";
+  }
+});
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const username = usernameInput.value.trim().toLowerCase();
@@ -138,6 +163,7 @@ if(installButton)installButton.addEventListener("click",async()=>{
  if(installHint)installHint.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?"Safari: Share button → Add to Home Screen.":"Chrome: ⋮ menu → Install app or Add to Home screen.";
 });
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(error=>console.warn("App worker registration failed",error)));}
+}
 </script>
 </body>
 </html>
