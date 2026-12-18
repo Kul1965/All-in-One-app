@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "All-in-One App",
+  "short_name": "All-in-One",
+  "description": "One platform · Many businesses",
+  "lang": "en",
+  "start_url": "./login.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#031b14",
+  "theme_color": "#06251d",
+  "icons": [
+    { "src": "./icons/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ],
+  "categories": ["business", "productivity", "finance"]
+}
