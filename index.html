@@ -38,7 +38,7 @@ main{max-width:1100px;margin:auto;padding:20px 16px}.welcome{display:flex;align-
 .unified-chat-head b{color:#f3d36c;overflow-wrap:anywhere}
 .unified-chat-head small{color:#a9cdbc;font-size:11px}
 .unified-chat-messages{display:flex;flex-direction:column;gap:8px;overflow:auto;padding:10px;background:radial-gradient(ellipse at top,#10402e,#071e17)}
-.unified-system-row{display:flex;justify-content:center;width:100%;padding:5px 0}.unified-system-bubble{max-width:92%;padding:8px 12px;border:1px dashed #8ccfb0;border-radius:12px;background:linear-gradient(135deg,#d9f5e5,#bdebd1);color:#174c38;text-align:center;box-shadow:0 2px 8px #00150f33}.unified-system-bubble small{display:block;color:#287b58;font-size:9px;font-weight:900;letter-spacing:.35px;margin-bottom:4px}.unified-system-bubble p{margin:0;font-size:12px;line-height:1.45;overflow-wrap:anywhere;color:#174c38}.unified-bubble-row.theirs .unified-bubble{background:linear-gradient(145deg,#c9f1df,#aee4ca);border-color:#72c49d;border-bottom-left-radius:4px;color:#174c38}.unified-bubble-row.mine .unified-bubble{background:linear-gradient(145deg,#8fe0b5,#6dce9a);border-color:#48b77e;border-bottom-right-radius:4px;color:#103f2c}.unified-bubble-row{display:flex;width:100%}.unified-bubble-row.mine{justify-content:flex-end}.unified-bubble-row.theirs{justify-content:flex-start}
+.unified-system-row{display:flex;justify-content:center;width:100%;padding:5px 0}.unified-system-bubble{max-width:92%;padding:8px 12px;border:1px dashed #72b995;border-radius:12px;background:linear-gradient(135deg,#e6f8ec,#ccefd9);color:#123e2b;text-align:center;box-shadow:0 2px 8px #00150f22}.unified-system-bubble small{display:block;color:#236847;font-size:9px;font-weight:900;letter-spacing:.35px;margin-bottom:4px}.unified-system-bubble p{margin:0;font-size:12px;line-height:1.45;overflow-wrap:anywhere;color:#123e2b}.unified-bubble-row.theirs .unified-bubble.customer{background:linear-gradient(145deg,#e2f8ed,#c5efd9);border-color:#7fcaa4;border-bottom-left-radius:4px;color:#123e2b}.unified-bubble-row.theirs .unified-bubble.staff{background:linear-gradient(145deg,#d5f2e7,#b4e6d4);border-color:#65b99a;border-bottom-left-radius:4px;color:#123e2b}.unified-bubble-row{display:flex;width:100%}.unified-bubble-row.mine{justify-content:flex-end}.unified-bubble-row.theirs{justify-content:flex-start}
 .unified-bubble{max-width:86%;padding:8px 10px;border-radius:14px;background:#123e2e;overflow-wrap:anywhere;box-shadow:0 2px 7px #00150f55}
 .unified-bubble.mine{background:#1d7254;border:1px solid #3a9a72;border-bottom-right-radius:4px}
 .unified-bubble.theirs{border:1px solid #39735b;border-bottom-left-radius:4px}
@@ -47,7 +47,7 @@ main{max-width:1100px;margin:auto;padding:20px 16px}.welcome{display:flex;align-
 .unified-bubble-fallback{display:grid;place-items:center;color:#174c38;font-size:10px;font-weight:900}
 .unified-bubble-sender b{font-size:10px;color:#185d40;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .unified-bubble-sender small{margin-left:auto;color:#b5d6c6;font-size:8px;white-space:nowrap}
-.unified-bubble p{margin:0;color:#f0f8f3;white-space:pre-wrap;font-size:14px;line-height:1.4}
+.unified-bubble p{margin:0;color:#123e2b!important;white-space:pre-wrap;font-size:14px;line-height:1.5;font-weight:500;overflow-wrap:anywhere}.unified-bubble.mine{background:linear-gradient(145deg,#baf0cf,#98e4b8)!important;border:1px solid #55b77e!important;color:#123e2b!important}.unified-bubble-sender b{color:#164f35!important}.unified-bubble-sender small{color:#376c50!important}.unified-delete-message{display:block;margin:7px 0 0 auto;border:1px solid #6cae88;border-radius:8px;padding:3px 9px;background:#e7f7ed;color:#8b302b;font-size:10px;font-weight:800}.unified-delete-message:disabled{opacity:.5}
 .unified-message-count{font-size:8px!important;color:#e8cf79!important;opacity:.95}
 .unified-compose{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:7px;padding:9px;background:#08291f;border-top:1px solid #285c48}
 .unified-compose textarea{width:100%;box-sizing:border-box;resize:vertical;min-height:42px;max-height:100px;border:1px solid #39765e;border-radius:12px;background:#f0f8f1;color:#163528;padding:10px;font:inherit}
@@ -1313,11 +1313,25 @@ async function renderMessengerWorkspace(){
    const adminName=(document.getElementById("adminLine")?.textContent||"Super Admin").split(": ").pop().split(" · ")[0]||"Admin";
    const adminPhoto=currentAvatarPath?supabase.storage.from("admin-avatars").getPublicUrl(currentAvatarPath).data.publicUrl:"";
    pane.innerHTML=activeMessages.length?activeMessages.map(x=>{
-    if(person.type==="customer"&&x.message_type==="system")return '<div class="unified-system-row"><div class="unified-system-bubble"><small>⚙️ SYSTEM NOTIFICATION · '+moduleDate(x.created_at)+'</small><p>'+escapeHtml(x.body)+'</p></div></div>';
+    const isSystem=person.type==="customer"&&x.message_type==="system";
+    if(isSystem)return '<div class="unified-system-row"><div class="unified-system-bubble"><small>⚙️ SYSTEM NOTIFICATION · '+moduleDate(x.created_at)+'</small><p>'+escapeHtml(x.body)+'</p><button type="button" class="unified-delete-message" data-delete-message="'+escapeHtml(x.id)+'">Delete</button></div></div>';
     const mine=x.sender_id===currentAdminUser.id,who=mine?{name:adminName,photo:adminPhoto}:person;
     const mini=who.photo?'<img class="unified-bubble-avatar" src="'+escapeHtml(who.photo)+'" alt="">':'<span class="unified-bubble-avatar unified-bubble-fallback">'+escapeHtml((who.name||"?").trim().slice(0,1).toUpperCase())+'</span>';
-    return '<div class="unified-bubble-row '+(mine?"mine":"theirs")+'"><div class="unified-bubble '+(mine?"mine":"theirs")+'"><div class="unified-bubble-sender">'+mini+'<b>'+escapeHtml(who.name||(mine?"Admin":person.type==="customer"?"Customer":"Staff"))+'</b><small>'+moduleDate(x.created_at)+'</small></div><p>'+escapeHtml(x.body)+'</p></div></div>';
+    const sideClass=mine?"mine":person.type==="customer"?"customer":"staff";
+    return '<div class="unified-bubble-row '+(mine?"mine":"theirs "+sideClass)+'"><div class="unified-bubble '+(mine?"mine":sideClass)+'"><div class="unified-bubble-sender">'+mini+'<b>'+escapeHtml(who.name||(mine?"Admin":person.type==="customer"?"Customer":"Staff"))+'</b><small>'+moduleDate(x.created_at)+'</small></div><p>'+escapeHtml(x.body)+'</p><button type="button" class="unified-delete-message" data-delete-message="'+escapeHtml(x.id)+'">Delete</button></div></div>';
    }).join(""):'<div class="module-empty">Abhi koi message nahi hai. Neeche se pehla message bhejein.</div>';
+   pane.querySelectorAll("[data-delete-message]").forEach(btn=>btn.addEventListener("click",async()=>{
+    const messageId=btn.dataset.deleteMessage;
+    if(!confirm("Is message ko delete karna hai?"))return;
+    btn.disabled=true;
+    const table=person.type==="customer"?"customer_messages":"admin_member_messages";
+    const result=await supabase.from(table).delete().eq("id",messageId).eq("conversation_id",activeConversation);
+    if(result.error){btn.disabled=false;showToast("Delete nahi hua: "+result.error.message);return;}
+    activeMessages=activeMessages.filter(m=>m.id!==messageId);
+    drawMessages(person);
+    await loadDirectory();
+    showToast("Message deleted.");
+   }));
    pane.scrollTop=pane.scrollHeight;
   }
   c.querySelector("#unifiedForm").onsubmit=async e=>{
