@@ -518,7 +518,7 @@ async function init(){
     setText("adminLine",(isSuperAdmin?"SUPER ADMIN: ":memberships[0].role.toUpperCase()+": ")+adminName+" · ONLINE");
     setText("userLabel",isSuperAdmin?"Super Admin":"Business Account");
     const superAdminButton=document.getElementById("superAdminDashboardBtn");
-    if(superAdminButton)superAdminButton.hidden=!isSuperAdmin;
+    if(superAdminButton)superAdminButton.hidden=!isSuperAdmin;const dataCleanupCard=document.querySelector('[data-module="Data Backup & Cleanup"]');if(dataCleanupCard)dataCleanupCard.hidden=!isSuperAdmin;document.querySelectorAll('[data-menu-name="Data Backup & Cleanup"]').forEach(el=>el.hidden=!isSuperAdmin);
     setText("cloudStatusText","CLOUD LIVE");setText("cloudStatusHint","ROLE VERIFIED · SECURE SYNC");
     const routeParams=new URLSearchParams(location.search);
     if(routeParams.get("page")==="module"){
