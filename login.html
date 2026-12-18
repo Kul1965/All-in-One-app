@@ -152,7 +152,14 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       const request = client.functions.invoke("username-login", { body: { username, password } });
       const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("Server response mein der ho rahi hai. Internet check karein.")), 20000));
       const { data, error } = await Promise.race([request, timeout]);
-      if (error) throw new Error(data?.error || error.message || "Login request failed.");
+      if (error) {
+        let serverMessage = data?.error;
+        if (!serverMessage && error.context && typeof error.context.json === "function") {
+          try { const errorBody = await error.context.clone().json(); serverMessage = errorBody?.error || errorBody?.message; } catch {}
+        }
+        if (serverMessage === "Invalid username or password") throw new Error("Username ya password galat hai. Password check karein ya password reset karein.");
+        throw new Error(serverMessage || error.message || "Login request failed.");
+      }
       if (!data?.session?.access_token || !data?.session?.refresh_token) throw new Error(data?.error || "Username ya password galat hai.");
       say("Secure session save ho rahi hai…", "pending");
       const { data: saved, error: sessionError } = await client.auth.setSession({
