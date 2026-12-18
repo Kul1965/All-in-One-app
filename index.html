@@ -437,7 +437,9 @@ async function renderStaffWorkspace(){
    const addForm=document.getElementById("staffAddForm");
    const createButton=document.getElementById("staffAddButton");
    const createStatus=document.getElementById("staffCreateStatus");
-   if(createButton)createButton.addEventListener("click",async event=>{
+   addPanel.addEventListener("click",async event=>{
+    const createButton=event.target.closest("#staffAddButton");
+    if(!createButton)return;
     event.preventDefault();
     event.stopPropagation();
     const button=createButton;
