@@ -232,15 +232,48 @@ async function renderSuperAdminPanel(){
   const moneyByCurrency=items=>{const totals=new Map();(items.data||[]).forEach(x=>{const currency=rows.find(y=>y.id===x.business_id)?.currency_code||"—";totals.set(currency,(totals.get(currency)||0)+Number(x.grand_total||0));});return [...totals].map(([c,v])=>c+" "+v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})).join(" · ")||"0";};
   const salesAmount=moneyByCurrency(sales),purchaseAmount=moneyByCurrency(purchases);
   content.innerHTML=`<div class="module-card"><h3>🌐 Platform-wide live overview</h3><div class="module-grid admin-stat-grid">
-   <div class="module-stat"><small>Products</small><strong>${products.count??0}</strong></div><div class="module-stat"><small>Customers</small><strong>${customers.count??0}</strong></div><div class="module-stat"><small>Active staff memberships</small><strong>${members.count??0}</strong></div><div class="module-stat"><small>Branches</small><strong>${branches.count??0}</strong></div><div class="module-stat"><small>Warehouses</small><strong>${warehouses.count??0}</strong></div><div class="module-stat"><small>Stock movements</small><strong>${stock.count??0}</strong></div><div class="module-stat"><small>Restaurant orders</small><strong>${restaurantOrders.count??0}</strong></div><div class="module-stat"><small>Delivery jobs</small><strong>${delivery.count??0}</strong></div>
+   <div class="module-stat"><small>Products</small><strong>${products.count??0}</strong></div><div class="module-stat"><small>Customers</small><strong>${customers.count??0}</strong></div><div class="module-stat"><small>Active staff memberships</small><strong>${members.count??0}</strong></div><div class="module-stat"><small>Branches</small><strong>${branches.count??0}</strong></div><div class="module-stat"><small>Warehouses</small><strong>${warehouses.count??0}</strong></div><div class="module-stat"><small>Stock movements</small><strong>${stock.count??0}</strong></div><div class="module-stat"><small>Restaurant orders</small><strong>${restaurantOrders.count??0}</strong></div><button type="button" class="module-stat admin-stat" data-admin-delivery-open><small>Delivery jobs · Tap to view</small><strong>${delivery.count??0}</strong></button>
   </div><div class="module-grid"><div class="module-stat"><small>Sales recorded · all currencies</small><strong>${(sales.data||[]).length}</strong><small>${escapeHtml(salesAmount)}</small></div><div class="module-stat"><small>Purchases recorded · all currencies</small><strong>${(purchases.data||[]).length}</strong><small>${escapeHtml(purchaseAmount)}</small></div></div><p class="module-help">Live totals across businesses. Amounts are grouped by business currency; different currencies are not combined.</p></div>
   <div class="module-grid admin-stat-grid"><button type="button" class="module-stat admin-stat" data-admin-filter="all"><small>Total businesses · Tap to view</small><strong>${rows.length}</strong></button><button type="button" class="module-stat admin-stat" data-admin-filter="pending"><small>Pending approval · Tap to view</small><strong>${count("pending")}</strong></button><button type="button" class="module-stat admin-stat" data-admin-filter="active"><small>Active · Tap to view</small><strong>${count("active")}</strong></button><button type="button" class="module-stat admin-stat" data-admin-filter="suspended"><small>Suspended · Tap to view</small><strong>${count("suspended")}</strong></button></div>
   <div class="module-card"><h3>🏢 Business approvals & control</h3><div class="module-field"><label for="adminBusinessSearch">Search business</label><input id="adminBusinessSearch" type="search" placeholder="Name, slug or business type…"></div><div class="catalog-tabs" id="adminBusinessFilters"><button type="button" class="catalog-tab active" data-admin-filter="all">All (${rows.length})</button><button type="button" class="catalog-tab" data-admin-filter="pending">Pending (${count("pending")})</button><button type="button" class="catalog-tab" data-admin-filter="active">Active (${count("active")})</button><button type="button" class="catalog-tab" data-admin-filter="suspended">Suspended (${count("suspended")})</button></div><div class="module-list" id="adminBusinessList"></div></div><div class="module-help">Tap a business's Details button to view its registration and membership information. Only active platform administrators can change approval status.</div>`;
-  let activeFilter="all";const list=content.querySelector("#adminBusinessList"),search=content.querySelector("#adminBusinessSearch");
+  content.querySelector("[data-admin-delivery-open]")?.addEventListener("click",openSuperAdminDeliveryJobs);\n  let activeFilter="all";const list=content.querySelector("#adminBusinessList"),search=content.querySelector("#adminBusinessSearch");
   const paint=()=>{const q=search.value.trim().toLowerCase();const filtered=rows.filter(b=>(activeFilter==="all"||b.status===activeFilter)&&(!q||[b.name,b.slug,b.business_type,b.status].some(v=>String(v||"").toLowerCase().includes(q))));list.innerHTML=filtered.length?filtered.map(b=>businessRowHtml(b,true)).join(""):'<div class="module-empty">No matching businesses found.</div>';list.querySelectorAll("[data-business-details]").forEach(btn=>btn.addEventListener("click",()=>openAdminBusinessDetails(rows.find(b=>b.id===btn.dataset.businessDetails))));list.querySelectorAll("[data-set-status]").forEach(btn=>btn.addEventListener("click",()=>setBusinessStatus(btn.dataset.id,btn.dataset.setStatus)));};
   content.querySelectorAll("[data-admin-filter]").forEach(btn=>btn.addEventListener("click",()=>{activeFilter=btn.dataset.adminFilter;content.querySelectorAll("#adminBusinessFilters .catalog-tab").forEach(x=>x.classList.toggle("active",x.dataset.adminFilter===activeFilter));paint();}));
   search.addEventListener("input",paint);paint();
  }catch(e){content.innerHTML='<div class="module-empty">'+escapeHtml(e.message||"Could not load Super Admin data.")+'</div>';}
+}
+async function openSuperAdminDeliveryJobs(){
+ try{
+  await getActiveSuperAdmin();
+  const overlay=document.createElement("div");
+  overlay.className="branch-modal-backdrop";
+  overlay.innerHTML='<section class="branch-modal" role="dialog" aria-modal="true" aria-labelledby="superAdminDeliveryTitle"><div class="branch-modal-head"><h3 id="superAdminDeliveryTitle">🚚 All Delivery Jobs</h3><button type="button" class="branch-modal-close" data-delivery-close>✕</button></div><div id="superAdminDeliveryBody"><div class="module-loading">Loading delivery jobs…</div></div></section>';
+  document.body.appendChild(overlay);
+  const close=()=>overlay.remove();
+  overlay.querySelectorAll("[data-delivery-close]").forEach(x=>x.addEventListener("click",close));
+  overlay.addEventListener("click",e=>{if(e.target===overlay)close();});
+  const body=overlay.querySelector("#superAdminDeliveryBody");
+  const {data:jobs,error}=await supabase.from("delivery_jobs").select("id,business_id,sale_id,customer_name,customer_phone,delivery_address,assigned_to,status,created_at,dispatched_at,delivered_at").order("created_at",{ascending:false}).limit(200);
+  if(error)throw error;
+  if(!jobs?.length){body.innerHTML='<div class="module-empty">Abhi koi delivery job nahi hai.</div>';return;}
+  const businessIds=[...new Set(jobs.map(x=>x.business_id).filter(Boolean))];
+  const riderIds=[...new Set(jobs.map(x=>x.assigned_to).filter(Boolean))];
+  const [businesses,profiles]=await Promise.all([
+   supabase.from("businesses").select("id,name").in("id",businessIds),
+   riderIds.length?supabase.from("platform_profiles").select("id,full_name,phone").in("id",riderIds):Promise.resolve({data:[],error:null})
+  ]);
+  if(businesses.error)throw businesses.error;
+  if(profiles.error)throw profiles.error;
+  const businessMap=new Map((businesses.data||[]).map(x=>[x.id,x.name]));
+  const profileMap=new Map((profiles.data||[]).map(x=>[x.id,x]));
+  const statusLabel=s=>String(s||"unknown").replaceAll("_"," ").toUpperCase();
+  body.innerHTML='<div class="module-help">Latest 200 jobs across all registered businesses. Delivery OTP/security codes are never shown here.</div><div class="module-list">'+jobs.map(j=>{
+   const rider=profileMap.get(j.assigned_to);
+   const riderName=rider?.full_name||"Not assigned";
+   const riderPhone=rider?.phone?" · "+rider.phone:"";
+   return '<article class="business-row"><div><strong>'+escapeHtml(j.customer_name||"Customer order")+'</strong><small>🏢 '+escapeHtml(businessMap.get(j.business_id)||"Business")+'</small><small>📍 '+escapeHtml(j.delivery_address||"Address not saved")+'</small><small>☎ '+escapeHtml(j.customer_phone||"Phone not saved")+'</small><small>🛵 Rider: '+escapeHtml(riderName+riderPhone)+'</small><span class="status-chip status-pending">'+escapeHtml(statusLabel(j.status))+'</span><small>Created: '+moduleDate(j.created_at)+(j.delivered_at?" · Delivered: "+moduleDate(j.delivered_at):"")+'</small></div></article>';
+  }).join("")+'</div>';
+ }catch(e){showToast(e.message||"Delivery jobs could not be loaded.");}
 }
 function businessWorkspaceForType(type){
  const t=String(type||"").toLowerCase();
