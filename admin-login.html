@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06251d">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/app-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="./icons/app-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>All-in-One-app | Admin & Business Login</title>
+<style>
+:root{color-scheme:dark;--bg:#041a14;--panel:#0d382b;--panel2:#08291f;--green:#18c997;--gold:#f2bd42;--muted:#a6c8bb;--line:#17664f}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 0%,#14533e 0%,#06251d 48%,#03130f 100%);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;color:#f4f8f4}
+.login{width:min(100%,440px);padding:28px 23px;border:1px solid #a58a3e;border-radius:28px;background:linear-gradient(145deg,#104534,#08291f 75%);box-shadow:0 24px 60px #0008}
+.logo{width:70px;height:70px;margin:0 auto 16px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(145deg,#21d6a2,#0b9875);color:#03251c;font-size:24px;font-weight:950;box-shadow:0 7px 0 #07523f}
+h1{text-align:center;color:var(--gold);font-size:clamp(25px,7vw,32px);margin:0;letter-spacing:.2px}
+.sub{text-align:center;color:var(--muted);margin:8px 0 26px;line-height:1.5}
+label{display:block;margin:16px 0 7px;color:#a9e5ce;font-weight:750;font-size:14px}
+input{touch-action:manipulation;-webkit-appearance:none;width:100%;min-height:54px;border:1px solid var(--line);border-radius:15px;background:#031b14;color:#fff;padding:0 15px;font-size:16px;outline:none}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
+.password{display:flex;gap:8px}.password input{flex:1;min-width:0}.eye{position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);border-radius:14px;background:#0b3b2d;color:#d9f7e9;padding:0 14px;font-size:18px}
+.submit{position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-appearance:none;width:100%;min-height:55px;margin-top:23px;border:0;border-radius:16px;background:linear-gradient(100deg,#f4cb55,#e7a91e);color:#211803;font-size:17px;font-weight:900;box-shadow:0 6px 0 #80580b;cursor:pointer}
+.submit:disabled{opacity:.65;cursor:wait}.resend{position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:block;margin:14px auto 0;border:0;background:transparent;color:#a9e5ce;text-decoration:underline;font-size:13px;padding:8px;cursor:pointer}.note{min-height:42px;margin:17px 0 0;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}.note.error{color:#ff9a9a}.note.ok{color:#70e6b9}
+.footer{text-align:center;color:#79a998;font-size:12px;margin-top:22px}
+
+.install-app{position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:block;width:100%;min-height:46px;margin-top:16px;border:1px solid #4b9874;border-radius:14px;background:#082d21;color:#d9f5e8;font-weight:850;font-size:14px;cursor:pointer}.install-hint{min-height:18px;margin:7px 0 0;text-align:center;color:#a6c8bb;font-size:12px}
+</style>
+</head>
+<body>
+<main class="login">
+  <div class="logo">AI</div>
+  <h1>All-in-One-app</h1>
+  <p class="sub">Super Admin & Business Owner Portal. Secure access.</p>
+  <form id="loginForm" autocomplete="on" novalidate onsubmit="event.preventDefault();if(window.allInOneLogin)window.allInOneLogin();">
+    <label for="username">Username</label>
+    <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="30" placeholder="Enter your username" required>
+    <label for="password">Password</label>
+    <div class="password">
+      <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" placeholder="Enter your password" required>
+      <button class="eye" type="button" id="togglePassword" aria-label="Show password">◉</button>
+    </div>
+    <button class="submit" id="loginButton" type="button" ontouchstart="event.preventDefault();document.getElementById('status').textContent='Touch received. Starting login…';if(window.allInOneLogin)window.allInOneLogin();else document.getElementById('status').textContent='Login script did not start.'" onpointerdown="document.getElementById('status').textContent='Tap received. Starting login…';if(window.allInOneLogin)window.allInOneLogin();else document.getElementById('status').textContent='Login script did not start.'">🔐 Secure Login</button>
+    <button class="resend" id="resendButton" type="button">✉ Resend confirmation email</button>
+    <p class="note" id="status" role="status" aria-live="polite">Login page ready. Username aur password enter karke Secure Login dabayein.</p>
+  </form>
+  <div style="text-align:center;margin-top:18px;padding:13px;border:1px solid #347557;border-radius:14px;background:#082d21;color:#c9ead9;font-size:13px"><b>ADMIN / BUSINESS ACCESS</b><br><span style="color:#a6c8bb">Super Admin, Business Owner and authorized staff sign in here.</span><br><a href="./shop.html" style="display:inline-block;margin-top:9px;color:#a9e5ce">Customer? Browse stores here</a></div>
+  <button type="button" class="install-app" id="installAppBtn">⬇ Install All-in-One App</button><p class="install-hint" id="installAppHint">Install on your phone for quick access.</p>
+  <div class="footer">Protected by Supabase Authentication</div>
+</main>
+<script>
+(() => {
+  const form = document.getElementById("loginForm");
+  const usernameInput = document.getElementById("username");
+  const passwordInput = document.getElementById("password");
+  const button = document.getElementById("loginButton");
+  const status = document.getElementById("status");
+  const resendButton = document.getElementById("resendButton");
+  const installButton = document.getElementById("installAppBtn");
+  const installHint = document.getElementById("installAppHint");
+  const say = (message, kind = "error") => {
+    status.textContent = message;
+    status.className = "note " + kind;
+  };
+
+  // Bind all local UI immediately. Do not wait for any CDN or network script.
+  document.getElementById("togglePassword").addEventListener("click", () => {
+    const visible = passwordInput.type === "password";
+    passwordInput.type = visible ? "text" : "password";
+    document.getElementById("togglePassword").setAttribute("aria-label", visible ? "Hide password" : "Show password");
+  });
+
+  let clientPromise = null;
+  const getClient = () => {
+    if (clientPromise) return clientPromise;
+    clientPromise = new Promise((resolve, reject) => {
+      if (window.supabase && typeof window.supabase.createClient === "function") {
+        resolve(window.supabase.createClient(
+          "https://afqobtagblejkefbywea.supabase.co",
+          "sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",
+          { auth: { storageKey: "all-in-one-app-auth-v1", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+        ));
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0";
+      script.async = true;
+      script.onload = () => {
+        if (!window.supabase || typeof window.supabase.createClient !== "function") {
+          reject(new Error("Login library load nahi hui. Internet ya content blocker check karein."));
+          return;
+        }
+        resolve(window.supabase.createClient(
+          "https://afqobtagblejkefbywea.supabase.co",
+          "sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",
+          { auth: { storageKey: "all-in-one-app-auth-v1", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+        ));
+      };
+      script.onerror = () => reject(new Error("Login library download nahi hui. Safari content blocker ya internet check karein."));
+      document.head.appendChild(script);
+      setTimeout(() => reject(new Error("Login library load hone mein der hai. Page refresh karke dobara try karein.")), 15000);
+    });
+    return clientPromise;
+  };
+
+  let busy = false;
+  // Inline bridge: provides immediate visible feedback even if delegated listeners fail in iPad standalone.
+  window.__aioTapLogin = function(source) {
+    status.textContent = "Login button detected (" + source + ").";
+    status.className = "note pending";
+    if (typeof window.allInOneLogin === "function") {
+      window.allInOneLogin();
+    } else {
+      status.textContent = "Login script did not initialize. Close this app and reopen it.";
+      status.className = "note error";
+    }
+  };
+  // Keep iOS standalone login from triggering a native form navigation.
+  button.addEventListener("click", function(event) {
+    event.preventDefault();
+    if (typeof window.allInOneLogin === "function") window.allInOneLogin();
+  });
+  // iPad/iOS installed web apps can miss synthesized click events after touch.
+  // Handle the direct touch interaction too; the busy guard prevents duplicates.
+  button.addEventListener("touchend", function(event) {
+    event.preventDefault();
+    if (typeof window.allInOneLogin === "function") window.allInOneLogin();
+  }, { passive: false });
+  [usernameInput, passwordInput].forEach(input => {
+    input.addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        if (typeof window.allInOneLogin === "function") window.allInOneLogin();
+      }
+    });
+  });
+  form.addEventListener("submit", function(event) {
+    event.preventDefault();
+    if (typeof window.allInOneLogin === "function") window.allInOneLogin();
+  });
+  window.allInOneLogin = async function() {
+    if (busy) return;
+    say("Button press detected. Login service se connect ho rahe hain…", "pending");
+    const username = usernameInput.value.trim().toLowerCase();
+    const password = passwordInput.value;
+    if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)) { say("Username 3–30 characters ka hona chahiye."); return; }
+    if (!password) { say("Password enter karein."); return; }
+    busy = true;
+    button.disabled = true;
+    button.textContent = "Connecting…";
+    say("Login service se connect ho rahe hain…", "pending");
+    try {
+      const client = await getClient();
+      button.textContent = "Checking account…";
+      const request = client.functions.invoke("username-login", { body: { username, password } });
+      const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("Server response mein der ho rahi hai. Internet check karein.")), 20000));
+      const { data, error } = await Promise.race([request, timeout]);
+      if (error) {
+        let serverMessage = data?.error;
+        if (!serverMessage && error.context && typeof error.context.json === "function") {
+          try { const errorBody = await error.context.clone().json(); serverMessage = errorBody?.error || errorBody?.message; } catch {}
+        }
+        if (serverMessage === "Invalid username or password") throw new Error("Username ya password galat hai. Password check karein ya password reset karein.");
+        throw new Error(serverMessage || error.message || "Login request failed.");
+      }
+      if (!data?.session?.access_token || !data?.session?.refresh_token) throw new Error(data?.error || "Username ya password galat hai.");
+      say("Secure session save ho rahi hai…", "pending");
+      const { data: saved, error: sessionError } = await client.auth.setSession({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token
+      });
+      if (sessionError) throw new Error("Session save nahi hui: " + sessionError.message);
+      const { data: verified, error: verifyError } = await client.auth.getSession();
+      if (verifyError) throw new Error("Session verify nahi hui: " + verifyError.message);
+      if (!verified?.session?.access_token || verified.session.user?.id !== saved?.session?.user?.id) {
+        throw new Error("Browser login session save nahi kar pa raha. Safari Private Browsing band karke normal tab se try karein.");
+      }
+      say("Login successful. Dashboard khol rahe hain…", "ok");
+      button.textContent = "✓ Signed in";
+      const nextParam=new URLSearchParams(window.location.search).get("next");
+      let destination=new URL("./index.html",window.location.href);
+      if(nextParam){
+        try{
+          const requested=new URL(nextParam,window.location.href);
+          if(requested.origin===window.location.origin&&requested.pathname.endsWith("/customer.html")&&requested.searchParams.get("business")){
+            destination=requested;
+          }
+        }catch{}
+      }
+      window.location.assign(destination.href);
+    } catch (error) {
+      say(error?.message || "Login nahi ho paya. Dobara try karein.");
+      busy = false;
+      button.disabled = false;
+      button.textContent = "🔐 Secure Login";
+    }
+  };
+  resendButton.addEventListener("click", async () => {
+    if (busy) return;
+    const username = usernameInput.value.trim().toLowerCase();
+    if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)) { say("Pehle apna sahi username enter karein."); return; }
+    resendButton.disabled = true;
+    say("Confirmation request bhej rahe hain…", "pending");
+    try {
+      const client = await getClient();
+      const { data, error } = await client.functions.invoke("username-login", { body: { username, action: "resend_confirmation" } });
+      if (error) throw new Error(data?.error || error.message);
+      say(data?.message || "Request process ho gayi.", "ok");
+    } catch (error) {
+      say(error?.message || "Email request nahi bhej paye.");
+    } finally {
+      resendButton.disabled = false;
+    }
+  });
+
+  let deferredInstallPrompt = null;
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    installHint.textContent = "Ready to install on this device";
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    installHint.textContent = "App installed successfully";
+    installButton.hidden = true;
+  });
+  installButton.addEventListener("click", async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installHint.textContent = choice?.outcome === "accepted" ? "Installing All-in-One App…" : "You can install it anytime from this button.";
+    } else {
+      installHint.textContent = /iphone|ipad|ipod/i.test(navigator.userAgent)
+        ? "On iPhone/iPad: open in Safari → Share → Add to Home Screen."
+        : "Chrome: ⋮ menu → Install app or Add to Home screen.";
+    }
+  });
+
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+  }
+})();
+</script>
+</body>
+</html>
