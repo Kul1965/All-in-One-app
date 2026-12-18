@@ -37,7 +37,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" placeholder="Enter your password" required>
       <button class="eye" type="button" id="togglePassword" aria-label="Show password">◉</button>
     </div>
-    <button class="submit" id="loginButton" type="button" onclick="if(window.allInOneLogin)window.allInOneLogin()">🔐 Secure Login</button>
+    <button class="submit" id="loginButton" type="button" onclick="window.__aioTapLogin('click')" ontouchend="window.__aioTapLogin('touch')">🔐 Secure Login</button>
     <button class="resend" id="resendButton" type="button">✉ Resend confirmation email</button>
     <p class="note" id="status" role="status" aria-live="polite">Login page ready. Username aur password enter karke Secure Login dabayein.</p>
   </form>
@@ -100,6 +100,17 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
   };
 
   let busy = false;
+  // Inline bridge: provides immediate visible feedback even if delegated listeners fail in iPad standalone.
+  window.__aioTapLogin = function(source) {
+    status.textContent = "Login button detected (" + source + ").";
+    status.className = "note pending";
+    if (typeof window.allInOneLogin === "function") {
+      window.allInOneLogin();
+    } else {
+      status.textContent = "Login script did not initialize. Close this app and reopen it.";
+      status.className = "note error";
+    }
+  };
   // Keep iOS standalone login from triggering a native form navigation.
   button.addEventListener("click", function(event) {
     event.preventDefault();
