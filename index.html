@@ -38,7 +38,7 @@ main{max-width:1100px;margin:auto;padding:20px 16px}.welcome{display:flex;align-
 .unified-chat-head b{color:#f3d36c;overflow-wrap:anywhere}
 .unified-chat-head small{color:#a9cdbc;font-size:11px}
 .unified-chat-messages{display:flex;flex-direction:column;gap:8px;overflow:auto;padding:10px;background:radial-gradient(ellipse at top,#10402e,#071e17)}
-.unified-bubble-row{display:flex;width:100%}.unified-bubble-row.mine{justify-content:flex-end}.unified-bubble-row.theirs{justify-content:flex-start}
+.unified-system-row{display:flex;justify-content:center;width:100%;padding:5px 0}.unified-system-bubble{max-width:92%;padding:8px 12px;border:1px dashed #9b854b;border-radius:12px;background:linear-gradient(135deg,#283524,#3b3420);color:#f4e5b0;text-align:center;box-shadow:0 2px 8px #00150f66}.unified-system-bubble small{display:block;color:#e6c96f;font-size:9px;font-weight:900;letter-spacing:.35px;margin-bottom:4px}.unified-system-bubble p{margin:0;font-size:12px;line-height:1.45;overflow-wrap:anywhere;color:#fff1c9}.unified-bubble-row.theirs .unified-bubble{background:linear-gradient(145deg,#124b58,#103c40);border-color:#3a9ba0;border-bottom-left-radius:4px}.unified-bubble-row.mine .unified-bubble{background:linear-gradient(145deg,#1c7655,#15543f);border-color:#54b58a;border-bottom-right-radius:4px}.unified-bubble-row{display:flex;width:100%}.unified-bubble-row.mine{justify-content:flex-end}.unified-bubble-row.theirs{justify-content:flex-start}
 .unified-bubble{max-width:86%;padding:8px 10px;border-radius:14px;background:#123e2e;overflow-wrap:anywhere;box-shadow:0 2px 7px #00150f55}
 .unified-bubble.mine{background:#1d7254;border:1px solid #3a9a72;border-bottom-right-radius:4px}
 .unified-bubble.theirs{border:1px solid #39735b;border-bottom-left-radius:4px}
@@ -1302,7 +1302,7 @@ async function renderMessengerWorkspace(){
    try{
     const id=await ensureConversation(person);activeConversation=id;
     const table=person.type==="customer"?"customer_messages":"admin_member_messages";
-    const r=await supabase.from(table).select("id,sender_id,body,created_at,read_at").eq("conversation_id",id).order("created_at",{ascending:true}).limit(500);
+    const r=await supabase.from(table).select(person.type==="customer"?"id,sender_id,body,message_type,created_at,read_at":"id,sender_id,body,created_at,read_at").eq("conversation_id",id).order("created_at",{ascending:true}).limit(500);
     if(r.error)throw r.error;activeMessages=r.data||[];
     const unread=activeMessages.filter(x=>x.sender_id!==currentAdminUser.id&&!x.read_at).map(x=>x.id);
     if(unread.length){const u=await supabase.from(table).update({read_at:new Date().toISOString()}).in("id",unread);if(u.error)console.warn(u.error);}person.unread=0;
@@ -1310,12 +1310,13 @@ async function renderMessengerWorkspace(){
    }catch(e){pane.innerHTML='<div class="module-empty">'+escapeHtml(e.message||"Chat load nahi hua.")+'</div>';showToast(e.message||"Chat load nahi hua.");}
   }
   function drawMessages(person){
-   const adminName=(document.getElementById("adminLine")?.textContent||"Super Admin").replace(/^.*?:\s*/,"").split(" · ")[0]||"Admin";
+   const adminName=(document.getElementById("adminLine")?.textContent||"Super Admin").split(": ").pop().split(" · ")[0]||"Admin";
    const adminPhoto=currentAvatarPath?supabase.storage.from("admin-avatars").getPublicUrl(currentAvatarPath).data.publicUrl:"";
    pane.innerHTML=activeMessages.length?activeMessages.map(x=>{
+    if(person.type==="customer"&&x.message_type==="system")return '<div class="unified-system-row"><div class="unified-system-bubble"><small>⚙️ SYSTEM NOTIFICATION · '+moduleDate(x.created_at)+'</small><p>'+escapeHtml(x.body)+'</p></div></div>';
     const mine=x.sender_id===currentAdminUser.id,who=mine?{name:adminName,photo:adminPhoto}:person;
     const mini=who.photo?'<img class="unified-bubble-avatar" src="'+escapeHtml(who.photo)+'" alt="">':'<span class="unified-bubble-avatar unified-bubble-fallback">'+escapeHtml((who.name||"?").trim().slice(0,1).toUpperCase())+'</span>';
-    return '<div class="unified-bubble-row '+(mine?"mine":"theirs")+'"><div class="unified-bubble '+(mine?"mine":"theirs")+'"><div class="unified-bubble-sender">'+mini+'<b>'+escapeHtml(who.name|| (mine?"Admin":person.type==="customer"?"Customer":"Staff"))+'</b><small>'+moduleDate(x.created_at)+'</small></div><p>'+escapeHtml(x.body)+'</p></div></div>';
+    return '<div class="unified-bubble-row '+(mine?"mine":"theirs")+'"><div class="unified-bubble '+(mine?"mine":"theirs")+'"><div class="unified-bubble-sender">'+mini+'<b>'+escapeHtml(who.name||(mine?"Admin":person.type==="customer"?"Customer":"Staff"))+'</b><small>'+moduleDate(x.created_at)+'</small></div><p>'+escapeHtml(x.body)+'</p></div></div>';
    }).join(""):'<div class="module-empty">Abhi koi message nahi hai. Neeche se pehla message bhejein.</div>';
    pane.scrollTop=pane.scrollHeight;
   }
