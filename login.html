@@ -29,7 +29,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
   <div class="logo">AI</div>
   <h1>All-in-One-app</h1>
   <p class="sub">One platform. Many businesses. Secure access.</p>
-  <form id="loginForm" autocomplete="on">
+  <form id="loginForm" autocomplete="on" onsubmit="event.preventDefault(); if (typeof window.allInOneLogin === 'function') window.allInOneLogin(); else document.getElementById('status').textContent='Login script load nahi hua. Page refresh karein.'; return false;">
     <label for="username">Username</label>
     <input id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="30" placeholder="Enter your username" required>
     <label for="password">Password</label>
@@ -140,12 +140,6 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       button.textContent = "🔐 Secure Login";
     }
   };
-  form.addEventListener("submit", function(event) {
-    event.preventDefault();
-    if (typeof window.allInOneLogin === "function") window.allInOneLogin();
-    else say("Login page load ho raha hai. Ek baar refresh karein.", "error");
-  });
-
   resendButton.addEventListener("click", async () => {
     if (busy) return;
     const username = usernameInput.value.trim().toLowerCase();
