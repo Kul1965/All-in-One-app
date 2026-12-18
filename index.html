@@ -191,11 +191,42 @@ async function init(){
     setText("cloudStatusText","Cloud: Checking");
     const profileCheck=await Promise.race([supabase.from("platform_profiles").select("id,full_name,username,avatar_path").eq("id",user.id).maybeSingle(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Profile database check timed out")),12000))]);
     if(profileCheck.error)throw new Error("Profile database: "+profileCheck.error.message);
-    if(!profileCheck.data){setText("cloudStatusText","PROFILE CHECK");showToast("Login is valid, but this account has no All-in-One profile yet.");return}
-    currentAdminUser=user;currentAvatarPath=profileCheck.data.avatar_path||null;if(currentAvatarPath)showAdminAvatar(currentAvatarPath);const adminName=profileCheck.data.full_name||profileCheck.data.username||user.email||"Super Admin";
-    setText("adminLine","SUPER ADMIN: "+adminName+" · ONLINE");
-    setText("cloudStatusText","CLOUD LIVE");setText("cloudStatusHint","SECURE SYNC ACTIVE");
-    const routeParams=new URLSearchParams(location.search);if(routeParams.get("page")==="module")loadWorkspaceModule(routeParams.get("module"));
+    if(!profileCheck.data){setText("cloudStatusText","PROFILE CHECK");showToast("Login is valid, but this account has no All-in-One profile yet.");await supabase.auth.signOut({scope:"local"});location.replace("login.html");return}
+    // Never infer an account role from a successful login or profile row.
+    const [adminCheck,memberCheck,customerCheck]=await Promise.all([
+      supabase.from("platform_admins").select("role,status").eq("user_id",user.id).maybeSingle(),
+      supabase.from("business_memberships").select("business_id,role,status").eq("user_id",user.id).eq("status","active"),
+      supabase.from("customers").select("business_id,businesses!inner(slug)").eq("auth_user_id",user.id).eq("portal_status","approved")
+    ]);
+    if(adminCheck.error)throw new Error("Role verification failed: "+adminCheck.error.message);
+    if(memberCheck.error)throw new Error("Business access verification failed: "+memberCheck.error.message);
+    if(customerCheck.error)throw new Error("Customer access verification failed: "+customerCheck.error.message);
+    const isSuperAdmin=adminCheck.data?.role==="super_admin"&&adminCheck.data?.status==="active";
+    const memberships=memberCheck.data||[], customerRows=customerCheck.data||[];
+    if(!isSuperAdmin&&!memberships.length&&customerRows.length){
+      if(customerRows.length===1&&customerRows[0].businesses?.slug){
+        location.replace("./customer.html?business="+encodeURIComponent(customerRows[0].businesses.slug));return;
+      }
+      setText("cloudStatusText","CUSTOMER ACCESS");
+      showToast("Customer account verified, but multiple/no store links need support. Opening customer access is blocked here.");
+      await supabase.auth.signOut({scope:"local"});location.replace("login.html");return;
+    }
+    if(!isSuperAdmin&&!memberships.length){
+      setText("cloudStatusText","ACCESS DENIED");setText("cloudStatusHint","NO ACTIVE ROLE");
+      await supabase.auth.signOut({scope:"local"});location.replace("login.html?reason=access");return;
+    }
+    currentAdminUser=user;currentAvatarPath=profileCheck.data.avatar_path||null;if(currentAvatarPath)showAdminAvatar(currentAvatarPath);
+    const adminName=profileCheck.data.full_name||profileCheck.data.username||user.email||"Account";
+    setText("adminLine",(isSuperAdmin?"SUPER ADMIN: ":memberships[0].role.toUpperCase()+": ")+adminName+" · ONLINE");
+    setText("userLabel",isSuperAdmin?"Super Admin":"Business Account");
+    const superAdminButton=document.getElementById("superAdminDashboardBtn");
+    if(superAdminButton)superAdminButton.hidden=!isSuperAdmin;
+    setText("cloudStatusText","CLOUD LIVE");setText("cloudStatusHint","ROLE VERIFIED · SECURE SYNC");
+    const routeParams=new URLSearchParams(location.search);
+    if(routeParams.get("page")==="module"){
+      if(routeParams.get("module")==="admin"&&!isSuperAdmin){showToast("Super Admin permission required.");return;}
+      loadWorkspaceModule(routeParams.get("module"));
+    }
   }catch(e){
     const message=e?.message||"Unknown error";
     setText("cloudStatusText","CLOUD ERROR");setText("cloudStatusHint","TAP REFRESH TO RETRY");
