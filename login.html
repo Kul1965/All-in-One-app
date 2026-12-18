@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#06251d">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/app-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icons/app-icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>All-in-One-app | Secure Login</title>
 <style>
 :root{color-scheme:dark;--bg:#041a14;--panel:#0d382b;--panel2:#08291f;--green:#18c997;--gold:#f2bd42;--muted:#a6c8bb;--line:#17664f}
@@ -19,6 +20,8 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
 .submit{width:100%;min-height:55px;margin-top:23px;border:0;border-radius:16px;background:linear-gradient(100deg,#f4cb55,#e7a91e);color:#211803;font-size:17px;font-weight:900;box-shadow:0 6px 0 #80580b;cursor:pointer}
 .submit:disabled{opacity:.65;cursor:wait}.resend{display:block;margin:14px auto 0;border:0;background:transparent;color:#a9e5ce;text-decoration:underline;font-size:13px;padding:8px;cursor:pointer}.note{min-height:42px;margin:17px 0 0;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}.note.error{color:#ff9a9a}.note.ok{color:#70e6b9}
 .footer{text-align:center;color:#79a998;font-size:12px;margin-top:22px}
+
+.install-app{display:block;width:100%;min-height:46px;margin-top:16px;border:1px solid #4b9874;border-radius:14px;background:#082d21;color:#d9f5e8;font-weight:850;font-size:14px;cursor:pointer}.install-hint{min-height:18px;margin:7px 0 0;text-align:center;color:#a6c8bb;font-size:12px}
 </style>
 </head>
 <body>
@@ -38,6 +41,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
     <button class="resend" id="resendButton" type="button">✉ Resend confirmation email</button>
     <p class="note" id="status" role="status" aria-live="polite">Use the username and password created for your All-in-One account.</p>
   </form>
+  <button type="button" class="install-app" id="installAppBtn">⬇ Install All-in-One App</button><p class="install-hint" id="installAppHint">Install on your phone for quick access.</p>
   <div class="footer">Protected by Supabase Authentication</div>
 </main>
 <script type="module">
@@ -125,6 +129,15 @@ form.addEventListener("submit", async (event) => {
     button.textContent = "🔐 Secure Login";
   }
 });
+let deferredInstallPrompt=null;
+const installButton=document.getElementById("installAppBtn"),installHint=document.getElementById("installAppHint");
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;if(installHint)installHint.textContent="Ready to install on this device";});
+window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;if(installHint)installHint.textContent="App installed successfully";if(installButton)installButton.hidden=true;});
+if(installButton)installButton.addEventListener("click",async()=>{
+ if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;if(installHint)installHint.textContent=choice?.outcome==="accepted"?"Installing All-in-One App…":"You can install it anytime from this button.";return;}
+ if(installHint)installHint.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?"Safari: Share button → Add to Home Screen.":"Chrome: ⋮ menu → Install app or Add to Home screen.";
+});
+if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(error=>console.warn("App worker registration failed",error)));}
 </script>
 </body>
 </html>
