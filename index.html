@@ -825,7 +825,7 @@ async function renderHrAttendanceWorkspace(){
    const canManage=allowed.some(b=>b.id===id)&&["owner","admin"].includes(own.data?.role);
    const employeeRows=(employees.data||[]).map(e=>{
     const p=pm.get(e.user_id)||{},records=attendanceByUser.get(e.user_id)||[];
-    const workedMs=records.reduce((sum,a)=>sum+(a.check_in?Math.max(0,new Date(a.check_out||Date.now())-new Date(a.check_in)):0),0);
+    const workedMs=records.reduce((sum,a)=>{if(!a.check_in)return sum;const end=a.check_out||(a.work_date===todayKey?Date.now():null);return end?sum+Math.max(0,new Date(end)-new Date(a.check_in)):sum;},0);
     const hours=workedMs/3600000,rate=Number(e.hourly_rate||0),pay=hours*rate;
     const latest=records.find(a=>a.work_date===todayKey);
     const duty=Boolean(e.is_on_duty);
