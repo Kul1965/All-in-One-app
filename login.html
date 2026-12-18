@@ -37,9 +37,9 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" placeholder="Enter your password" required>
       <button class="eye" type="button" id="togglePassword" aria-label="Show password">◉</button>
     </div>
-    <button class="submit" id="loginButton" type="submit">🔐 Secure Login</button>
+    <button class="submit" id="loginButton" type="button" onclick="window.allInOneLogin && window.allInOneLogin()">🔐 Secure Login</button>
     <button class="resend" id="resendButton" type="button">✉ Resend confirmation email</button>
-    <p class="note" id="status" role="status" aria-live="polite">Use the username and password created for your All-in-One account.</p>
+    <p class="note" id="status" role="status" aria-live="polite">Login page ready. Username aur password enter karke Secure Login dabayein.</p>
   </form>
   <button type="button" class="install-app" id="installAppBtn">⬇ Install All-in-One App</button><p class="install-hint" id="installAppHint">Install on your phone for quick access.</p>
   <div class="footer">Protected by Supabase Authentication</div>
@@ -100,9 +100,9 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
   };
 
   let busy = false;
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
+  window.allInOneLogin = async function() {
     if (busy) return;
+    say("Button press detected. Login service se connect ho rahe hain…", "pending");
     const username = usernameInput.value.trim().toLowerCase();
     const password = passwordInput.value;
     if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)) { say("Username 3–30 characters ka hona chahiye."); return; }
@@ -139,7 +139,11 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       button.disabled = false;
       button.textContent = "🔐 Secure Login";
     }
-  });
+  };
+  form.onsubmit = function(event) {
+    event.preventDefault();
+    window.allInOneLogin();
+  };
 
   resendButton.addEventListener("click", async () => {
     if (busy) return;
