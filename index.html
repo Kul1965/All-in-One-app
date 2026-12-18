@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#06251d">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/app-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icons/app-icon.svg"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>All-in-One-app | Dashboard</title>
 <style>
 :root{color-scheme:dark;--bg:#031b14;--gold:#f4c342;--mint:#a9dfca;--line:#1d604b;--muted:#8db9a8}
@@ -112,6 +113,8 @@ body.menu-open #dashboardSearch{visibility:hidden;pointer-events:none}.navwrap{z
 
 /* In-app delivery workflow */
 .delivery-intro{border-color:#d4b34a!important}.rider-jobs-card{border-color:#4ba77e!important}.rider-job{align-items:flex-start!important;gap:12px!important}.rider-job-info{min-width:0;display:flex;flex-direction:column;gap:5px}.rider-job-info small{overflow-wrap:anywhere}.rider-job-actions{min-width:130px;display:flex;flex-direction:column;gap:7px}.rider-job-actions button,.rider-verify button{border:1px solid #9ed8b4!important;background:linear-gradient(145deg,#eafff0,#bfe8ce)!important;color:#174d35!important;border-radius:11px!important;padding:10px!important;font-weight:850!important}.rider-verify{display:flex;flex-direction:column;gap:6px}.rider-verify input{width:100%;min-width:0;box-sizing:border-box}@media(max-width:520px){.rider-job{flex-direction:column!important}.rider-job-actions{width:100%;min-width:0;display:grid;grid-template-columns:1fr 1fr}.rider-verify{grid-column:1/-1}}
+
+.install-row{display:flex;align-items:center;justify-content:center;gap:10px;padding:7px 12px;background:#06251d;border-bottom:1px solid #1d604b}.install-app-btn{border:1px solid #f4d77c;border-radius:999px;padding:8px 16px;background:linear-gradient(110deg,#ffe77c,#e7a91e);color:#2c2005;font-weight:900;font-size:13px;box-shadow:0 3px 0 #80580b;cursor:pointer}.install-help{font-size:11px;color:#a9dfca}
 </style></head><body>
 <header class="top"><div class="brandrow"><button type="button" class="logo logo-upload" id="adminAvatarBtn" aria-label="Upload Super Admin photo" title="Tap to add or change Super Admin photo"><span id="logoFallback">AI</span><img id="adminAvatarImg" alt="Super Admin profile photo" hidden></button><input class="avatar-file-input" id="adminAvatarInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="brand"><h1>ALL-IN-ONE APP</h1><p>One platform · Many businesses</p></div></div>
 <div class="adminline" id="adminLine">SUPER ADMIN · ONLINE</div>
@@ -120,6 +123,7 @@ body.menu-open #dashboardSearch{visibility:hidden;pointer-events:none}.navwrap{z
   <div class="status status-pill"><span aria-hidden="true">📅</span><strong id="date" class="font-mono-num">14/12/2026</strong></div>
   <div class="status status-pill cloud" id="cloudStatus"><span class="cloud-mark" aria-hidden="true">☁️</span><span class="cloud-copy"><strong id="cloudStatusText">CLOUD CHECKING</strong><small id="cloudStatusHint">SECURE SYNC</small></span><i class="cloud-live-dot" aria-hidden="true"></i></div>
 </div></header>
+<div class="install-row"><button type="button" class="install-app-btn" id="installAppBtn">⬇ Install App</button><span class="install-help" id="installAppHint">Add All-in-One to your home screen</span></div>
 <div class="navwrap"><nav class="nav"><details class="nav-menu"><summary>☰ Menu ▾</summary><div class="nav-menu-panel" id="mainMenuPanel"><label class="menu-search-label" for="menuQuickSearch">🔎 Find any work or module</label><input id="menuQuickSearch" type="search" placeholder="Warehouse, UPI, customer, bill…"><div class="menu-page-links"><a href="?page=home">🏠 Home</a><a href="?page=platform">🛡️ Platform</a><a href="?page=business">🏢 Business</a><a href="?page=operations">⚒️ Work</a><a href="?page=management">📊 Reports</a></div><div class="menu-section-title">📚 All app modules</div><div id="menuModuleCards" class="menu-module-grid"></div><div class="menu-section-title">⚡ Quick actions</div><div id="menuQuickCards" class="menu-module-grid"><button type="button" class="menu-module-card" data-menu-action="add-warehouse"><span>🏪</span><strong>Add Warehouse</strong><small>Inventory setup</small></button><button type="button" class="menu-module-card" data-menu-action="stock-transfer"><span>🔄</span><strong>Stock Transfer</strong><small>Move stock</small></button></div><a class="menu-directory-link" href="?page=directory">🔎 Open full links directory →</a></div></details><a data-page-link="platform" href="?page=platform">▦ Platform</a><a data-page-link="business" href="?page=business">▣ Businesses</a><a data-page-link="operations" href="?page=operations">⚙ Operations</a><a data-page-link="management" href="?page=management">▤ Management</a><button class="nav-action" id="allLinksBtn" type="button">🔎 All Links</button><button class="nav-action" id="refreshBtn" aria-label="Refresh">↻ Refresh</button><button class="nav-action" id="logoutBtn" aria-label="Log out">⇥ Logout</button></nav></div>
 <main id="home"><div class="welcome"><div><h2>Dashboard</h2><p>Management Workspace</p></div><span class="pill" id="userLabel">Secure account</span></div>
 <div class="actions"><button class="action" id="refreshData">↻ Refresh</button><button class="action" id="accountBtn">♙ My Account</button><button class="action" id="superAdminDashboardBtn">👑 Super Admin</button></div>
@@ -977,5 +981,14 @@ setupDashboardSearch();
 document.getElementById("moduleBack").addEventListener("click",()=>openAppPage("home"));
 if(new URLSearchParams(location.search).get("page")==="directory")renderModuleDirectory();
 renderAppPage();document.querySelectorAll("[data-page-link]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();openAppPage(a.dataset.pageLink)}));document.querySelectorAll("[data-page-button]").forEach(b=>b.addEventListener("click",()=>openAppPage(b.dataset.pageButton)));window.addEventListener("popstate",()=>{renderAppPage();const p=new URLSearchParams(location.search);if(p.get("page")==="module")loadWorkspaceModule(p.get("module"));});
+let deferredInstallPrompt=null;
+const installButton=document.getElementById("installAppBtn"),installHint=document.getElementById("installAppHint");
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();deferredInstallPrompt=event;if(installHint)installHint.textContent="Ready to install on this device";});
+window.addEventListener("appinstalled",()=>{deferredInstallPrompt=null;if(installHint)installHint.textContent="App installed successfully";if(installButton)installButton.hidden=true;});
+if(installButton)installButton.addEventListener("click",async()=>{
+ if(deferredInstallPrompt){deferredInstallPrompt.prompt();const choice=await deferredInstallPrompt.userChoice;deferredInstallPrompt=null;if(installHint)installHint.textContent=choice?.outcome==="accepted"?"Installing All-in-One App…":"You can install it anytime from this button.";return;}
+ if(installHint)installHint.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?"Safari: Share button → Add to Home Screen.":"Chrome: ⋮ menu → Install app or Add to Home screen.";
+});
+if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(error=>console.warn("App worker registration failed",error)));}
 supabase.auth.onAuthStateChange(e=>{if(e==="SIGNED_OUT")location.replace("login.html")});init();
 </script></body></html>
