@@ -1,10 +1,10 @@
 {
-  "id": "./",
+  "id": "./?pwa=ios-refresh-20261218",
   "name": "All-in-One App",
   "short_name": "All-in-One",
   "description": "One platform · Many businesses",
   "lang": "en",
-  "start_url": "./login.html",
+  "start_url": "./login.html?pwa=ios-refresh-20261218",
   "scope": "./",
   "display": "standalone",
   "display_override": ["standalone", "minimal-ui"],
