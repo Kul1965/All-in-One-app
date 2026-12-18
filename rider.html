@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#06251d"><link rel="manifest" href="./manifest.webmanifest"><title>Delivery Partner | All-in-One</title>
+<style>
+:root{color-scheme:dark;--bg:#031b14;--panel:#0b3326;--panel2:#08271e;--gold:#e9c45d;--line:#927a37;--mint:#72ddb5;--muted:#a5c5b7}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#124b37,#031b14 55%);color:#f1f7f2;font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:32px}
+header{position:sticky;top:0;z-index:5;padding:12px 15px;background:#05271eeb;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px}.avatar{width:48px;height:48px;border-radius:50%;border:2px solid var(--gold);object-fit:cover;background:#164c38}.brand h1{font-size:18px;margin:0;color:var(--gold)}.brand p{font-size:12px;color:var(--muted);margin:3px 0 0}.wrap{max-width:760px;margin:auto;padding:15px}.hero,.card{background:linear-gradient(145deg,#104331,#08271e);border:1px solid #9b8140;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 8px 24px #0003}.hero h2{margin:0 0 5px;color:var(--gold);font-size:23px}.muted{color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:15px}.stat{padding:11px;border:1px solid #806d36;border-radius:13px;background:#061c15}.stat small{display:block;color:#d8c47f;font-size:11px}.stat b{display:block;font-size:21px;color:var(--mint);margin-top:4px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.pill{font-size:12px;border:1px solid #987d39;color:#f4dc8d;border-radius:30px;padding:6px 10px;text-transform:uppercase}.pill.good{border-color:#23815e;color:#7ce2b9}.job h3{margin:0;color:var(--gold);font-size:18px}.job p{margin:8px 0;line-height:1.45}.items{background:#061c15;border-radius:12px;padding:10px;margin:10px 0;color:#d9e9df;font-size:14px}.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}button,a.btn{min-height:44px;border-radius:12px;padding:10px 12px;font-weight:800;font-size:14px;border:1px solid #b99b4d;background:linear-gradient(130deg,#f6dc82,#dca92e);color:#2b2107;text-decoration:none;text-align:center;display:flex;align-items:center;justify-content:center}button.secondary,a.secondary{background:#0b3c2c;color:#f2dc91;border-color:#8d773e}button.danger{background:#39281c;color:#f0d3a0;border-color:#886341}button:disabled{opacity:.5}input,textarea{width:100%;min-height:44px;border-radius:11px;border:1px solid #927a37;background:#041e16;color:#fff;padding:10px 12px;font:inherit;margin:7px 0}label{font-size:13px;color:#c7dacf} .otp{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-top:10px}.empty{text-align:center;color:var(--muted);padding:28px 10px}.statusline{height:7px;border-radius:10px;background:#183c2d;overflow:hidden;margin:12px 0}.statusline span{display:block;height:100%;background:linear-gradient(90deg,#28c98c,#f1cc64)}.tiny{font-size:12px;color:var(--muted)}@media(max-width:380px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stat{padding:8px}.stat b{font-size:17px}.actions{grid-template-columns:1fr}}
+</style></head><body>
+<header><div class="brand"><img id="avatar" class="avatar" alt="Delivery partner"><div><h1>🚚 Delivery Partner</h1><p id="who">Checking secure staff account…</p></div></div></header>
+<main class="wrap"><section class="hero"><div class="row"><div><h2 id="name">My Delivery Dashboard</h2><div id="business" class="muted">Loading business…</div></div><span id="dutyBadge" class="pill">Checking duty</span></div><div class="stats"><div class="stat"><small>ACTIVE JOBS</small><b id="activeCount">—</b></div><div class="stat"><small>DELIVERED</small><b id="doneCount">—</b></div><div class="stat"><small>SHIFT HOURS</small><b id="hours">—</b></div></div><div class="actions"><button id="dutyBtn">Duty ON</button><button id="attendanceBtn" class="secondary">Clock In</button></div><p class="tiny" id="attendanceInfo">Attendance will be recorded with server time.</p></section>
+<section class="card"><div class="row"><h2 style="margin:0;color:var(--gold);font-size:20px">📦 My Assigned Orders</h2><button id="refresh" class="secondary">↻ Refresh</button></div><p class="tiny">Only orders assigned to your own staff account are shown here.</p><div id="jobs"><div class="empty">Loading your delivery jobs…</div></div></section>
+<section class="card"><h3 style="margin:0;color:var(--gold)">💰 My Attendance & Earnings</h3><p class="muted">Hourly rate and shift summary from your staff profile and attendance records.</p><div class="stats"><div class="stat"><small>HOURLY RATE</small><b id="rate">—</b></div><div class="stat"><small>WORKED</small><b id="worked">—</b></div><div class="stat"><small>EST. PAY</small><b id="pay">—</b></div></div><div id="history" class="tiny" style="margin-top:12px"></div></section>
+<button id="logout" class="secondary" style="width:100%">Logout</button><p class="tiny" style="text-align:center">All-in-One-app · Secure delivery workspace</p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+const SUPABASE_URL="https://afqobtagblejkefbywea.supabase.co",SUPABASE_KEY="sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storageKey:"all-in-one-app-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let user,bizId,employee,jobs=[];
+const $=id=>document.getElementById(id), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=v=>"₹"+Number(v||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+function toast(msg){alert(msg)}
+function statusLabel(s){return ({assigned:"Waiting for rider acceptance",accepted:"Accepted · pickup pending",picked_up:"Picked up · ready to dispatch",out_for_delivery:"On the way",delivered:"Delivered · OTP verified",cancelled:"Cancelled",failed:"Delivery failed"}[s]||String(s||"Unknown").replaceAll("_"," "))}
+function progress(s){return ({assigned:15,accepted:35,picked_up:60,out_for_delivery:82,delivered:100,cancelled:0,failed:0}[s]??10)}
+async function init(){
+ try{
+  const {data:{session},error}=await db.auth.getSession();if(error)throw error;if(!session){location.replace("login.html");return}
+  const auth=await db.auth.getUser();if(auth.error)throw auth.error;user=auth.data.user;
+  const [prof,mem,emp]=await Promise.all([
+   db.from("platform_profiles").select("full_name,username,avatar_path").eq("id",user.id).maybeSingle(),
+   db.from("business_memberships").select("business_id,role,status").eq("user_id",user.id).eq("status","active"),
+   db.from("employee_profiles").select("business_id,job_title,employment_status,is_on_duty,hourly_rate,employee_code,phone,address").eq("user_id",user.id).eq("job_title","delivery_boy").eq("employment_status","active")
+  ]);
+  for(const x of [prof,mem,emp])if(x.error)throw x.error;
+  const active=emp.data||[];const allowed=(mem.data||[]).filter(m=>active.some(e=>e.business_id===m.business_id));
+  if(!allowed.length){toast("Active Delivery Boy / Porter profile nahi mila. Admin se staff role check karwayein.");await db.auth.signOut({scope:"local"});location.replace("login.html");return}
+  bizId=allowed[0].business_id;employee=active.find(e=>e.business_id===bizId);
+  $("who").textContent=(prof.data?.full_name||prof.data?.username||"Delivery partner")+" · ONLINE";
+  $("name").textContent="Namaste, "+(prof.data?.full_name||"Rider");
+  if(prof.data?.avatar_path)$("avatar").src=db.storage.from("admin-avatars").getPublicUrl(prof.data.avatar_path).data.publicUrl;else $("avatar").src="./icons/app-icon.svg";
+  const b=await db.from("businesses").select("name").eq("id",bizId).maybeSingle();if(b.error)throw b.error;$("business").textContent=b.data?.name||"Your business";
+  paintDuty();await Promise.all([loadJobs(),loadAttendance()]);
+ }catch(e){$("who").textContent="Could not verify staff account";$("jobs").innerHTML='<div class="empty">'+esc(e.message||"Secure dashboard could not load")+'</div>'}
+}
+function paintDuty(){const on=!!employee?.is_on_duty;$("dutyBadge").textContent=on?"● DUTY ON":"○ DUTY OFF";$("dutyBadge").className="pill "+(on?"good":"");$("dutyBtn").textContent=on?"Duty OFF":"Duty ON"}
+async function loadJobs(){
+ $("jobs").innerHTML='<div class="empty">Loading assigned orders…</div>';
+ const {data,error}=await db.rpc("rider_portal_my_jobs");if(error)throw error;jobs=data||[];
+ const active=jobs.filter(j=>!["delivered","cancelled","failed"].includes(j.status));$("activeCount").textContent=active.length;$("doneCount").textContent=jobs.filter(j=>j.status==="delivered").length;
+ $("jobs").innerHTML=jobs.length?jobs.map(j=>{
+  const its=Array.isArray(j.items)?j.items:[];
+  const steps=["assigned","accepted","picked_up","out_for_delivery","delivered"],idx=steps.indexOf(j.status);
+  let buttons="";
+  if(j.status==="assigned")buttons='<button data-action="accept" data-id="'+j.job_id+'">✓ Accept Order</button>';
+  if(j.status==="accepted")buttons='<button data-action="pickup" data-id="'+j.job_id+'">📦 Confirm Pickup</button>';
+  if(j.status==="picked_up")buttons='<button data-action="dispatch" data-id="'+j.job_id+'">🛵 Start Delivery</button>';
+  if(j.status==="out_for_delivery")buttons='<div style="grid-column:1/-1"><label>Customer OTP (6 digits)</label><div class="otp"><input inputmode="numeric" maxlength="6" placeholder="Enter customer OTP" id="otp-'+j.job_id+'"><button data-action="confirm" data-id="'+j.job_id+'">Confirm Delivered</button></div></div>';
+  if(!["delivered","cancelled","failed"].includes(j.status))buttons+='<button class="secondary" data-action="issue" data-id="'+j.job_id+'">Report Delay / Problem</button>';
+  const address=esc(j.delivery_address||"Address not available");
+  return '<article class="card job"><div class="row"><h3>'+esc(j.invoice_number||"Order")+'</h3><span class="pill '+(j.status==="delivered"?"good":"")+'">'+esc(statusLabel(j.status))+'</span></div><div class="statusline"><span style="width:'+progress(j.status)+'%"></span></div><p><b>Customer:</b> '+esc(j.customer_name)+' · '+esc(j.customer_phone||"No phone")+'</p><p><b>📍 Delivery address:</b> '+address+'</p><a class="btn secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(j.delivery_address||"")+'">Open address in Maps ↗</a><p><b>Order total:</b> '+money(j.order_amount)+' · <b>Payment:</b> '+esc(j.payment_method||"—")+' / '+esc(j.payment_status||"—")+'</p><div class="items"><b>Order items</b><br>'+ (its.map(x=>esc(x.product_name)+" × "+esc(x.quantity)+" "+esc(x.unit||"")+" · "+money(x.line_total)).join("<br>")||"No item details")+'</div><p class="tiny">Assigned: '+new Date(j.created_at).toLocaleString()+'<br>Accepted: '+(j.accepted_at?new Date(j.accepted_at).toLocaleString():"—")+' · Picked up: '+(j.picked_up_at?new Date(j.picked_up_at).toLocaleString():"—")+'<br>Dispatched: '+(j.dispatched_at?new Date(j.dispatched_at).toLocaleString():"—")+' · Delivered: '+(j.delivered_at?new Date(j.delivered_at).toLocaleString():"—")+'<br>OTP verified: '+(j.otp_verified_at? "YES · "+new Date(j.otp_verified_at).toLocaleString():"NOT YET")+'</p>'+(j.delivery_issue_reason?'<p style="color:#ffd18b"><b>Issue:</b> '+esc(j.delivery_issue_reason)+'</p>':"")+'<div class="actions">'+buttons+'</div></article>';
+ }).join(""):'<div class="empty">Abhi aapko koi order assign nahi hua hai.<br>Admin ko Delivery Desk se order Raju ke account par assign karna hoga.</div>';
+ $("jobs").querySelectorAll("[data-action]").forEach(btn=>btn.onclick=()=>runJobAction(btn.dataset.action,btn.dataset.id));
+}
+async function runJobAction(action,id){
+ const names={accept:"accept_delivery_job",pickup:"pickup_delivery_job",dispatch:"dispatch_delivery_job",confirm:"confirm_delivery_job",issue:"report_delivery_issue"};
+ let args={p_job_id:id};
+ if(action==="confirm"){args.p_code=$("otp-"+id)?.value.trim()||"";if(!/^\d{6}$/.test(args.p_code)){toast("Customer se 6-digit OTP lein.");return}}
+ if(action==="issue"){const reason=prompt("Delivery delay/problem ka reason likhein:");if(!reason||reason.trim().length<3)return;args.p_reason=reason.trim()}
+ const btn=$("jobs").querySelector('[data-action="'+action+'"][data-id="'+id+'"]');if(btn){btn.disabled=true;btn.textContent="Saving…"}
+ try{const {data,error}=await db.rpc(names[action],args);if(error)throw error;if(action==="confirm"&&data!==true)throw new Error("OTP galat hai. Customer se sahi OTP lein.");toast(action==="confirm"?"Delivery OTP verified. Order delivered.":"Order status updated.");await loadJobs()}catch(e){toast(e.message||"Update failed");if(btn)btn.disabled=false}
+}
+async function loadAttendance(){
+ $("rate").textContent=money(employee.hourly_rate);const {data,error}=await db.from("attendance_records").select("work_date,check_in,check_out,status").eq("business_id",bizId).eq("user_id",user.id).order("work_date",{ascending:false}).limit(31);if(error)throw error;
+ const rows=data||[];let ms=0;rows.forEach(r=>{if(r.check_in){const end=r.check_out?new Date(r.check_out).getTime():(r.work_date===new Date().toISOString().slice(0,10)?Date.now():new Date(r.check_in).getTime());ms+=Math.max(0,end-new Date(r.check_in).getTime())}});
+ const hrs=ms/3600000;$("worked").textContent=hrs.toFixed(1)+" h";$("hours").textContent=hrs.toFixed(1)+" h";$("pay").textContent=money(hrs*Number(employee.hourly_rate||0));
+ const today=rows.find(r=>r.work_date===new Date().toISOString().slice(0,10));const open=!!today?.check_in&&!today?.check_out;$("attendanceBtn").textContent=open?"Clock Out":"Clock In";$("attendanceInfo").textContent=today?.check_in?"Today: "+new Date(today.check_in).toLocaleTimeString()+" · "+(today.check_out?"Clock out "+new Date(today.check_out).toLocaleTimeString():"Shift running"):"Aaj abhi clock-in nahi hua.";
+ $("history").innerHTML=rows.slice(0,7).map(r=>esc(r.work_date)+" · "+(r.check_in?new Date(r.check_in).toLocaleTimeString():"—")+" → "+(r.check_out?new Date(r.check_out).toLocaleTimeString():"Running") ).join("<br>")||"No attendance records yet.";
+}
+$("dutyBtn").onclick=async()=>{const next=!employee.is_on_duty;$("dutyBtn").disabled=true;try{const {error}=await db.rpc("set_delivery_staff_duty",{p_business_id:bizId,p_user_id:user.id,p_is_on_duty:next});if(error)throw error;employee.is_on_duty=next;paintDuty();toast(next?"Duty ON. New deliveries can be assigned.":"Duty OFF. New deliveries will not be assigned.");}catch(e){toast(e.message)}finally{$("dutyBtn").disabled=false}};
+$("attendanceBtn").onclick=async()=>{const clockIn=$("attendanceBtn").textContent==="Clock In";$("attendanceBtn").disabled=true;try{const {error}=await db.rpc("record_staff_attendance",{p_business_id:bizId,p_action:clockIn?"clock_in":"clock_out"});if(error)throw error;await loadAttendance();toast(clockIn?"Attendance clock-in saved.":"Attendance clock-out saved.");}catch(e){toast(e.message)}finally{$("attendanceBtn").disabled=false}};
+$("refresh").onclick=async()=>{try{await loadJobs();await loadAttendance()}catch(e){toast(e.message)}};
+$("logout").onclick=async()=>{const {error}=await db.auth.signOut();if(error){toast(error.message);return}location.replace("login.html")};
+init();
+</script></body></html>
