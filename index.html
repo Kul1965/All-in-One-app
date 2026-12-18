@@ -578,10 +578,14 @@ async function dataCleanupLoadCounts(){
 function dataCleanupRenderRows(){
  const host=document.getElementById("dataCleanupRows");if(!host)return;
  host.innerHTML=DATA_CLEANUP_GROUPS.map(g=>'<label class="data-cleanup-row"><input type="checkbox" data-cleanup-key="'+g.key+'" '+(dataCleanupSelected.has(g.key)?"checked":"")+'><span>'+escapeHtml(g.label)+'</span><strong>'+Number(dataCleanupCounts[g.key]||0).toLocaleString()+'</strong></label>').join("");
- host.querySelectorAll("[data-cleanup-key]").forEach(input=>input.addEventListener("change",()=>{if(input.checked)dataCleanupSelected.add(input.dataset.cleanupKey);else dataCleanupSelected.delete(input.dataset.cleanupKey);}));
+ host.querySelectorAll("[data-cleanup-key]").forEach(input=>input.addEventListener("change",()=>{if(input.checked)dataCleanupSelected.add(input.dataset.cleanupKey);else dataCleanupSelected.delete(input.dataset.cleanupKey);dataCleanupUpdateSelection();}));
+ dataCleanupUpdateSelection();
+}
+function dataCleanupUpdateSelection(){
  const total=[...dataCleanupSelected].reduce((n,key)=>n+(dataCleanupCounts[key]||0),0);
  const selected=document.getElementById("dataCleanupSelectedCount");if(selected)selected.textContent=total.toLocaleString()+" selected records";
- const del=document.getElementById("dataCleanupDelete");if(del)del.disabled=!dataCleanupSelected.size;
+ const del=document.getElementById("dataCleanupDelete");if(del)del.disabled=total===0;
+
 }
 async function dataCleanupExport(groups,download=true){
  const backup={format:"all-in-one-app-business-record-backup",version:1,created_at:new Date().toISOString(),project:"All-in-One-app",tables:{}};
