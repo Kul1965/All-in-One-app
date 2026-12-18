@@ -1378,6 +1378,35 @@ async function renderMessengerWorkspace(){
    .subscribe();
  }catch(e){c.innerHTML='<div class="module-empty">'+escapeHtml(e.message||"Messenger could not load.")+'</div>';}
 }
+async function renderReportsAnalyticsWorkspace(){
+ const c=document.getElementById("moduleContent");
+ try{
+  const r=await supabase.from("businesses").select("id,name,currency_code").order("name");
+  if(r.error)throw r.error;
+  const bs=r.data||[];
+  if(!bs.length){c.innerHTML='<div class="module-empty">No business available.</div>';return;}
+  const now=new Date(),month=new Date(now.getFullYear(),now.getMonth(),1);
+  const fmt=d=>{const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10);};
+  c.innerHTML='<div class="module-card"><h3>📈 Reports & Analytics</h3><p class="module-help">Sales and payment overview.</p><div class="module-form"><div class="module-field"><label>Business</label><select id="raBiz">'+bs.map(b=>'<option value="'+escapeHtml(b.id)+'">'+escapeHtml(b.name)+'</option>').join("")+'</select></div><div class="module-field"><label>From</label><input id="raFrom" type="date" value="'+fmt(month)+'"></div><div class="module-field"><label>To</label><input id="raTo" type="date" value="'+fmt(now)+'"></div><div class="module-field full"><button id="raRun" class="module-primary" type="button">Generate Report</button></div></div></div><div id="raOut"></div>';
+  const run=async()=>{
+   const out=c.querySelector("#raOut"),btn=c.querySelector("#raRun"),biz=bs.find(x=>x.id===c.querySelector("#raBiz").value),from=c.querySelector("#raFrom").value,to=c.querySelector("#raTo").value;
+   if(!from||!to||from>to){showToast("Choose a valid date range.");return;}
+   btn.disabled=true;out.innerHTML='<div class="module-loading">Calculating…</div>';
+   try{
+    const start=new Date(from+"T00:00:00"),end=new Date(to+"T00:00:00");end.setDate(end.getDate()+1);
+    const r=await supabase.from("sales").select("id,grand_total,payment_status,created_at").eq("business_id",biz.id).gte("created_at",start.toISOString()).lt("created_at",end.toISOString()).order("created_at",{ascending:false}).limit(2000);
+    if(r.error)throw r.error;
+    const rows=r.data||[],total=rows.reduce((n,x)=>n+Number(x.grand_total||0),0),paid=rows.filter(x=>x.payment_status==="paid").reduce((n,x)=>n+Number(x.grand_total||0),0);
+    const money=n=>escapeHtml(biz.currency_code||"")+" "+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+    const days={};rows.forEach(x=>{const d=x.created_at.slice(0,10);days[d]=(days[d]||0)+Number(x.grand_total||0);});
+    const max=Math.max(1,...Object.values(days));
+    out.innerHTML='<div class="module-grid"><div class="module-stat"><small>Total Sales</small><strong>'+money(total)+'</strong></div><div class="module-stat"><small>Transactions</small><strong>'+rows.length+'</strong></div><div class="module-stat"><small>Paid Sales</small><strong>'+money(paid)+'</strong></div><div class="module-stat"><small>Pending</small><strong>'+money(total-paid)+'</strong></div></div><div class="module-card"><h3>📊 Daily Sales</h3>'+(Object.entries(days).sort((a,b)=>a[0].localeCompare(b[0])).slice(-14).map(([d,v])=>'<div style="display:grid;grid-template-columns:70px 1fr auto;gap:8px;align-items:center;margin:8px 0"><small>'+escapeHtml(d.slice(5))+'</small><div style="height:11px;background:#092c21;border-radius:12px"><div style="height:11px;width:'+Math.max(2,v/max*100)+'%;background:#63d5a0;border-radius:12px"></div></div><b>'+money(v)+'</b></div>').join("")||'<p class="module-help">No sales in this period.</p>')+'</div>';
+   }catch(e){out.innerHTML='<div class="module-empty">'+escapeHtml(e.message||"Report failed.")+'</div>';}
+   finally{btn.disabled=false;}
+  };
+  c.querySelector("#raRun").onclick=run;await run();
+ }catch(e){c.innerHTML='<div class="module-empty">'+escapeHtml(e.message||"Reports unavailable.")+'</div>';}
+}
 async function renderOnlineStoreSettings(){
  const c=document.getElementById("moduleContent");
  try{
