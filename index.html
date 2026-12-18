@@ -236,6 +236,28 @@ body.menu-open #dashboardSearch{visibility:hidden;pointer-events:none}.navwrap{z
  .staff-card-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 
+/* Staff controls: consistent premium dark-green / gold styling */
+.staff-card-controls select{
+ color:#e7f3eb!important;background:#06271e!important;border:1px solid #b99b45!important;
+ border-radius:10px!important;min-height:42px!important;padding:8px 34px 8px 11px!important;
+ font-size:14px!important;color-scheme:dark!important;
+}
+.staff-card-controls select:focus{outline:2px solid #e8c65e!important;outline-offset:1px!important}
+.staff-card-controls button,.staff-card-actions button{
+ appearance:none!important;-webkit-appearance:none!important;
+ min-height:42px!important;padding:9px 12px!important;border-radius:11px!important;
+ border:1px solid #c9aa50!important;
+ background:linear-gradient(135deg,#164b38,#0a3024)!important;
+ color:#f5df91!important;font-size:14px!important;font-weight:800!important;
+ line-height:1.15!important;box-shadow:0 3px 0 #061b14,0 3px 9px #0003!important;
+}
+.staff-card-controls button{background:linear-gradient(110deg,#ffe77c,#e9ad20)!important;color:#2d2105!important;border-color:#ffe48b!important}
+.staff-card-actions button[data-staff-delete]{
+ border-color:#9c7550!important;background:linear-gradient(135deg,#4a3020,#2d2119)!important;color:#f2d5a0!important;
+}
+.staff-card-controls button:disabled,.staff-card-actions button:disabled{opacity:.55!important;box-shadow:none!important}
+.staff-card-controls select option{background:#08271e!important;color:#e7f3eb!important}
+
 /* Staff administration and employee workspace — dark green / gold */
 .staff-admin-toolbar #openStaffWork{margin-top:10px}
 .staff-directory-list{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
