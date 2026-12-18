@@ -177,6 +177,20 @@ body.menu-open #dashboardSearch{visibility:hidden;pointer-events:none}.navwrap{z
   .welcome h2{font-size:21px}
   .nav a,.nav-action,.nav-menu summary{font-size:10px;padding:8px 9px}
 }
+
+/* Final mobile header alignment: clock, date and cloud share one compact row. */
+@media(max-width:600px){
+  #header-admin-status.statusrow{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important;margin-top:5px!important}
+  #header-admin-status .status{min-width:0!important;width:100%!important;min-height:28px!important;padding:3px 2px!important;gap:2px!important}
+  #header-admin-status .status span{font-size:9px!important}
+  #header-admin-status .status strong{font-size:7px!important;letter-spacing:0!important}
+  #header-admin-status .cloud{grid-column:auto!important;justify-content:center!important;padding:3px 2px!important}
+  #header-admin-status .cloud-mark{width:11px!important;flex:0 0 11px!important;font-size:10px!important}
+  #header-admin-status .cloud-copy{flex:0 1 auto!important;min-width:0!important}
+  #header-admin-status .cloud-copy strong{font-size:6px!important}
+  #header-admin-status .cloud-copy small{font-size:5px!important}
+  #header-admin-status .cloud-live-dot{width:4px!important;height:4px!important;flex:0 0 4px!important}
+}
 </style></head><body>
 <header class="top"><div class="brandrow"><button type="button" class="logo logo-upload" id="adminAvatarBtn" aria-label="Upload Super Admin photo" title="Tap to add or change Super Admin photo"><span id="logoFallback">AI</span><img id="adminAvatarImg" alt="Super Admin profile photo" hidden></button><input class="avatar-file-input" id="adminAvatarInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="brand"><h1>ALL-IN-ONE APP</h1><p>One platform · Many businesses</p></div></div>
 <div class="adminline" id="adminLine">SUPER ADMIN · ONLINE</div>
