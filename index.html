@@ -1407,6 +1407,30 @@ async function renderReportsAnalyticsWorkspace(){
   c.querySelector("#raRun").onclick=run;await run();
  }catch(e){c.innerHTML='<div class="module-empty">'+escapeHtml(e.message||"Reports unavailable.")+'</div>';}
 }
+async function renderAuditLogsWorkspace(){
+ const c=document.getElementById("moduleContent");
+ try{
+  const br=await supabase.from("businesses").select("id,name").order("name");
+  if(br.error)throw br.error;
+  const bs=br.data||[];
+  c.innerHTML='<div class="module-card"><h3>📋 Audit Logs</h3><p class="module-help">Business activity and important changes. New events are recorded from now on; older activity is not backfilled.</p><div class="module-field"><label>Business</label><select id="alBiz"><option value="">All accessible businesses</option>'+bs.map(b=>'<option value="'+escapeHtml(b.id)+'">'+escapeHtml(b.name)+'</option>').join("")+'</select></div><div class="module-field"><label>Search</label><input id="alSearch" type="search" placeholder="Search action or table"></div><button id="alRefresh" class="module-primary" type="button">Refresh Logs</button></div><div id="alOut"></div>';
+  const load=async()=>{
+   const out=c.querySelector("#alOut"),btn=c.querySelector("#alRefresh");btn.disabled=true;out.innerHTML='<div class="module-loading">Loading logs…</div>';
+   try{
+    let q=supabase.from("audit_logs").select("id,business_id,actor_user_id,action,table_name,record_id,old_data,new_data,created_at").order("created_at",{ascending:false}).limit(300);
+    const bid=c.querySelector("#alBiz").value;if(bid)q=q.eq("business_id",bid);
+    const r=await q;if(r.error)throw r.error;
+    const rows=r.data||[],ids=[...new Set(rows.map(x=>x.actor_user_id).filter(Boolean))];
+    let profiles=[];if(ids.length){const p=await supabase.from("platform_profiles").select("id,full_name,username").in("id",ids);if(p.error)throw p.error;profiles=p.data||[];}
+    const names=new Map(profiles.map(x=>[x.id,x.full_name||x.username||"User"])),bizNames=new Map(bs.map(x=>[x.id,x.name]));
+    const term=c.querySelector("#alSearch").value.toLowerCase().trim(),filtered=rows.filter(x=>(x.action+" "+x.table_name+" "+(bizNames.get(x.business_id)||"")).toLowerCase().includes(term));
+    out.innerHTML=filtered.length?'<div class="module-card"><b>'+filtered.length+' recent events</b>'+filtered.map(x=>'<article class="business-row" style="display:block;padding:12px 0;border-bottom:1px solid #28664f"><b>'+escapeHtml(x.action)+'</b> <span class="status-chip">'+escapeHtml(x.table_name)+'</span><p class="module-help">By '+escapeHtml(names.get(x.actor_user_id)||"System")+' · '+escapeHtml(new Date(x.created_at).toLocaleString())+'</p><small>Business: '+escapeHtml(bizNames.get(x.business_id)||"Platform")+' · Record: '+escapeHtml(x.record_id||"—")+'</small><details><summary>View changes</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px">'+escapeHtml(JSON.stringify({before:x.old_data,after:x.new_data},null,2))+'</pre></details></article>').join("")+'</div>':'<div class="module-empty">No matching audit events yet.</div>';
+   }catch(e){out.innerHTML='<div class="module-empty">'+escapeHtml(e.message||"Audit logs unavailable.")+'</div>';}
+   finally{btn.disabled=false;}
+  };
+  c.querySelector("#alRefresh").onclick=load;c.querySelector("#alBiz").onchange=load;c.querySelector("#alSearch").oninput=load;await load();
+ }catch(e){c.innerHTML='<div class="module-empty">'+escapeHtml(e.message||"Audit logs unavailable.")+'</div>';}
+}
 async function renderOnlineStoreSettings(){
  const c=document.getElementById("moduleContent");
  try{
