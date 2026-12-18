@@ -54,8 +54,10 @@ async function loadReviews(){
  reviews=data||[];
  const mine=reviews.find(r=>r.customer_id===customer.customer_id);
  $("myReview").innerHTML=mine?'<div class="line"><b>Your review</b><p class="price">'+('★'.repeat(mine.rating))+('☆'.repeat(5-mine.rating))+'</p><p>'+esc(mine.review||"")+'</p><small class="muted">'+new Date(mine.created_at).toLocaleDateString()+'</small></div>':'';
- $("reviewForm").style.display=(mine||!orders.length)?"none":"block";
- $("reviewHint").textContent=mine?"Thanks for sharing your experience!":(!orders.length?"Order place karne ke baad review submit kar sakte hain.":"Review submit karne ke liye is store se kam se kam ek order hona zaroori hai.");
+ $("reviewForm").style.display=orders.length?"block":"none";
+ if(mine){$("reviewRating").value=String(mine.rating);$("reviewText").value=mine.review||"";$("reviewSubmit").textContent="Update Review";}
+ else $("reviewSubmit").textContent="Submit Review";
+ $("reviewHint").textContent=mine?"Aap apna review update kar sakte hain.":(!orders.length?"Order place karne ke baad review submit kar sakte hain.":"Review submit karne ke liye is store se kam se kam ek order hona zaroori hai.");
  $("reviewsList").innerHTML=reviews.map(r=>'<div class="line"><div class="row"><b>'+esc(r.customer_name||"Customer")+'</b><span class="price">'+('★'.repeat(r.rating))+('☆'.repeat(5-r.rating))+'</span></div><p>'+esc(r.review||"")+'</p><small class="muted">'+new Date(r.created_at).toLocaleDateString()+'</small></div>').join("")||'<div class="empty">No reviews yet. Be the first to share your experience.</div>';
 }
 $("reviewForm").onsubmit=async e=>{
@@ -63,9 +65,11 @@ $("reviewForm").onsubmit=async e=>{
  if(!orders.length){toast("Place an order before submitting a review");return}
  const btn=$("reviewSubmit");btn.disabled=true;btn.textContent="Submitting…";
  try{
-  const {error}=await db.from("storefront_reviews").insert({business_id:business.business_id,customer_id:customer.customer_id,customer_name:customer.name,rating:Number($("reviewRating").value),review:$("reviewText").value.trim()});
-  if(error)throw error;
-  $("reviewText").value="";await loadReviews();toast("Thank you! Your review was submitted.");
+  const mine=reviews.find(r=>r.customer_id===customer.customer_id);
+  const payload={rating:Number($("reviewRating").value),review:$("reviewText").value.trim()};
+  const result=mine?await db.from("storefront_reviews").update(payload).eq("id",mine.id):await db.from("storefront_reviews").insert({business_id:business.business_id,customer_id:customer.customer_id,customer_name:customer.name,...payload});
+  if(result.error)throw result.error;
+  await loadReviews();toast(mine?"Your review was updated.":"Thank you! Your review was submitted.");
  }catch(err){toast(err.message||"Review could not be submitted")}
  finally{btn.disabled=false;btn.textContent="Submit Review"}
 };
