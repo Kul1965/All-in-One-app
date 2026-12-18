@@ -146,16 +146,37 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
     try {
       const client = await getClient();
       button.textContent = "Checking account…";
-      const request = client.functions.invoke("username-login", { body: { username, password } });
-      const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("Server response mein der ho rahi hai. Internet check karein.")), 20000));
-      const { data, error } = await Promise.race([request, timeout]);
-      if (error) {
-        let serverMessage = data?.error;
-        if (!serverMessage && error.context && typeof error.context.json === "function") {
-          try { const errorBody = await error.context.clone().json(); serverMessage = errorBody?.error || errorBody?.message; } catch {}
+      // Call the Edge Function directly so network, timeout and server errors are distinguishable.
+      const controller = new AbortController();
+      const requestTimer = setTimeout(() => controller.abort(), 45000);
+      let response;
+      let data;
+      try {
+        response = await fetch("https://afqobtagblejkefbywea.supabase.co/functions/v1/username-login", {
+          method: "POST",
+          mode: "cors",
+          cache: "no-store",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": "sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao"
+          },
+          body: JSON.stringify({ username, password }),
+          signal: controller.signal
+        });
+        data = await response.json().catch(() => ({}));
+      } catch (networkError) {
+        if (networkError?.name === "AbortError") {
+          throw new Error("Login server ne 45 seconds mein jawab nahi diya. Network badal kar dobara try karein.");
         }
-        if (serverMessage === "Invalid username or password") throw new Error("Username ya password galat hai. Password check karein ya password reset karein.");
-        throw new Error(serverMessage || error.message || "Login request failed.");
+        throw new Error("Login server tak connection nahi bana. Internet/VPN/Private DNS check karke dobara try karein.");
+      } finally {
+        clearTimeout(requestTimer);
+      }
+      if (!response.ok) {
+        if (data?.error === "Invalid username or password") {
+          throw new Error("Username ya password galat hai. Password check karein ya password reset karein.");
+        }
+        throw new Error(data?.error || ("Login server error (" + response.status + "). Thodi der baad dobara try karein."));
       }
       if (!data?.session?.access_token || !data?.session?.refresh_token) throw new Error(data?.error || "Username ya password galat hai.");
       say("Secure session save ho rahi hai…", "pending");
