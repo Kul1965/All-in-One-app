@@ -14,10 +14,10 @@
 h1{text-align:center;color:var(--gold);font-size:clamp(25px,7vw,32px);margin:0;letter-spacing:.2px}
 .sub{text-align:center;color:var(--muted);margin:8px 0 26px;line-height:1.5}
 label{display:block;margin:16px 0 7px;color:#a9e5ce;font-weight:750;font-size:14px}
-input{width:100%;min-height:54px;border:1px solid var(--line);border-radius:15px;background:#031b14;color:#fff;padding:0 15px;font-size:16px;outline:none}
+input{touch-action:manipulation;-webkit-appearance:none;width:100%;min-height:54px;border:1px solid var(--line);border-radius:15px;background:#031b14;color:#fff;padding:0 15px;font-size:16px;outline:none}
 input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
 .password{display:flex;gap:8px}.password input{flex:1;min-width:0}.eye{border:1px solid var(--line);border-radius:14px;background:#0b3b2d;color:#d9f7e9;padding:0 14px;font-size:18px}
-.submit{width:100%;min-height:55px;margin-top:23px;border:0;border-radius:16px;background:linear-gradient(100deg,#f4cb55,#e7a91e);color:#211803;font-size:17px;font-weight:900;box-shadow:0 6px 0 #80580b;cursor:pointer}
+.submit{touch-action:manipulation;-webkit-appearance:none;width:100%;min-height:55px;margin-top:23px;border:0;border-radius:16px;background:linear-gradient(100deg,#f4cb55,#e7a91e);color:#211803;font-size:17px;font-weight:900;box-shadow:0 6px 0 #80580b;cursor:pointer}
 .submit:disabled{opacity:.65;cursor:wait}.resend{display:block;margin:14px auto 0;border:0;background:transparent;color:#a9e5ce;text-decoration:underline;font-size:13px;padding:8px;cursor:pointer}.note{min-height:42px;margin:17px 0 0;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}.note.error{color:#ff9a9a}.note.ok{color:#70e6b9}
 .footer{text-align:center;color:#79a998;font-size:12px;margin-top:22px}
 
@@ -45,6 +45,128 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
   <div class="footer">Protected by Supabase Authentication</div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  const form = document.getElementById("loginForm");
+  const usernameInput = document.getElementById("username");
+  const passwordInput = document.getElementById("password");
+  const button = document.getElementById("loginButton");
+  const status = document.getElementById("status");
+  const resendButton = document.getElementById("resendButton");
+  const installButton = document.getElementById("installAppBtn");
+  const installHint = document.getElementById("installAppHint");
+  const say = (message, kind = "error") => {
+    status.textContent = message;
+    status.className = "note " + kind;
+  };
+
+  document.getElementById("togglePassword").addEventListener("click", () => {
+    const visible = passwordInput.type === "password";
+    passwordInput.type = visible ? "text" : "password";
+    document.getElementById("togglePassword").setAttribute("aria-label", visible ? "Hide password" : "Show password");
+  });
+
+  let client = null;
+  if (window.supabase && typeof window.supabase.createClient === "function") {
+    client = window.supabase.createClient(
+      "https://afqobtagblejkefbywea.supabase.co",
+      "sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",
+      { auth: { storageKey: "all-in-one-app-auth-v1", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+    );
+  } else {
+    say("Login service load nahi hui. Internet check karke page refresh karein.");
+  }
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!client) {
+      say("Login service load nahi hui. Page refresh karke dobara try karein.");
+      return;
+    }
+    const username = usernameInput.value.trim().toLowerCase();
+    const password = passwordInput.value;
+    if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)) {
+      say("Username 3–30 characters ka hona chahiye.");
+      return;
+    }
+    if (!password) {
+      say("Password enter karein.");
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Checking account…";
+    say("Securely signing in…", "pending");
+    try {
+      const request = client.functions.invoke("username-login", { body: { username, password } });
+      const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("Server response mein der ho rahi hai. Internet check karke dobara try karein.")), 20000));
+      const { data, error } = await Promise.race([request, timeout]);
+      if (error) throw new Error(data?.error || error.message || "Login request failed.");
+      if (!data?.session?.access_token || !data?.session?.refresh_token) throw new Error(data?.error || "Username ya password galat hai.");
+      const { error: sessionError } = await client.auth.setSession({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token
+      });
+      if (sessionError) throw sessionError;
+      say("Login successful. Dashboard khol rahe hain…", "ok");
+      button.textContent = "✓ Signed in";
+      window.location.assign("./index.html");
+    } catch (error) {
+      say(error?.message || "Login nahi ho paya. Dobara try karein.");
+      button.disabled = false;
+      button.textContent = "🔐 Secure Login";
+    }
+  });
+
+  resendButton.addEventListener("click", async () => {
+    if (!client) { say("Login service load nahi hui."); return; }
+    const username = usernameInput.value.trim().toLowerCase();
+    if (!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username)) {
+      say("Pehle apna sahi username enter karein.");
+      return;
+    }
+    resendButton.disabled = true;
+    say("Confirmation request bhej rahe hain…", "pending");
+    try {
+      const { data, error } = await client.functions.invoke("username-login", { body: { username, action: "resend_confirmation" } });
+      if (error) throw error;
+      say(data?.message || "Request process ho gayi.", "ok");
+    } catch (error) {
+      say(error?.message || "Email request nahi bhej paye.");
+    } finally {
+      resendButton.disabled = false;
+    }
+  });
+
+  let deferredInstallPrompt = null;
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    deferredInstallPrompt = event;
+    if (installHint) installHint.textContent = "Ready to install on this device";
+  });
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    if (installHint) installHint.textContent = "App installed successfully";
+    if (installButton) installButton.hidden = true;
+  });
+  installButton.addEventListener("click", async () => {
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      if (installHint) installHint.textContent = choice?.outcome === "accepted" ? "Installing All-in-One App…" : "You can install it anytime from this button.";
+    } else if (installHint) {
+      installHint.textContent = /iphone|ipad|ipod/i.test(navigator.userAgent)
+        ? "Safari: Share button → Add to Home Screen."
+        : "Chrome: ⋮ menu → Install app or Add to Home screen.";
+    }
+  });
+
+  if ("serviceWorker" in navigator && location.protocol === "https:") {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+  }
+})();
+</script>
 <script>
 const form = document.getElementById("loginForm");
 const usernameInput = document.getElementById("username");
