@@ -546,9 +546,9 @@ const DATA_CLEANUP_GROUPS=[
  {key:"sales",label:"Sales / Counter Bills",tables:["sales","sale_items","delivery_jobs"],deleteOrder:["delivery_jobs","sale_items","sales"],restoreOrder:["sales","sale_items","delivery_jobs"]},
  {key:"orders",label:"Restaurant Orders",tables:["restaurant_orders","restaurant_order_items"],deleteOrder:["restaurant_order_items","restaurant_orders"],restoreOrder:["restaurant_orders","restaurant_order_items"]},
  {key:"purchases",label:"Purchase Register",tables:["purchase_orders","purchase_order_items"],deleteOrder:["purchase_order_items","purchase_orders"],restoreOrder:["purchase_orders","purchase_order_items"]},
- {key:"customers",label:"Customer Directory (unlinked only)",tables:["customers"],deleteOrder:["customers"],restoreOrder:["customers"]},
  {key:"messages",label:"Customer / Admin Messages",tables:["customer_conversations","customer_messages","admin_member_conversations","admin_member_messages"],deleteOrder:["customer_messages","customer_conversations","admin_member_messages","admin_member_conversations"],restoreOrder:["customer_conversations","customer_messages","admin_member_conversations","admin_member_messages"]},
- {key:"reviews",label:"Customer Reviews",tables:["storefront_reviews"],deleteOrder:["storefront_reviews"],restoreOrder:["storefront_reviews"]}
+ {key:"reviews",label:"Customer Reviews",tables:["storefront_reviews"],deleteOrder:["storefront_reviews"],restoreOrder:["storefront_reviews"]},
+ {key:"customers",label:"Customer Directory (unlinked only)",tables:["customers"],deleteOrder:["customers"],restoreOrder:["customers"]}
 ];
 const DATA_CLEANUP_TABLES=[...new Set(DATA_CLEANUP_GROUPS.flatMap(g=>g.tables))];
 let dataCleanupCounts={},dataCleanupSelected=new Set();
@@ -586,7 +586,7 @@ function dataCleanupRenderRows(){
 async function dataCleanupExport(groups,download=true){
  const backup={format:"all-in-one-app-business-record-backup",version:1,created_at:new Date().toISOString(),project:"All-in-One-app",tables:{}};
  const tableSet=[...new Set(groups.flatMap(g=>g.tables))];
- for(const table of tableSet){let rows=await dataCleanupFetchAll(table);if(table==="customers"){const eligible=new Set(await dataCleanupCustomerEligible());rows=rows.filter(r=>eligible.has(r.id));}backup.tables[table]=rows;}
+ for(const table of tableSet){const rows=await dataCleanupFetchAll(table);backup.tables[table]=rows;}
  if(download){const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="all-in-one-app-backup-"+new Date().toISOString().replace(/[:.]/g,"-")+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
  return backup;
 }
@@ -640,7 +640,7 @@ async function renderDataBackupCleanup(){
     for(const table of Object.keys(backup.tables))if(!DATA_CLEANUP_TABLES.includes(table)||!Array.isArray(backup.tables[table]))throw new Error("Backup contains an unsupported table: "+table);
     const rows=Object.values(backup.tables).reduce((n,a)=>n+a.length,0);if(!rows)throw new Error("Backup has no records to restore.");
     if(!confirm("Restore "+rows+" records from this JSON backup? Existing records with matching IDs may be updated."))return;
-    for(const group of DATA_CLEANUP_GROUPS)for(const table of group.restoreOrder){const batch=backup.tables[table]||[];for(let i=0;i<batch.length;i+=200){const {error}=await supabase.from(table).upsert(batch.slice(i,i+200),{onConflict:"id"});if(error)throw new Error(table+": "+error.message);}}
+    for(const group of DATA_CLEANUP_GROUPS)for(const table of group.restoreOrder){const batch=backup.tables[table]||[];for(let i=0;i<batch.length;i+=200){const {error}=await supabase.from(table).upsert(batch.slice(i,i+200),{onConflict:"id",ignoreDuplicates:true});if(error)throw new Error(table+": "+error.message);}}
     await dataCleanupLoadCounts();dataCleanupRenderRows();dataCleanupSetStatus("Restore completed: "+rows+" records processed.");
    }catch(err){dataCleanupSetStatus("Restore failed: "+(err.message||"Unknown error"));}finally{e.target.value="";}
   });
