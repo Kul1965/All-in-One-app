@@ -1291,7 +1291,7 @@ async function renderMessengerWorkspace(){
    }catch(e){pane.innerHTML='<div class="module-empty">'+escapeHtml(e.message||"Chat load nahi hua.")+'</div>';showToast(e.message||"Chat load nahi hua.");}
   }
   function drawMessages(person){
-   const adminName=(document.getElementById("adminLine")?.textContent||"Super Admin").replace(/^.*?:\\s*/,"").split(" · ")[0]||"Admin";
+   const adminName=(document.getElementById("adminLine")?.textContent||"Super Admin").replace(/^.*?:\s*/,"").split(" · ")[0]||"Admin";
    const adminPhoto=currentAvatarPath?supabase.storage.from("admin-avatars").getPublicUrl(currentAvatarPath).data.publicUrl:"";
    pane.innerHTML=activeMessages.length?activeMessages.map(x=>{
     const mine=x.sender_id===currentAdminUser.id,who=mine?{name:adminName,photo:adminPhoto}:person;
