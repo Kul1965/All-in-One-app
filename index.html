@@ -412,6 +412,32 @@ body.menu-open #dashboardSearch{visibility:hidden;pointer-events:none}.navwrap{z
 
 /* Final mobile spacing and messenger sizing overrides */
 @media(max-width:600px){main{padding-left:3px!important;padding-right:3px!important}.workspace-panel{width:100%!important;max-width:none!important;margin:6px 0 100px!important;padding:8px!important;border-radius:14px!important}.workspace-panel #moduleContent{width:100%;min-width:0}.workspace-panel .module-card{margin:7px 0;padding:9px}.workspace-panel .unified-messenger{width:100%;max-width:none;margin:0;padding:7px!important;gap:9px}.workspace-panel .unified-chat{width:100%;min-height:340px;grid-template-rows:auto minmax(145px,28vh) auto;border-radius:14px}.workspace-panel .unified-chat-messages{min-height:145px;padding:9px}.workspace-panel .unified-compose{padding:8px;grid-template-columns:minmax(0,1fr) 46px}.workspace-panel .unified-compose textarea{min-height:48px;max-height:76px;padding:9px}.workspace-panel .unified-compose button{min-height:46px}}
+/* Recipe Maker mobile fit: compact text and responsive ingredient rows */
+#rkContent .module-card h3{font-size:16px;line-height:1.25}
+#rkContent .module-help{font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+#rkContent .module-field label{font-size:11px}
+#rkContent .module-field input,#rkContent .module-field select,#rkContent .module-field textarea{font-size:13px;padding:10px}
+#rkContent #recipeIngredientRows>.module-card{grid-template-columns:minmax(0,1fr) 68px 60px 32px!important;gap:6px!important;width:100%;max-width:100%;min-width:0}
+#rkContent #recipeIngredientRows>.module-card>*{min-width:0}
+#rkContent #recipeIngredientRows [data-rproduct]{width:100%;font-size:12px}
+#rkContent #recipeIngredientRows [data-rqty],#rkContent #recipeIngredientRows [data-runit]{font-size:12px;padding:9px 6px}
+#rkContent #recipeIngredientRows [data-rcost]{font-size:10px}
+#rkContent .business-row{min-width:0;max-width:100%;align-items:flex-start}
+#rkContent .business-row>div{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#rkContent .business-row small{font-size:10px;line-height:1.45;overflow-wrap:anywhere;word-break:break-word}
+#rkContent .business-actions button{font-size:10px;padding:7px 9px}
+@media(max-width:480px){
+ #rkContent .module-card{padding:9px!important}
+ #rkContent #recipeIngredientRows>.module-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 32px!important;gap:6px!important}
+ #rkContent #recipeIngredientRows>.module-card .module-field:first-child{grid-column:1/-1}
+ #rkContent #recipeIngredientRows>.module-card [data-rremove]{grid-column:3;grid-row:2;min-height:38px}
+ #rkContent #recipeIngredientRows>.module-card [data-rcost]{grid-column:1/-1!important}
+ #rkContent #recipeIngredientRows>.module-card .module-field label{font-size:10px}
+ #rkContent #recipeIngredientRows>.module-card select,#rkContent #recipeIngredientRows>.module-card input{font-size:12px;min-height:38px}
+ #rkContent #rf .module-primary{font-size:12px;padding:11px 8px}
+ #rkContent .business-row{display:block}
+ #rkContent .business-actions{justify-content:flex-start;margin-top:8px}
+}
 /* Restaurant workspace: keep recipe and ration forms inside narrow mobile screens */
 #rkContent{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:hidden}
 #rkContent *{box-sizing:border-box}
