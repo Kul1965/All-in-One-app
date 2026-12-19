@@ -2042,5 +2042,6 @@ if(installButton)installButton.addEventListener("click",async()=>{
  if(installHint)installHint.textContent=/iphone|ipad|ipod/i.test(navigator.userAgent)?"Safari: Share button → Add to Home Screen.":"Chrome: ⋮ menu → Install app or Add to Home screen.";
 });
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(error=>console.warn("App worker registration failed",error)));}
+enablePasswordEye();
 supabase.auth.onAuthStateChange(e=>{if(e==="SIGNED_OUT")location.replace("login.html")});init();
 </script></body></html>
