@@ -236,6 +236,28 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
     }
   });
 
+function enablePasswordEye(root=document){
+ const addEye=input=>{
+  if(!input||input.dataset.eyeReady==="1")return;
+  input.dataset.eyeReady="1";
+  const holder=input.closest(".module-field")||input.parentElement;
+  if(!holder)return;
+  holder.style.position="relative";
+  input.style.paddingRight="48px";
+  const eye=document.createElement("button");
+  eye.type="button";eye.textContent="👁";eye.setAttribute("aria-label","Show password");eye.setAttribute("aria-pressed","false");
+  eye.style.cssText="position:absolute;right:8px;top:34px;z-index:2;border:0;background:transparent;color:inherit;font-size:19px;line-height:1;padding:7px;min-width:36px;min-height:34px;cursor:pointer;touch-action:manipulation";
+  eye.addEventListener("click",()=>{const show=input.type==="password";input.type=show?"text":"password";eye.textContent=show?"🙈":"👁";eye.setAttribute("aria-label",show?"Hide password":"Show password");eye.setAttribute("aria-pressed",String(show));input.focus();});
+  holder.appendChild(eye);
+ };
+ root.querySelectorAll('input[type="password"]').forEach(addEye);
+ root.addEventListener("focusin",e=>{if(e.target instanceof HTMLInputElement&&e.target.type==="password")addEye(e.target);});
+ const observer=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{if(node.nodeType===1){if(node.matches?.('input[type="password"]'))addEye(node);node.querySelectorAll?.('input[type="password"]').forEach(addEye);}})));
+ observer.observe(root===document?document.body:root,{childList:true,subtree:true});
+}
+
+  enablePasswordEye();
+
   if ("serviceWorker" in navigator && location.protocol === "https:") {
     window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
   }
