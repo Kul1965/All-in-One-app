@@ -526,6 +526,15 @@ async function init(){
     if(superAdminButton)superAdminButton.hidden=!isSuperAdmin;const dataCleanupCard=document.querySelector('[data-module="Data Backup & Cleanup"]');if(dataCleanupCard)dataCleanupCard.hidden=!isSuperAdmin;document.querySelectorAll('[data-menu-name="Data Backup & Cleanup"]').forEach(el=>el.hidden=!isSuperAdmin);
     setText("cloudStatusText","CLOUD LIVE");setText("cloudStatusHint","ROLE VERIFIED · SECURE SYNC");
     const routeParams=new URLSearchParams(location.search);
+    if(routeParams.get("open")==="recipe-maker"){
+      const slug=routeParams.get("business");
+      if(!slug){showToast("Business link missing.");return;}
+      const {data:recipeBusiness,error:recipeBusinessError}=await supabase.from("businesses").select("id").eq("slug",slug).maybeSingle();
+      if(recipeBusinessError)throw recipeBusinessError;
+      if(!recipeBusiness){showToast("Business not found.");return;}
+      await renderRestaurantKitchenWorkspace("recipes",recipeBusiness.id);
+      return;
+    }
     if(routeParams.get("page")==="module"){
       if(routeParams.get("module")==="admin"&&!isSuperAdmin){showToast("Super Admin permission required.");return;}
       loadWorkspaceModule(routeParams.get("module"));
