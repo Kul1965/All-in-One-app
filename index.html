@@ -1179,7 +1179,6 @@ async function renderMyStaffWorkspace(){
    if(window.__staffAdminChatChannel)supabase.removeChannel(window.__staffAdminChatChannel);
    window.__staffAdminChatChannel=supabase.channel("staff-admin-chat-"+currentAdminUser.id).on("postgres_changes",{event:"*",schema:"public",table:"admin_member_conversations"},async()=>{try{await loadStaffAdminChat();}catch(e){console.warn(e);}}).on("postgres_changes",{event:"*",schema:"public",table:"admin_member_messages"},async p=>{try{if(!p.new?.conversation_id||p.new.conversation_id===staffAdminConversation)await loadStaffAdminChat();}catch(e){console.warn(e);}}).subscribe();
    host.querySelector("#myAttendancePunch").onclick=async()=>{const button=host.querySelector("#myAttendancePunch"),action=open?"clock_out":"clock_in";button.disabled=true;button.textContent="Saving…";try{const {data,error}=await supabase.rpc("record_staff_attendance",{p_business_id:businessId,p_action:action});if(error)throw error;if(!data)throw new Error("Attendance response missing.");showToast(action==="clock_in"?"Attendance check-in saved.":"Attendance check-out saved.");await load();}catch(e){showToast(e.message||"Attendance could not be saved.");button.disabled=false;button.textContent=open?"Clock Out":"Clock In";}};
-   }};
   }
   select.onchange=()=>load().catch(e=>{host.innerHTML='<div class="module-empty">'+escapeHtml(e.message||"Staff work page failed.")+'</div>';});
   await load();
