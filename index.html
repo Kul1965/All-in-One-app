@@ -426,9 +426,10 @@ body.menu-open #dashboardSearch{visibility:hidden;pointer-events:none}.navwrap{z
  #rkContent .food-menu-row .business-actions{width:100%;justify-content:flex-start}
  #rkContent .food-menu-row .business-actions button{padding:6px 9px}
 }
-/* Custom compact searchable ingredient picker */
-#rkContent .recipe-ingredient-results{display:grid;gap:3px;max-height:190px;overflow:auto;margin-top:5px;padding:4px;border:1px solid #34785d;border-radius:10px;background:#06251b}
-#rkContent .recipe-ingredient-result{display:block;width:100%;min-width:0;text-align:left;white-space:normal;overflow-wrap:anywhere;border:1px solid #285e48;border-radius:7px;background:#0c3a2b;color:#e8f8ef;padding:7px 9px;font-size:12px;line-height:1.3}
+/* Compact one-line searchable ingredient picker */
+#rkContent [data-rsearch]{width:100%;min-width:0;box-sizing:border-box;font-size:12px!important;line-height:1.2;padding:8px 10px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:9px}
+#rkContent .recipe-ingredient-results{display:grid;gap:3px;max-height:170px;overflow:auto;margin-top:5px;padding:4px;border:1px solid #34785d;border-radius:10px;background:#06251b}
+#rkContent .recipe-ingredient-result{display:block;width:100%;min-width:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;border:1px solid #285e48;border-radius:8px;background:linear-gradient(100deg,#104431,#0a3024);color:#e8f8ef;padding:7px 10px;font-size:11px;font-weight:600;line-height:1.2}
 #rkContent .recipe-ingredient-result:active{background:#15563d}
 /* Keep the full Food Menu dropdown; only make its text slimmer and smaller */
 #rkContent #rf select[name="menu"]{font-size:12px!important;font-weight:500!important;line-height:1.25;padding:8px 10px!important;min-height:38px}
