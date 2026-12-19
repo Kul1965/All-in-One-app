@@ -200,7 +200,8 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       button.textContent = "✓ Signed in";
       const nextParam=new URLSearchParams(window.location.search).get("next");
       let destination=new URL("./index.html",window.location.href);
-      if(nextParam){
+      if(verified?.session?.user?.user_metadata?.must_change_password===true){destination=new URL("./index.html?page=module&module=account",window.location.href);}
+      else if(nextParam){
         try{
           const requested=new URL(nextParam,window.location.href);
           if(requested.origin===window.location.origin&&requested.pathname.endsWith("/customer.html")&&requested.searchParams.get("business")){
