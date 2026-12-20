@@ -914,6 +914,23 @@ body[data-theme="mint"] .unified-link button{background:linear-gradient(145deg,#
 body[data-theme="mint"] .unified-chat-head{border-bottom:1px solid #9acfb4!important}
 body[data-theme="mint"] .unified-compose{border-top:1px solid #9acfb4!important}
 
+
+/* Exact Orders status counters: force mint surface in Mint mode */
+body[data-theme="mint"] #oneOrderStats,
+body[data-theme="mint"] #oneOrderStats>article,
+body[data-theme="mint"] .customer-orders-stats,
+body[data-theme="mint"] .customer-orders-stats>article{
+ background:linear-gradient(145deg,#effff6,#c8f0dc)!important;
+ background-color:#d8f6e8!important;
+ color:#155c43!important;
+ border:1px solid #9acfb4!important;
+ box-shadow:0 3px 9px #164b3410,inset 0 1px #fff!important;
+}
+body[data-theme="mint"] #oneOrderStats>article>small,
+body[data-theme="mint"] .customer-orders-stats>article>small{color:#527d69!important}
+body[data-theme="mint"] #oneOrderStats>article>b,
+body[data-theme="mint"] .customer-orders-stats>article>b{color:#155c43!important}
+
 </style></head><body>
 <header class="top"><div class="brandrow"><button type="button" class="logo logo-upload" id="adminAvatarBtn" aria-label="Upload Super Admin photo" title="Tap to add or change Super Admin photo"><span id="logoFallback">AI</span><img id="adminAvatarImg" alt="Super Admin profile photo" hidden></button><input class="avatar-file-input" id="adminAvatarInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="brand"><h1>ALL-IN-ONE APP</h1><p>One platform · Many businesses</p></div></div>
 <div class="adminline" id="adminLine">SUPER ADMIN · ONLINE</div>
