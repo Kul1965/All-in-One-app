@@ -542,6 +542,36 @@ body.menu-open #dashboardSearch{visibility:hidden;pointer-events:none}.navwrap{z
 .aio-stock-row .aio-product-main>strong{grid-column:2;grid-row:1;font-size:15px}
 .aio-stock-row .aio-stock-product-photo{grid-column:1;grid-row:1 / span 2;width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid #34785d;background:#061b13}
 .aio-stock-row .aio-stock-metrics{grid-column:1/-1;margin-top:9px}
+
+/* Stable mobile stock-card layout override */
+.stock-style-card{display:flex!important;flex-direction:row!important;align-items:stretch!important;justify-content:flex-start!important;gap:9px!important;width:100%!important;min-width:0!important;overflow:hidden!important}
+.stock-style-photo{position:relative!important;flex:0 0 78px!important;width:78px!important;min-width:78px!important;max-width:78px!important;align-self:stretch!important;display:flex!important;align-items:stretch!important;min-height:112px!important;height:auto!important;padding:0!important;overflow:hidden!important;border-radius:14px!important}
+.stock-style-photo img,.stock-style-photo .admin-product-placeholder{position:static!important;inset:auto!important;display:block!important;flex:1 1 auto!important;width:100%!important;height:auto!important;min-width:0!important;min-height:112px!important;max-width:100%!important;max-height:none!important;object-fit:cover!important;border-radius:14px!important}
+.stock-style-photo .admin-product-placeholder{display:grid!important;place-items:center!important;font-size:32px!important}
+.stock-style-content{flex:1 1 auto!important;width:auto!important;min-width:0!important;max-width:calc(100% - 87px)!important;display:flex!important;flex-direction:column!important;gap:7px!important;overflow:visible!important}
+.stock-style-top{display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:6px!important;min-width:0!important}
+.stock-style-top .card-top-left{display:flex!important;align-items:center!important;gap:5px!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;flex-wrap:wrap!important}
+.stock-style-top .sku-badge{display:inline-flex!important;max-width:100%!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;font-size:9px!important}
+.stock-style-top .stock-pill{flex:0 0 auto!important;white-space:nowrap!important}
+.stock-style-card .product-title{display:block!important;min-width:0!important;overflow-wrap:anywhere!important;line-height:1.25!important}
+.stock-style-card .stock-item-name{font-weight:850!important}
+.stock-style-card .stock-inline-category{display:inline!important;margin-left:7px!important;font-size:10px!important;white-space:normal!important}
+.stock-style-card .metrics-box{width:100%!important;min-width:0!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.stock-style-bottom{width:100%!important;min-width:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;flex-wrap:wrap!important;gap:7px!important}
+.stock-style-bottom .tag-note{min-width:0!important;max-width:100%!important;overflow-wrap:anywhere!important}
+.stock-style-bottom .card-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;flex-wrap:wrap!important;gap:5px!important;margin-left:auto!important}
+@media(max-width:420px){
+ .stock-style-card{gap:8px!important;padding:10px!important}
+ .stock-style-photo{flex-basis:78px!important;width:78px!important;min-width:78px!important;max-width:78px!important;min-height:108px!important}
+ .stock-style-photo img,.stock-style-photo .admin-product-placeholder{min-height:108px!important}
+ .stock-style-content{max-width:calc(100% - 86px)!important}
+ .stock-style-card .product-title{font-size:14px!important}
+ .stock-style-card .metrics-box{grid-template-columns:repeat(4,minmax(0,1fr))!important;padding:8px 3px!important;gap:2px!important}
+ .stock-style-card .metric-item small{font-size:8px!important;white-space:normal!important}
+ .stock-style-card .metric-item b{font-size:9px!important;overflow-wrap:anywhere!important}
+ .stock-style-bottom .card-actions button{padding:6px 8px!important;font-size:10px!important}
+}
+
 </style></head><body>
 <header class="top"><div class="brandrow"><button type="button" class="logo logo-upload" id="adminAvatarBtn" aria-label="Upload Super Admin photo" title="Tap to add or change Super Admin photo"><span id="logoFallback">AI</span><img id="adminAvatarImg" alt="Super Admin profile photo" hidden></button><input class="avatar-file-input" id="adminAvatarInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="brand"><h1>ALL-IN-ONE APP</h1><p>One platform · Many businesses</p></div></div>
 <div class="adminline" id="adminLine">SUPER ADMIN · ONLINE</div>
