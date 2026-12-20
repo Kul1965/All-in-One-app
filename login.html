@@ -52,6 +52,9 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
   const button = document.getElementById("loginButton");
   const status = document.getElementById("status");
   const resendButton = document.getElementById("resendButton");
+  const loginParams=new URLSearchParams(window.location.search);
+  const qrUsername=(loginParams.get("username")||"").trim().toLowerCase();
+  if(/^[a-z0-9][a-z0-9._-]{2,29}$/.test(qrUsername)){usernameInput.value=qrUsername;}
   const say = (message, kind = "error") => {
     status.textContent = message;
     status.className = "note " + kind;
