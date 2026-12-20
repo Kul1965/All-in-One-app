@@ -938,7 +938,9 @@ async function createCustomerPortalLink(customerId){
   const {data,error}=await supabase.rpc("create_customer_portal_invite",{p_business_id:businessId,p_customer_id:customerId});
   if(error)throw error;
   const invite=data?.[0];if(!invite?.invite_token||!invite?.business_slug)throw new Error("Portal invitation could not be created.");
-  const link=new URL("./customer.html",location.href);link.searchParams.set("business",invite.business_slug);link.searchParams.set("invite",invite.invite_token);link.searchParams.set("name",invite.customer_name||"");
+  const {data:customerLogin,error:customerLoginError}=await supabase.from("customers").select("username").eq("id",customerId).eq("business_id",businessId).maybeSingle();
+  if(customerLoginError)throw customerLoginError;
+  const link=new URL("./customer.html",location.href);link.searchParams.set("business",invite.business_slug);link.searchParams.set("invite",invite.invite_token);link.searchParams.set("name",invite.customer_name||"");if(customerLogin?.username)link.searchParams.set("username",customerLogin.username);
   const overlay=document.createElement("div");overlay.className="branch-modal-backdrop";
   overlay.innerHTML='<section class="branch-modal" role="dialog" aria-modal="true"><div class="branch-modal-head"><h3>🔗 Customer Portal Link</h3><button type="button" class="branch-modal-close" data-close>✕</button></div><p class="module-help">Customer ko ye link ya QR dein. Woh username/password banayega; uske baad Portal Pending mein approval button aayega.</p><div id="crmInviteQr" style="width:220px;height:220px;max-width:100%;margin:12px auto;background:#fff;border-radius:14px;display:grid;place-items:center;padding:8px"></div><input id="crmInviteUrl" readonly style="width:100%;padding:12px;border-radius:12px;background:#031a12;color:#dfffee;border:1px solid #42876a"><div class="branch-modal-actions"><button type="button" class="module-primary" id="crmInviteCopy">Copy Link</button><button type="button" class="panel-back" data-close>Close</button></div></section>';
   document.body.appendChild(overlay);overlay.querySelector("#crmInviteUrl").value=link.href;
