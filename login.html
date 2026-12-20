@@ -17,7 +17,7 @@ label{display:block;margin:16px 0 7px;color:#a9e5ce;font-weight:750;font-size:14
 input{touch-action:manipulation;-webkit-appearance:none;width:100%;min-height:54px;border:1px solid var(--line);border-radius:15px;background:#031b14;color:#fff;padding:0 15px;font-size:16px;outline:none}
 input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
 .password{display:flex;gap:8px}.password input{flex:1;min-width:0}.eye{position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border:1px solid var(--line);border-radius:14px;background:#0b3b2d;color:#d9f7e9;padding:0 14px;font-size:18px}
-.submit{position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-appearance:none;width:100%;min-height:55px;margin-top:23px;border:0;border-radius:16px;background:linear-gradient(100deg,#f4cb55,#e7a91e);color:#211803;font-size:17px;font-weight:900;box-shadow:0 6px 0 #80580b;cursor:pointer}
+.submit{position:relative;z-index:9999;display:block;pointer-events:auto;touch-action:pan-y;-webkit-tap-highlight-color:rgba(242,189,66,.25);-webkit-user-select:none;user-select:none;-webkit-appearance:none;width:100%;min-height:55px;margin-top:23px;border:0;border-radius:16px;background:linear-gradient(100deg,#f4cb55,#e7a91e);color:#211803;font-size:17px;font-weight:900;box-shadow:0 6px 0 #80580b;cursor:pointer}
 .submit:disabled{opacity:.65;cursor:wait}.resend{position:relative;z-index:5;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:block;margin:14px auto 0;border:0;background:transparent;color:#a9e5ce;text-decoration:underline;font-size:13px;padding:8px;cursor:pointer}.note{min-height:42px;margin:17px 0 0;text-align:center;color:var(--muted);font-size:13px;line-height:1.5}.note.error{color:#ff9a9a}.note.ok{color:#70e6b9}
 .footer{text-align:center;color:#79a998;font-size:12px;margin-top:22px}
 
@@ -37,7 +37,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" placeholder="Enter your password" required>
       <button class="eye" type="button" id="togglePassword" aria-label="Show password">◉</button>
     </div>
-    <button class="submit" id="loginButton" type="button" onclick="event.preventDefault();if(window.__aioTapLogin){window.__aioTapLogin('iPhone/iPad tap')}else{document.getElementById('status').textContent='Login is starting. Please wait…';if(window.allInOneLogin)window.allInOneLogin()}">🔐 Secure Login</button>
+    <button class="submit" id="loginButton" type="button" ontouchstart="if(window.__aioTapLogin)window.__aioTapLogin('touch start')" onpointerdown="if(window.__aioTapLogin)window.__aioTapLogin('pointer down')" onclick="if(window.__aioTapLogin)window.__aioTapLogin('button click');else if(window.allInOneLogin)window.allInOneLogin();">🔐 Secure Login</button>
     <button class="resend" id="resendButton" type="button">✉ Resend confirmation email</button>
     <p class="note" id="status" role="status" aria-live="polite">Login page ready. Username aur password enter karke Secure Login dabayein.</p>
   </form>
