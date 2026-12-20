@@ -147,11 +147,15 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       }
     });
   });
-  // Tablet-safe single entry point: accept pointer, touch and click, but
-  // invoke the async login only once for each physical press.
+  // Simple iPad/iPhone-safe login activation: a touch is handled once,
+  // and the synthetic click that may follow it is ignored.
   let pressStarted = false;
+  let lastTouchAt = 0;
   const startLoginFromButton = event => {
-    if (event) { event.preventDefault(); event.stopPropagation(); }
+    if (event) {
+      if (event.cancelable) event.preventDefault();
+      event.stopPropagation();
+    }
     if (pressStarted || busy) return;
     pressStarted = true;
     status.textContent = "Login button pressed. Checking details…";
@@ -160,33 +164,25 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       Promise.resolve(window.allInOneLogin()).finally(() => { pressStarted = false; });
     } else {
       pressStarted = false;
-      say("Login page is still loading. Please refresh once and try again.", "pending");
+      say("Login page is still loading. Please try again.", "pending");
     }
   };
-  // Capture at document level as well: some iPad installed-web-app shells
-  // retarget touch events after the button's own listener has been skipped.
-  const delegatedLoginPress = event => {
-    const target = event.target && event.target.closest ? event.target.closest("#loginButton") : null;
-    if (!target) return;
+  button.type = "button";
+  button.addEventListener("touchend", event => {
+    lastTouchAt = Date.now();
     startLoginFromButton(event);
-  };
-  // iPadOS 16 standalone Safari can dispatch overlapping pointer/touch events
-  // around a form submit. Use its native click/submit path instead of intercepting
-  // touchend; keep the existing multi-event path on other devices.
-  const isIPadDevice = /iPad/i.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  if (!isIPadDevice) {
-    document.addEventListener("pointerup", delegatedLoginPress, true);
-    document.addEventListener("touchend", delegatedLoginPress, { capture: true, passive: false });
-    button.addEventListener("pointerup", startLoginFromButton, { passive: false });
-    button.addEventListener("touchend", startLoginFromButton, { passive: false });
-  }
-  document.addEventListener("click", delegatedLoginPress, true);
-  button.addEventListener("click", startLoginFromButton, { passive: false });
+  }, { passive: false });
+  button.addEventListener("click", event => {
+    if (Date.now() - lastTouchAt < 900) {
+      if (event.cancelable) event.preventDefault();
+      return;
+    }
+    startLoginFromButton(event);
+  });
   form.addEventListener("submit", event => {
     event.preventDefault();
     startLoginFromButton(event);
-  }, { capture: true });
+  }, true);
   window.allInOneLogin = async function() {
     if (busy) return;
     say("Button press detected. Login service se connect ho rahe hain…", "pending");
