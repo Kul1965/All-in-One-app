@@ -1,4 +1,4 @@
-const CACHE_NAME = "all-in-one-shell-v33";
+const CACHE_NAME = "all-in-one-shell-v34";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -8,7 +8,8 @@ const APP_SHELL = [
   "./rider.html",
   "./shop.html",
   "./manifest.webmanifest",
-  "./icons/app-icon.svg"
+  "./icons/app-icon.svg",
+  "./icons/app-icon.png"
 ];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()));
