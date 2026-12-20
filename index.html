@@ -1602,6 +1602,8 @@ async function renderMessengerWorkspace(){
   search.oninput=drawContacts;
   biz.onchange=async()=>{active=null;activeConversation=null;activeMessages=[];txt.disabled=true;send.disabled=true;head.innerHTML='<span class="unified-empty-avatar">💬</span><div><b>Chat select karein</b><small>Staff ya Customer ki photo par tap karein</small></div>';pane.innerHTML='<div class="module-empty">Contact select karein.</div>';syncPortalLink();try{await loadDirectory();}catch(e){showToast(e.message);}};
   syncPortalLink();await loadDirectory();
+  const recentChat=directory.filter(x=>x.conversationId).sort((a,b)=>new Date(b.lastAt||0)-new Date(a.lastAt||0))[0];
+  if(recentChat)await openContact(recentChat.key);
   if(messengerChannel)supabase.removeChannel(messengerChannel);
   messengerChannel=supabase.channel("unified-messenger-"+currentAdminUser.id)
    .on("postgres_changes",{event:"*",schema:"public",table:"customer_messages"},async p=>{try{await loadDirectory();if(active?.type==="customer"&&p.new?.conversation_id===activeConversation)await openContact(active.key);}catch(e){console.warn(e);}})
