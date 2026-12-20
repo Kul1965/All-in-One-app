@@ -79,23 +79,43 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
         ));
         return;
       }
-      const script = document.createElement("script");
-      script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0";
-      script.async = true;
-      script.onload = () => {
-        if (!window.supabase || typeof window.supabase.createClient !== "function") {
-          reject(new Error("Login library load nahi hui. Internet ya content blocker check karein."));
+      const sources = [
+        "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0",
+        "https://unpkg.com/@supabase/supabase-js@2.57.0/dist/umd/supabase.js"
+      ];
+      const loadSource = index => {
+        if (window.supabase && typeof window.supabase.createClient === "function") {
+          resolve(window.supabase.createClient(
+            "https://afqobtagblejkefbywea.supabase.co",
+            "sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",
+            { auth: { storageKey: "all-in-one-app-auth-v1", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+          ));
           return;
         }
-        resolve(window.supabase.createClient(
-          "https://afqobtagblejkefbywea.supabase.co",
-          "sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",
-          { auth: { storageKey: "all-in-one-app-auth-v1", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
-        ));
+        if (index >= sources.length) {
+          reject(new Error("Login library dono secure sources se load nahi hui. Safari content blocker / network check karein."));
+          return;
+        }
+        const script = document.createElement("script");
+        script.src = sources[index];
+        script.async = true;
+        script.onload = () => {
+          if (!window.supabase || typeof window.supabase.createClient !== "function") {
+            script.remove();
+            loadSource(index + 1);
+            return;
+          }
+          resolve(window.supabase.createClient(
+            "https://afqobtagblejkefbywea.supabase.co",
+            "sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",
+            { auth: { storageKey: "all-in-one-app-auth-v1", persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+          ));
+        };
+        script.onerror = () => { script.remove(); loadSource(index + 1); };
+        document.head.appendChild(script);
       };
-      script.onerror = () => reject(new Error("Login library download nahi hui. Safari content blocker ya internet check karein."));
-      document.head.appendChild(script);
-      setTimeout(() => reject(new Error("Login library load hone mein der hai. Page refresh karke dobara try karein.")), 15000);
+      loadSource(0);
+      setTimeout(() => reject(new Error("Login library load hone mein der hai. Page refresh karke dobara try karein.")), 20000);
     });
     return clientPromise;
   };
