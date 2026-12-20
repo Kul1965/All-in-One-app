@@ -170,11 +170,18 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
     if (!target) return;
     startLoginFromButton(event);
   };
-  document.addEventListener("pointerup", delegatedLoginPress, true);
-  document.addEventListener("touchend", delegatedLoginPress, { capture: true, passive: false });
+  // iPadOS 16 standalone Safari can dispatch overlapping pointer/touch events
+  // around a form submit. Use its native click/submit path instead of intercepting
+  // touchend; keep the existing multi-event path on other devices.
+  const isIPadDevice = /iPad/i.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!isIPadDevice) {
+    document.addEventListener("pointerup", delegatedLoginPress, true);
+    document.addEventListener("touchend", delegatedLoginPress, { capture: true, passive: false });
+    button.addEventListener("pointerup", startLoginFromButton, { passive: false });
+    button.addEventListener("touchend", startLoginFromButton, { passive: false });
+  }
   document.addEventListener("click", delegatedLoginPress, true);
-  button.addEventListener("pointerup", startLoginFromButton, { passive: false });
-  button.addEventListener("touchend", startLoginFromButton, { passive: false });
   button.addEventListener("click", startLoginFromButton, { passive: false });
   form.addEventListener("submit", event => {
     event.preventDefault();
