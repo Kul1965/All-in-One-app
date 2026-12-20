@@ -37,7 +37,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" placeholder="Enter your password" required>
       <button class="eye" type="button" id="togglePassword" aria-label="Show password">◉</button>
     </div>
-    <button class="submit" id="loginButton" type="button">🔐 Secure Login</button>
+    <button class="submit" id="loginButton" type="submit">🔐 Secure Login</button>
     <button class="resend" id="resendButton" type="button">✉ Resend confirmation email</button>
     <p class="note" id="status" role="status" aria-live="polite">Login page ready. Username aur password enter karke Secure Login dabayein.</p>
   </form>
@@ -156,6 +156,16 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       say("Login page is still loading. Please refresh once and try again.", "pending");
     }
   };
+  // Capture at document level as well: some iPad installed-web-app shells
+  // retarget touch events after the button's own listener has been skipped.
+  const delegatedLoginPress = event => {
+    const target = event.target && event.target.closest ? event.target.closest("#loginButton") : null;
+    if (!target) return;
+    startLoginFromButton(event);
+  };
+  document.addEventListener("pointerup", delegatedLoginPress, true);
+  document.addEventListener("touchend", delegatedLoginPress, { capture: true, passive: false });
+  document.addEventListener("click", delegatedLoginPress, true);
   button.addEventListener("pointerup", startLoginFromButton, { passive: false });
   button.addEventListener("touchend", startLoginFromButton, { passive: false });
   button.addEventListener("click", startLoginFromButton, { passive: false });
