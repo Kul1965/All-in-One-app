@@ -863,6 +863,57 @@ body[data-theme="mint"] [style*="background: #0"],
 body[data-theme="mint"] [style*="background-color:#0"],
 body[data-theme="mint"] [style*="background-color: #0"]{background:#d8f6e8!important;color:#155c43!important}
 
+
+/* Final correction: unified messenger was retaining its own dark chat palette */
+body[data-theme="mint"] .unified-messenger,
+body[data-theme="mint"] .unified-chat,
+body[data-theme="mint"] .unified-chat-head,
+body[data-theme="mint"] .unified-chat-messages,
+body[data-theme="mint"] .unified-compose,
+body[data-theme="mint"] .unified-contacts,
+body[data-theme="mint"] .unified-contact,
+body[data-theme="mint"] .unified-contact.active,
+body[data-theme="mint"] .unified-link{background:#d8f6e8!important;color:#155c43!important;border-color:#9acfb4!important;box-shadow:0 3px 10px #164b3412!important}
+body[data-theme="mint"] .unified-messenger-top h3,
+body[data-theme="mint"] .unified-business,
+body[data-theme="mint"] .unified-tools span,
+body[data-theme="mint"] .unified-contact b,
+body[data-theme="mint"] .unified-contact small,
+body[data-theme="mint"] .unified-chat-head b,
+body[data-theme="mint"] .unified-chat-head small,
+body[data-theme="mint"] .unified-link summary{color:#155c43!important}
+body[data-theme="mint"] .unified-tools input,
+body[data-theme="mint"] .unified-business select,
+body[data-theme="mint"] .unified-compose textarea{background:#effff6!important;color:#155c43!important;border:1px solid #9acfb4!important}
+body[data-theme="mint"] .unified-tools input::placeholder,
+body[data-theme="mint"] .unified-compose textarea::placeholder{color:#719783!important}
+body[data-theme="mint"] .unified-avatar,
+body[data-theme="mint"] .unified-chat-head .unified-avatar,
+body[data-theme="mint"] .unified-chat-head .unified-empty-avatar{border-color:#9acfb4!important;background:#c8f0dc!important}
+body[data-theme="mint"] .unified-avatar-fallback,
+body[data-theme="mint"] .unified-empty-avatar{background:#c8f0dc!important;color:#155c43!important}
+body[data-theme="mint"] .unified-contact.active{border:2px solid #8bc9aa!important}
+body[data-theme="mint"] .unified-contact em,
+body[data-theme="mint"] .unified-message-count{background:#c8f0dc!important;color:#155c43!important}
+body[data-theme="mint"] .unified-system-bubble,
+body[data-theme="mint"] .unified-bubble,
+body[data-theme="mint"] .unified-bubble.mine,
+body[data-theme="mint"] .unified-bubble.theirs,
+body[data-theme="mint"] .unified-bubble-row.theirs .unified-bubble.customer,
+body[data-theme="mint"] .unified-bubble-row.theirs .unified-bubble.staff,
+body[data-theme="mint"] .unified-bubble-row.mine .unified-bubble{background:linear-gradient(145deg,#effff6,#c8f0dc)!important;border:1px solid #9acfb4!important;color:#155c43!important;box-shadow:0 2px 7px #164b3410!important}
+body[data-theme="mint"] .unified-bubble p,
+body[data-theme="mint"] .unified-system-bubble p,
+body[data-theme="mint"] .unified-system-bubble small,
+body[data-theme="mint"] .unified-bubble-sender,
+body[data-theme="mint"] .unified-bubble-sender b,
+body[data-theme="mint"] .unified-bubble-sender small{background:transparent!important;color:#286d50!important;border-color:#9acfb4!important}
+body[data-theme="mint"] .unified-delete-message,
+body[data-theme="mint"] .unified-compose button,
+body[data-theme="mint"] .unified-link button{background:linear-gradient(145deg,#effff6,#bcebd5)!important;color:#155c43!important;border:1px solid #8bc9aa!important;box-shadow:0 3px 0 #91c5a8!important}
+body[data-theme="mint"] .unified-chat-head{border-bottom:1px solid #9acfb4!important}
+body[data-theme="mint"] .unified-compose{border-top:1px solid #9acfb4!important}
+
 </style></head><body>
 <header class="top"><div class="brandrow"><button type="button" class="logo logo-upload" id="adminAvatarBtn" aria-label="Upload Super Admin photo" title="Tap to add or change Super Admin photo"><span id="logoFallback">AI</span><img id="adminAvatarImg" alt="Super Admin profile photo" hidden></button><input class="avatar-file-input" id="adminAvatarInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="brand"><h1>ALL-IN-ONE APP</h1><p>One platform · Many businesses</p></div></div>
 <div class="adminline" id="adminLine">SUPER ADMIN · ONLINE</div>
