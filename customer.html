@@ -100,10 +100,12 @@ async function init(){
  business=businessResult.data[0];
  const inviteToken=(new URLSearchParams(location.search).get("invite")||"").trim();
  if(inviteToken){
-  const expectedSuffix="."+String(business.business_id).replaceAll("-","")+"@customer-login.invalid";
-  const authEmail=String(user.email||"").toLowerCase();
-  if(!authEmail.endsWith(expectedSuffix))throw Error("This login is not a customer username for this business. Please sign in with the username created for this customer invite.");
-  const inviteUsername=authEmail.slice(0,-expectedSuffix.length);
+  const authEmail=String(user.email||"").trim().toLowerCase();
+  const businessSuffix="."+String(business.business_id).replaceAll("-","")+"@customer-login.invalid";
+  let inviteUsername="";
+  if(authEmail.endsWith("@customer.allinone.invalid"))inviteUsername=authEmail.slice(0,-"@customer.allinone.invalid".length);
+  else if(authEmail.endsWith(businessSuffix))inviteUsername=authEmail.slice(0,-businessSuffix.length);
+  if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(inviteUsername))throw Error("This login is not a customer account. Please sign in with the customer username created by this business.");
   const inviteName=(new URLSearchParams(location.search).get("name")||user.user_metadata?.name||"Customer").trim();
   const claimResult=await withCustomerTimeout(db.rpc("customer_portal_claim_invite",{p_business_slug:slug,p_invite_token:inviteToken,p_username:inviteUsername,p_name:inviteName,p_address:null}),"Customer invitation claim");
   if(claimResult.error)throw claimResult.error;
