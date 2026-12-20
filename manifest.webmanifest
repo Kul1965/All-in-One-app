@@ -1,5 +1,5 @@
 {
-  "id": "./?pwa=ios-refresh-20261218",
+  "id": "./login.html",
   "name": "All-in-One App",
   "short_name": "All-in-One",
   "description": "One platform · Many businesses",
@@ -7,13 +7,30 @@
   "start_url": "./login.html?pwa=ios-refresh-20261218",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "minimal-ui"],
-  "orientation": "portrait-primary",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
   "background_color": "#031b14",
   "theme_color": "#06251d",
   "icons": [
-    { "src": "./icons/app-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
-    { "src": "./icons/app-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    {
+      "src": "./icons/app-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ],
-  "categories": ["business", "productivity", "finance"]
+  "categories": [
+    "business",
+    "productivity",
+    "finance"
+  ]
 }
