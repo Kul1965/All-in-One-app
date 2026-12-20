@@ -200,14 +200,21 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       button.textContent = "✓ Signed in";
       const nextParam=new URLSearchParams(window.location.search).get("next");
       let destination=new URL("./index.html",window.location.href);
-      if(verified?.session?.user?.user_metadata?.must_change_password===true){destination=new URL("./index.html?page=module&module=account",window.location.href);}
-      else if(nextParam){
+      let customerDestination=null;
+      if(nextParam){
         try{
           const requested=new URL(nextParam,window.location.href);
           if(requested.origin===window.location.origin&&requested.pathname.endsWith("/customer.html")&&requested.searchParams.get("business")){
-            destination=requested;
+            customerDestination=requested;
           }
         }catch{}
+      }
+      // A customer QR/login must always return to its own customer portal.
+      // The admin account-password-change route must not override this target.
+      if(customerDestination){
+        destination=customerDestination;
+      }else if(verified?.session?.user?.user_metadata?.must_change_password===true){
+        destination=new URL("./index.html?page=module&module=account",window.location.href);
       }
       await new Promise(resolve => setTimeout(resolve, 500));
       window.location.replace(destination.href);
