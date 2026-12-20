@@ -527,7 +527,7 @@ body.menu-open #dashboardSearch{visibility:hidden;pointer-events:none}.navwrap{z
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
 const supabase=createClient("https://afqobtagblejkefbywea.supabase.co","sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",{auth:{storageKey:"all-in-one-app-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const toast=document.getElementById("toast");let toastTimer;let currentAdminUser=null;let currentAvatarPath=null;let messengerChannel=null;let secureInitPromise=null;
+const toast=document.getElementById("toast");let toastTimer;let currentAdminUser=null;let currentAvatarPath=null;let messengerChannel=null;let secureInitPromise=null;let authSessionSnapshot=null;
 function showToast(s){if(!toast){console.warn("Toast element is missing:",s);return}toast.textContent=s;toast.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>{if(toast)toast.style.display="none"},3200)}
 function setText(id,value){const el=document.getElementById(id);if(el)el.textContent=value;else console.warn("Missing UI element:",id)}
 function showAdminAvatar(path){const img=document.getElementById("adminAvatarImg"),fallback=document.getElementById("logoFallback");if(!path){img.hidden=true;img.removeAttribute("src");fallback.hidden=false;return}const {data}=supabase.storage.from("admin-avatars").getPublicUrl(path);img.onload=()=>{img.hidden=false;fallback.hidden=true};img.onerror=()=>{img.hidden=true;fallback.hidden=false};img.src=data.publicUrl+(data.publicUrl.includes("?")?"&":"?")+"v="+Date.now()}
@@ -541,9 +541,8 @@ async function init(){
   const cloud=document.getElementById("cloudStatus");
   try{
     setText("cloudStatusText","CLOUD CHECKING");
-    const {data,error}=await Promise.race([supabase.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Session loading timed out")),8000))]);
-    if(error)throw new Error("Session error: "+error.message);
-    const session=data?.session;
+    let session=authSessionSnapshot;
+    try{const result=await Promise.race([supabase.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Session loading timed out")),8000))]);if(result.error)throw new Error("Session error: "+result.error.message);session=result.data?.session||session;}catch(sessionError){if(!session?.access_token)throw sessionError;}
     if(!session?.access_token){location.replace("login.html");return}
     setText("cloudStatusText","Cloud: Checking");
     const authCheck=await Promise.race([supabase.auth.getUser(session.access_token),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Authentication check timed out")),12000))]);
@@ -2049,5 +2048,5 @@ if(installButton)installButton.addEventListener("click",async()=>{
 });
 if("serviceWorker" in navigator&&location.protocol==="https:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(error=>console.warn("App worker registration failed",error)));}
 enablePasswordEye();
-supabase.auth.onAuthStateChange(e=>{if(e==="SIGNED_OUT")location.replace("login.html")});secureInitPromise=init();
+supabase.auth.onAuthStateChange((e,session)=>{authSessionSnapshot=session||null;if(e==="SIGNED_OUT"){currentAdminUser=null;location.replace("login.html");return;}if(e==="INITIAL_SESSION"&&session&&!secureInitPromise){secureInitPromise=init();}});
 </script></body></html>
