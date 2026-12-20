@@ -161,7 +161,8 @@ async function loadCustomerOrderOtps(){
 }
 function customerOrderOtpHtml(invoice,status,otp){const key=String(status||"").toLowerCase().replace(/[ -]+/g,"_");if(!["dispatched","in_transit","out_for_delivery"].includes(key)||!otp)return "";return '<div class="panel customer-order-otp" style="margin:12px 0;padding:13px;border:2px solid #58c99b;background:#103b2b;border-radius:14px"><b style="display:block;color:#9af0c8;font-size:13px">🔐 DELIVERY OTP · '+esc(invoice)+'</b><strong style="display:block;font-size:30px;letter-spacing:7px;color:#ffe08a;margin:7px 0">'+esc(otp)+'</strong><small style="display:block;color:#c5e5d5;margin-bottom:9px">Rider delivery par hai. Code sirf parcel milte waqt assigned delivery partner ko dein.</small><button type="button" class="ghost" data-copy-customer-otp="'+esc(otp)+'">Copy OTP</button></div>';}
 function bindCustomerOrderOtpCopy(root){root.querySelectorAll("[data-copy-customer-otp]").forEach(button=>button.onclick=async()=>{const code=button.dataset.copyCustomerOtp||"";try{await navigator.clipboard.writeText(code);toast("Delivery OTP copied. Share only at handover.");}catch{toast("OTP: "+code+" · Share only at handover.");}});}
-async function loadOrders(){
+function removeStrayNewlineMarker(){const root=document.getElementById("orders")||document.body;const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const remove=[];while(walker.nextNode()){const node=walker.currentNode;if(node.nodeValue.trim()==="\\n")remove.push(node);}remove.forEach(node=>node.remove());}
+async function loadOrders(){removeStrayNewlineMarker();
  const {data,error}=await db.from("sales").select("id,invoice_number,grand_total,payment_method,payment_status,status,created_at").eq("business_id",business.business_id).eq("customer_id",customer.customer_id).order("created_at",{ascending:false}).limit(50);
  if(error){$("ordersList").innerHTML='<div class="empty">'+esc(error.message)+'</div>';return}
  const {data:deliveryRows, error:deliveryError}=await db.rpc("customer_portal_my_deliveries",{p_business_slug:slug});
@@ -191,7 +192,7 @@ async function loadOrders(){
   }catch(err){toast(err.message||"Bill could not be loaded")}
   finally{b.disabled=false;b.textContent="View Bill / Print"}
  });
- document.querySelectorAll("#ordersList [data-print-bill], #customerArchives [data-print-bill]").forEach(b=>b.onclick=()=>{document.body.classList.add("printing-customer-bill");const all=document.querySelectorAll(".customer-bill");all.forEach(x=>x.style.display=x.parentElement.id==="bill-"+b.dataset.printBill?"block":"none");window.print();all.forEach(x=>x.style.display="block");document.body.classList.remove("printing-customer-bill")});
+ document.querySelectorAll("#ordersList [data-print-bill], #customerArchives [data-print-bill]").forEach(b=>b.onclick=()=>{document.body.classList.add("printing-customer-bill");const all=document.querySelectorAll(".customer-bill");all.forEach(x=>x.style.display=x.parentElement.id==="bill-"+b.dataset.printBill?"block":"none");window.print();all.forEach(x=>x.style.display="block");document.body.classList.remove("printing-customer-bill")}); removeStrayNewlineMarker();
 }
 async function loadReviews(){
  const {data,error}=await db.from("storefront_reviews").select("id,customer_id,customer_name,rating,review,created_at").eq("business_id",business.business_id).order("created_at",{ascending:false}).limit(100);
