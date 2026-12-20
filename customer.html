@@ -84,6 +84,27 @@ async function init(){
  if(businessResult.error)throw businessResult.error;
  if(!businessResult.data?.length)throw Error("Store not found or inactive. Please open the correct customer store link.");
  business=businessResult.data[0];
+ const inviteToken=(new URLSearchParams(location.search).get("invite")||"").trim();
+ if(inviteToken){
+  const expectedSuffix="."+String(business.business_id).replaceAll("-","")+"@customer-login.invalid";
+  const authEmail=String(user.email||"").toLowerCase();
+  if(!authEmail.endsWith(expectedSuffix))throw Error("This login is not a customer username for this business. Please sign in with the username created for this customer invite.");
+  const inviteUsername=authEmail.slice(0,-expectedSuffix.length);
+  const inviteName=(new URLSearchParams(location.search).get("name")||user.user_metadata?.name||"Customer").trim();
+  const claimResult=await withCustomerTimeout(db.rpc("customer_portal_claim_invite",{p_business_slug:slug,p_invite_token:inviteToken,p_username:inviteUsername,p_name:inviteName,p_address:null}),"Customer invitation claim");
+  if(claimResult.error)throw claimResult.error;
+  const claimed=claimResult.data?.[0];
+  if(!claimed?.customer_id)throw Error("Customer invitation could not be linked. Please ask the business to generate a new Link / QR.");
+  if(claimed.portal_status!=="approved"){
+   $("businessName").textContent=claimed.business_name||business.business_name;
+   $("headerCustomerName").textContent=claimed.customer_name||inviteName;
+   $("welcome").textContent="Welcome, "+(claimed.customer_name||inviteName)+"!";
+   $("accountState").textContent="Portal approval pending";
+   $("connectionState").textContent="Invite linked successfully";
+   $("home").innerHTML='<div class="panel"><h2>✓ Customer account linked</h2><p class="muted">Your account is connected to '+esc(claimed.business_name||business.business_name)+'. The business admin must approve your customer portal before shopping, orders and bills become available.</p><p class="pill">Status: Pending approval</p></div>';
+   return;
+  }
+ }
  const profileResult=await withCustomerTimeout(db.rpc("customer_portal_shop_profile",{p_business_slug:slug}),"Customer account");
  if(profileResult.error)throw profileResult.error;
  customer=profileResult.data;
