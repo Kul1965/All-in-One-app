@@ -37,7 +37,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" placeholder="Enter your password" required>
       <button class="eye" type="button" id="togglePassword" aria-label="Show password">◉</button>
     </div>
-    <button class="submit" id="loginButton" type="button" onclick="if(typeof window.allInOneLogin==='function'){window.allInOneLogin()}else{var s=document.getElementById('status');if(s){s.textContent='Login page is still loading. Please wait and tap again.';s.className='note pending';}}">🔐 Secure Login</button>
+    <button class="submit" id="loginButton" type="button">🔐 Secure Login</button>
     <button class="resend" id="resendButton" type="button">✉ Resend confirmation email</button>
     <p class="note" id="status" role="status" aria-live="polite">Login page ready. Username aur password enter karke Secure Login dabayein.</p>
   </form>
@@ -140,17 +140,28 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       }
     });
   });
-  // Bind through DOM listeners (not inline HTML handlers); iOS Safari and
-  // installed web apps can ignore inline touch attributes in some contexts.
-  button.addEventListener("click", function(event) {
+  // Tablet-safe single entry point: accept pointer, touch and click, but
+  // invoke the async login only once for each physical press.
+  let pressStarted = false;
+  const startLoginFromButton = event => {
+    if (event) { event.preventDefault(); event.stopPropagation(); }
+    if (pressStarted || busy) return;
+    pressStarted = true;
+    status.textContent = "Login button pressed. Checking details…";
+    status.className = "note pending";
+    if (typeof window.allInOneLogin === "function") {
+      Promise.resolve(window.allInOneLogin()).finally(() => { pressStarted = false; });
+    } else {
+      pressStarted = false;
+      say("Login page is still loading. Please refresh once and try again.", "pending");
+    }
+  };
+  button.addEventListener("pointerup", startLoginFromButton, { passive: false });
+  button.addEventListener("touchend", startLoginFromButton, { passive: false });
+  button.addEventListener("click", startLoginFromButton, { passive: false });
+  form.addEventListener("submit", event => {
     event.preventDefault();
-    if (typeof window.allInOneLogin === "function") window.allInOneLogin();
-    else say("Login page is still loading. Please wait and tap again.", "pending");
-  });
-  form.addEventListener("submit", function(event) {
-    event.preventDefault();
-    if (typeof window.allInOneLogin === "function") window.allInOneLogin();
-    else say("Login is still starting. Please wait a moment.", "pending");
+    startLoginFromButton(event);
   }, { capture: true });
   window.allInOneLogin = async function() {
     if (busy) return;
