@@ -708,6 +708,31 @@ body[data-theme="mint"] .registered-business-card .status-chip{background:#c9f3d
 body[data-theme="mint"] .workspace-panel,
 body[data-theme="mint"] .workspace-panel>.module-card{background:linear-gradient(145deg,#eafff3,#c8f0dc)!important;color:#155c43!important;border-color:#9acfb4!important}
 
+
+/* Mint theme: no dark-green panels on the main dashboard or link search */
+body[data-theme="mint"] #dashboardSearch,
+body[data-theme="mint"] #directoryPanel .directory-search-card,
+body[data-theme="mint"] #directoryPanel .directory-grid .card,
+body[data-theme="mint"] #home .notice,
+body[data-theme="mint"] #home .module-empty,
+body[data-theme="mint"] #home .module-card,
+body[data-theme="mint"] #home .workspace-panel{background:linear-gradient(145deg,#eafff3,#c8f0dc)!important;color:#155c43!important;border:1px solid #9acfb4!important;box-shadow:0 5px 14px #164b3415,inset 0 1px #fff!important}
+body[data-theme="mint"] #dashboardSearch label,
+body[data-theme="mint"] #dashboardSearch>small,
+body[data-theme="mint"] #directoryPanel .directory-search-card label,
+body[data-theme="mint"] #directoryPanel .directory-search-card small,
+body[data-theme="mint"] #home .notice,
+body[data-theme="mint"] #home .module-empty{color:#286d50!important}
+body[data-theme="mint"] #dashboardSearch input,
+body[data-theme="mint"] #directoryPanel .directory-search-card input{background:#effff6!important;color:#155c43!important;border:1px solid #9acfb4!important;box-shadow:inset 0 1px 3px #164b3410!important}
+body[data-theme="mint"] #dashboardSearch input::placeholder,
+body[data-theme="mint"] #directoryPanel .directory-search-card input::placeholder{color:#719783!important}
+body[data-theme="mint"] .dashboard-search-results button{background:linear-gradient(145deg,#effff6,#bcebd5)!important;color:#155c43!important;border:1px solid #8bc9aa!important;box-shadow:0 3px 0 #91c5a8!important}
+body[data-theme="mint"] .dashboard-search-results button small{color:#527d69!important}
+body[data-theme="mint"] #home .sectionhead h3,
+body[data-theme="mint"] #directoryPanel .welcome h2,
+body[data-theme="mint"] #directoryPanel .welcome p{color:#155c43!important}
+
 </style></head><body>
 <header class="top"><div class="brandrow"><button type="button" class="logo logo-upload" id="adminAvatarBtn" aria-label="Upload Super Admin photo" title="Tap to add or change Super Admin photo"><span id="logoFallback">AI</span><img id="adminAvatarImg" alt="Super Admin profile photo" hidden></button><input class="avatar-file-input" id="adminAvatarInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="brand"><h1>ALL-IN-ONE APP</h1><p>One platform · Many businesses</p></div></div>
 <div class="adminline" id="adminLine">SUPER ADMIN · ONLINE</div>
