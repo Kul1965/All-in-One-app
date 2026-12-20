@@ -37,7 +37,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       <input id="password" name="password" type="password" autocomplete="current-password" maxlength="256" placeholder="Enter your password" required>
       <button class="eye" type="button" id="togglePassword" aria-label="Show password">◉</button>
     </div>
-    <button class="submit" id="loginButton" type="button" onclick="if(window.allInOneLogin){window.allInOneLogin()}else{document.getElementById('status').textContent='Login script not ready. Please reopen this page.'}" ontouchend="if(window.allInOneLogin){window.allInOneLogin()}else{document.getElementById('status').textContent='Login script not ready. Please reopen this page.'}">🔐 Secure Login</button>
+    <button class="submit" id="loginButton" type="button" onclick="var s=document.getElementById('status');s.textContent='Login tap received. Starting…';if(window.allInOneLogin){window.allInOneLogin()}else{s.textContent='Login code is not ready. Reload this page.'}" ontouchstart="var s=document.getElementById('status');s.textContent='Touch received. Starting login…';if(window.allInOneLogin){window.allInOneLogin()}else{s.textContent='Login code is not ready. Reload this page.'}" onpointerdown="var s=document.getElementById('status');s.textContent='Tap received. Starting login…';if(window.allInOneLogin){window.allInOneLogin()}else{s.textContent='Login code is not ready. Reload this page.'}">🔐 Secure Login</button>
     <button class="resend" id="resendButton" type="button">✉ Resend confirmation email</button>
     <p class="note" id="status" role="status" aria-live="polite">Login page ready. Username aur password enter karke Secure Login dabayein.</p>
   </form>
