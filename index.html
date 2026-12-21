@@ -951,6 +951,28 @@ body[data-theme="mint"] .dashboard-search-results button{
 body[data-theme="mint"] .dashboard-search-results button small{
  color:#718b79!important;
 }
+
+/* Customer CRM search: polished light-Mint search field */
+body[data-theme="mint"] .crm-search-wrap{
+ display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;
+ margin:12px 0;padding:0 14px;min-height:54px;
+ border:1px solid #a8d9bf;border-radius:16px;
+ background:linear-gradient(145deg,#f8fffb,#e5f7ed);
+ box-shadow:0 3px 10px rgba(60,110,78,.08),inset 0 1px #fff;
+}
+body[data-theme="mint"] .crm-search-wrap>span{
+ flex:0 0 auto;font-size:19px;line-height:1;color:#648b76;
+}
+body[data-theme="mint"] .crm-search-wrap input#crmSearch{
+ display:block;flex:1;min-width:0;width:100%;margin:0;padding:12px 0!important;
+ border:0!important;outline:0!important;border-radius:0!important;
+ background:transparent!important;color:#365e4a!important;
+ box-shadow:none!important;font:inherit;font-size:15px!important;
+}
+body[data-theme="mint"] .crm-search-wrap input#crmSearch::placeholder{color:#91a99a!important;opacity:1}
+body[data-theme="mint"] .crm-search-wrap:focus-within{
+ border-color:#83c6a0;box-shadow:0 0 0 3px #d8f1e2,0 3px 10px rgba(60,110,78,.08);
+}
 </style></head><body>
 <header class="top"><div class="brandrow"><button type="button" class="logo logo-upload" id="adminAvatarBtn" aria-label="Upload Super Admin photo" title="Tap to add or change Super Admin photo"><span id="logoFallback">AI</span><img id="adminAvatarImg" alt="Super Admin profile photo" hidden></button><input class="avatar-file-input" id="adminAvatarInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="brand"><h1>ALL-IN-ONE APP</h1><p>One platform · Many businesses</p></div></div>
 <div class="adminline" id="adminLine">SUPER ADMIN · ONLINE</div>
@@ -1366,7 +1388,7 @@ async function renderCustomersWorkspace(){
   const {data:businesses,error}=await supabase.from("businesses").select("id,name,slug").eq("status","active").order("name");
   if(error)throw error;
   if(!businesses||!businesses.length){content.innerHTML='<div class="module-empty">No active business available.</div>';return;}
-  content.innerHTML='<div class="module-card crm-page-head"><div><h3>👥 Customer Management</h3><p class="module-help">Walk-in bills automatically create a customer profile. Manage every customer here.</p></div><button type="button" class="module-primary" id="crmAddCustomer">＋ Add Customer</button><button type="button" class="panel-back" id="crmEnsureWalkIn">＋ Walk-in Customer</button><div class="module-field"><label for="crmBusiness">Business</label><select id="crmBusiness">'+businesses.map(b=>'<option value="'+escapeHtml(b.id)+'">'+escapeHtml(b.name)+'</option>').join("")+'</select></div><input id="crmSearch" placeholder="Search name, mobile, email…"><div class="crm-stats" id="crmStats"></div><div class="crm-filters"><button type="button" class="catalog-tab active" data-crm-filter="all">All</button><button type="button" class="catalog-tab" data-crm-filter="regular">Customers</button><button type="button" class="catalog-tab" data-crm-filter="walkin">Walk-in</button><button type="button" class="catalog-tab" data-crm-filter="pending">Portal Pending</button></div><div id="crmCustomerList" class="crm-customer-grid"><div class="module-loading">Loading customers…</div></div></div>';
+  content.innerHTML='<div class="module-card crm-page-head"><div><h3>👥 Customer Management</h3><p class="module-help">Walk-in bills automatically create a customer profile. Manage every customer here.</p></div><button type="button" class="module-primary" id="crmAddCustomer">＋ Add Customer</button><button type="button" class="panel-back" id="crmEnsureWalkIn">＋ Walk-in Customer</button><div class="module-field"><label for="crmBusiness">Business</label><select id="crmBusiness">'+businesses.map(b=>'<option value="'+escapeHtml(b.id)+'">'+escapeHtml(b.name)+'</option>').join("")+'</select></div><div class="crm-search-wrap"><span aria-hidden="true">🔍</span><input id="crmSearch" type="search" autocomplete="off" placeholder="Search name, mobile, email…"></div><div class="crm-stats" id="crmStats"></div><div class="crm-filters"><button type="button" class="catalog-tab active" data-crm-filter="all">All</button><button type="button" class="catalog-tab" data-crm-filter="regular">Customers</button><button type="button" class="catalog-tab" data-crm-filter="walkin">Walk-in</button><button type="button" class="catalog-tab" data-crm-filter="pending">Portal Pending</button></div><div id="crmCustomerList" class="crm-customer-grid"><div class="module-loading">Loading customers…</div></div></div>';
   const crmBusinessSelect=document.getElementById("crmBusiness");const savedBusinessId=localStorage.getItem("aio_selected_business_id");if(savedBusinessId&&businesses.some(b=>b.id===savedBusinessId))crmBusinessSelect.value=savedBusinessId;let rows=[],activeFilter="all";
   const list=document.getElementById("crmCustomerList");
   const draw=async()=>{
