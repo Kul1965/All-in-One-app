@@ -913,6 +913,44 @@ body[data-theme="mint"] .unified-compose textarea::placeholder,
 body[data-theme="mint"] .messenger-reply textarea::placeholder{color:#91a99a!important}
 body[data-theme="mint"] .unified-compose textarea:focus,
 body[data-theme="mint"] .messenger-select-wrap:focus-within{border-color:#9fcfb1!important;box-shadow:0 0 0 2px #c9ebd6!important}
+
+/* Home search: remove dark-green surfaces in Mint theme */
+body[data-theme="mint"] .dashboard-search{
+ background:linear-gradient(145deg,#f4fff8,#e0f6e9)!important;
+ border:1px solid #b5ddc4!important;
+ color:#426d55!important;
+ box-shadow:0 4px 14px rgba(60,110,78,.09),inset 0 1px #fff!important;
+}
+body[data-theme="mint"] .dashboard-search label{
+ color:#557b63!important;
+}
+body[data-theme="mint"] .dashboard-search input{
+ background:#f8fffb!important;
+ color:#365e4a!important;
+ border:1px solid #b5ddc4!important;
+ box-shadow:inset 0 1px 3px rgba(60,110,78,.06)!important;
+}
+body[data-theme="mint"] .dashboard-search input::placeholder{
+ color:#91a99a!important;
+}
+body[data-theme="mint"] .dashboard-search input:focus{
+ background:#fff!important;
+ border-color:#9fcfb1!important;
+ box-shadow:0 0 0 2px #c9ebd6!important;
+ outline:none!important;
+}
+body[data-theme="mint"] .dashboard-search>small{
+ color:#718b79!important;
+}
+body[data-theme="mint"] .dashboard-search-results button{
+ background:linear-gradient(145deg,#f7fffb,#e4f7ec)!important;
+ color:#426d55!important;
+ border:1px solid #b5ddc4!important;
+ box-shadow:0 2px 6px rgba(60,110,78,.06)!important;
+}
+body[data-theme="mint"] .dashboard-search-results button small{
+ color:#718b79!important;
+}
 </style></head><body>
 <header class="top"><div class="brandrow"><button type="button" class="logo logo-upload" id="adminAvatarBtn" aria-label="Upload Super Admin photo" title="Tap to add or change Super Admin photo"><span id="logoFallback">AI</span><img id="adminAvatarImg" alt="Super Admin profile photo" hidden></button><input class="avatar-file-input" id="adminAvatarInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="brand"><h1>ALL-IN-ONE APP</h1><p>One platform · Many businesses</p></div></div>
 <div class="adminline" id="adminLine">SUPER ADMIN · ONLINE</div>
