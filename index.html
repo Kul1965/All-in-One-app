@@ -2691,5 +2691,26 @@ function enablePasswordEye(root=document){
 }
 
 enablePasswordEye();
-supabase.auth.onAuthStateChange((e,session)=>{authSessionSnapshot=session||null;if(e==="SIGNED_OUT"){currentAdminUser=null;location.replace("login.html");return;}if(e==="INITIAL_SESSION"&&session&&!secureInitPromise){secureInitPromise=init();}});
+let signedOutRecoveryTimer=null;let signedOutRedirecting=false;
+supabase.auth.onAuthStateChange((e,session)=>{
+  authSessionSnapshot=session||null;
+  if(e==="SIGNED_OUT"){
+    if(signedOutRecoveryTimer)clearTimeout(signedOutRecoveryTimer);
+    signedOutRecoveryTimer=setTimeout(async()=>{
+      try{
+        const check=await supabase.auth.getSession();
+        if(check.data?.session?.access_token){
+          authSessionSnapshot=check.data.session;
+          signedOutRedirecting=false;
+          if(!currentAdminUser&&!secureInitPromise)secureInitPromise=init();
+          return;
+        }
+      }catch(error){console.warn("Session recovery check failed:",error);}
+      if(!signedOutRedirecting){signedOutRedirecting=true;currentAdminUser=null;location.replace("login.html");}
+    },900);
+    return;
+  }
+  if(e==="SIGNED_IN"||e==="TOKEN_REFRESHED")signedOutRedirecting=false;
+  if(e==="INITIAL_SESSION"&&session&&!secureInitPromise){secureInitPromise=init();}
+});
 </script></body></html>
