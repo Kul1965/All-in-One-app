@@ -1270,17 +1270,18 @@ async function renderFinanceWorkspace(){
   async function load(){
    const bid=biz.value;body.innerHTML='<div class="module-loading">वास्तविक कारोबार र ड्युटी विवरण लोड हुँदैछ…</div>';
    if(!await checkBusinessPermission(bid,"finance"))throw new Error("Finance अनुमति छैन।");
-   const [staffR,profileR,sessionR,payR,finR,salesR,memberR,capitalR]=await Promise.all([
+   const [staffR,profileR,sessionR,payR,finR,salesR,costR,memberR,capitalR]=await Promise.all([
     supabase.from("business_memberships").select("user_id,role,status").eq("business_id",bid).eq("status","active"),
     supabase.from("employee_profiles").select("user_id,job_title,hourly_rate,is_on_duty,employment_status").eq("business_id",bid),
     supabase.from("staff_duty_sessions").select("user_id,started_at,ended_at").eq("business_id",bid).not("ended_at","is",null).order("started_at",{ascending:false}).limit(5000),
     supabase.from("staff_payroll_transactions").select("*").eq("business_id",bid).order("transaction_date",{ascending:false}).limit(5000),
     supabase.from("business_financial_transactions").select("*").eq("business_id",bid).order("transaction_date",{ascending:false}).limit(5000),
-    supabase.from("sales").select("grand_total,status,created_at").eq("business_id",bid).limit(5000),
+    supabase.from("sales").select("id,grand_total,status,payment_status,created_at").eq("business_id",bid).limit(5000),
+    supabase.from("stock_movements").select("reference_id,quantity_delta,unit_cost").eq("business_id",bid).eq("movement_type","sale").eq("reference_type","sale").limit(10000),
     supabase.from("partnership_members").select("id,full_name,member_code,investment_amount,ownership_percent,is_active").eq("business_id",bid).order("full_name"),
     supabase.from("partnership_capital_transactions").select("member_id,transaction_type,amount").eq("business_id",bid).limit(5000)
    ]);
-   for(const r of [staffR,profileR,sessionR,payR,finR,salesR,memberR,capitalR])if(r.error)throw r.error;
+   for(const r of [staffR,profileR,sessionR,payR,finR,salesR,costR,memberR,capitalR])if(r.error)throw r.error;
    const staff=(staffR.data||[]).filter(x=>!["owner","admin"].includes(String(x.role||"").toLowerCase()));
    const uids=staff.map(x=>x.user_id),profilesR=uids.length?await supabase.from("platform_profiles").select("id,full_name,username,phone").in("id",uids):{data:[],error:null};
    if(profilesR.error)throw profilesR.error;
@@ -1289,12 +1290,15 @@ async function renderFinanceWorkspace(){
    const payByUser=new Map();(payR.data||[]).forEach(x=>{if(!payByUser.has(x.user_id))payByUser.set(x.user_id,[]);payByUser.get(x.user_id).push(x);});
    const earned=staff.reduce((sum,m)=>sum+(hours.get(m.user_id)||0)*Number(employees.get(m.user_id)?.hourly_rate||0),0);
    const paid=(payR.data||[]).reduce((sum,x)=>sum+Number(x.amount||0),0);
-   const salesTotal=(salesR.data||[]).filter(x=>!["cancelled","canceled","void","deleted"].includes(String(x.status||"").toLowerCase())).reduce((sum,x)=>sum+Number(x.grand_total||0),0);
+   const paidSales=(salesR.data||[]).filter(x=>String(x.payment_status||"").toLowerCase()==="paid"&&!["cancelled","canceled","void","deleted"].includes(String(x.status||"").toLowerCase()));
+   const salesTotal=paidSales.reduce((sum,x)=>sum+Number(x.grand_total||0),0);
+   const paidSaleIds=new Set(paidSales.map(x=>x.id));
+   const costOfGoods=(costR.data||[]).filter(x=>paidSaleIds.has(x.reference_id)).reduce((sum,x)=>sum+Math.abs(Number(x.quantity_delta||0))*Number(x.unit_cost||0),0);
    const income=(finR.data||[]).filter(x=>x.transaction_type==="income").reduce((sum,x)=>sum+Number(x.amount||0),0);
    const expenses=(finR.data||[]).filter(x=>x.transaction_type==="expense").reduce((sum,x)=>sum+Number(x.amount||0),0);
-   const profit=salesTotal+income-expenses-earned;
+   const profit=salesTotal-costOfGoods+income-expenses-earned;
    const q=(c.querySelector("#financeSearch")?.value||"").toLowerCase().trim();
-   body.innerHTML='<div class="module-grid"><div class="module-stat"><small>बिक्री आम्दानी</small><strong>'+money(salesTotal)+'</strong></div><div class="module-stat"><small>अन्य आम्दानी</small><strong>'+money(income)+'</strong></div><div class="module-stat"><small>व्यवसाय खर्च</small><strong>'+money(expenses)+'</strong></div><div class="module-stat"><small>कमाएको स्टाफ तलब</small><strong>'+money(earned)+'</strong></div><div class="module-stat"><small>तलब/अग्रिम भुक्तानी</small><strong>'+money(paid)+'</strong></div><div class="module-stat"><small>अनुमानित नाफा–घाटा</small><strong>'+money(profit)+'</strong></div></div><div class="module-card"><h3>＋ कारोबार लेख्नुहोस्</h3><div class="business-actions"><button type="button" id="financeIncome">＋ आम्दानी</button><button type="button" id="financeExpense">− खर्च</button></div><p class="module-help">POS बिक्री बिक्री आम्दानीमा स्वतः समेटिन्छ। यहाँ अन्य आम्दानी वा बिक्रीबाहेकका खर्च मात्र लेख्नुहोस्।</p></div><div class="module-card"><h3>👥 स्टाफ तलब तथा स्टेटमेन्ट</h3><input id="financeSearch" type="search" placeholder="स्टाफको नाम वा काम खोज्नुहोस्"><div class="module-list" id="financeStaffList"></div></div><div class="module-card"><h3>🤝 लगानीकर्ता / सदस्य खोज्नुहोस्</h3><div class="module-list" id="financeMemberList"></div></div><div class="module-card"><h3>📚 आम्दानी तथा खर्च अभिलेख</h3><div class="module-list">'+((finR.data||[]).map(x=>'<div class="business-row"><div><strong>'+(x.transaction_type==="income"?"＋ आम्दानी":"− खर्च")+' · '+escapeHtml(x.category||"अन्य")+'</strong><small>'+escapeHtml(x.transaction_date)+' · '+escapeHtml(x.notes||"विवरण छैन")+'</small></div><strong>'+money(x.amount)+'</strong></div>').join("")||'<div class="module-empty">अहिलेसम्म अन्य आम्दानी/खर्च लेखिएको छैन।</div>')+'</div></div>';
+   body.innerHTML='<div class="module-grid"><div class="module-stat"><small>बिक्री आम्दानी</small><strong>'+money(salesTotal)+'</strong></div><div class="module-stat"><small>अन्य आम्दानी</small><strong>'+money(income)+'</strong></div><div class="module-stat"><small>व्यवसाय खर्च</small><strong>'+money(expenses)+'</strong></div><div class="module-stat"><small>बिक्री सामान लागत (COGS)</small><strong>'+money(costOfGoods)+'</strong></div><div class="module-stat"><small>कमाएको स्टाफ तलब</small><strong>'+money(earned)+'</strong></div><div class="module-stat"><small>तलब/अग्रिम भुक्तानी</small><strong>'+money(paid)+'</strong></div><div class="module-stat"><small>अनुमानित नाफा–घाटा</small><strong>'+money(profit)+'</strong></div></div><div class="module-card"><h3>＋ कारोबार लेख्नुहोस्</h3><div class="business-actions"><button type="button" id="financeIncome">＋ आम्दानी</button><button type="button" id="financeExpense">− खर्च</button></div><p class="module-help">POS बिक्री बिक्री आम्दानीमा स्वतः समेटिन्छ। यहाँ अन्य आम्दानी वा बिक्रीबाहेकका खर्च मात्र लेख्नुहोस्।</p></div><div class="module-card"><h3>👥 स्टाफ तलब तथा स्टेटमेन्ट</h3><input id="financeSearch" type="search" placeholder="स्टाफको नाम वा काम खोज्नुहोस्"><div class="module-list" id="financeStaffList"></div></div><div class="module-card"><h3>🤝 लगानीकर्ता / सदस्य खोज्नुहोस्</h3><div class="module-list" id="financeMemberList"></div></div><div class="module-card"><h3>📚 आम्दानी तथा खर्च अभिलेख</h3><div class="module-list">'+((finR.data||[]).map(x=>'<div class="business-row"><div><strong>'+(x.transaction_type==="income"?"＋ आम्दानी":"− खर्च")+' · '+escapeHtml(x.category||"अन्य")+'</strong><small>'+escapeHtml(x.transaction_date)+' · '+escapeHtml(x.notes||"विवरण छैन")+'</small></div><strong>'+money(x.amount)+'</strong></div>').join("")||'<div class="module-empty">अहिलेसम्म अन्य आम्दानी/खर्च लेखिएको छैन।</div>')+'</div></div>';
    const list=body.querySelector("#financeStaffList"),memberList=body.querySelector("#financeMemberList");
    function drawStaff(){
     const term=body.querySelector("#financeSearch").value.toLowerCase().trim();
