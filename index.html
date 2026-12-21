@@ -973,6 +973,74 @@ body[data-theme="mint"] .crm-search-wrap input#crmSearch::placeholder{color:#91a
 body[data-theme="mint"] .crm-search-wrap:focus-within{
  border-color:#83c6a0;box-shadow:0 0 0 3px #d8f1e2,0 3px 10px rgba(60,110,78,.08);
 }
+
+/* Orders page: replace dark-green panels/cards with the light Mint palette */
+body[data-theme="mint"] .customer-orders-heading,
+body[data-theme="mint"] .customer-orders-controls,
+body[data-theme="mint"] .customer-order-full,
+body[data-theme="mint"] .customer-orders-stats article{
+ background:linear-gradient(145deg,#f4fff8,#def5e7)!important;
+ color:#365e4a!important;
+ border:1px solid #b5ddc4!important;
+ box-shadow:0 4px 14px rgba(60,110,78,.09),inset 0 1px #fff!important;
+}
+body[data-theme="mint"] .customer-orders-heading h2,
+body[data-theme="mint"] .customer-order-full h3,
+body[data-theme="mint"] .order-one-invoice b,
+body[data-theme="mint"] .customer-order-detail-grid b,
+body[data-theme="mint"] .customer-order-full summary{
+ color:#426d55!important;
+}
+body[data-theme="mint"] .customer-orders-heading span,
+body[data-theme="mint"] .customer-orders-heading p,
+body[data-theme="mint"] .customer-orders-controls label,
+body[data-theme="mint"] .customer-orders-stats small,
+body[data-theme="mint"] .order-one-invoice small,
+body[data-theme="mint"] .customer-order-full header small,
+body[data-theme="mint"] .customer-order-detail-grid p,
+body[data-theme="mint"] .customer-order-full details p{
+ color:#718b79!important;
+}
+body[data-theme="mint"] .customer-orders-controls select,
+body[data-theme="mint"] .customer-orders-controls input,
+body[data-theme="mint"] .customer-order-full select,
+body[data-theme="mint"] .customer-order-full input{
+ background:#f8fffb!important;
+ color:#365e4a!important;
+ border:1px solid #b5ddc4!important;
+}
+body[data-theme="mint"] .customer-orders-controls input::placeholder,
+body[data-theme="mint"] .customer-order-full input::placeholder{color:#91a99a!important}
+body[data-theme="mint"] .customer-orders-controls select:focus,
+body[data-theme="mint"] .customer-orders-controls input:focus,
+body[data-theme="mint"] .customer-order-full select:focus,
+body[data-theme="mint"] .customer-order-full input:focus{
+ outline:none!important;border-color:#9fcfb1!important;box-shadow:0 0 0 3px #d8f1e2!important;
+}
+body[data-theme="mint"] .customer-orders-stats b,
+body[data-theme="mint"] .customer-order-full header>strong,
+body[data-theme="mint"] .order-one-amount{color:#4c9270!important}
+body[data-theme="mint"] .customer-order-full.order-pending,
+body[data-theme="mint"] .customer-order-full.order-transit,
+body[data-theme="mint"] .customer-order-full.order-delivered,
+body[data-theme="mint"] .customer-order-full.order-issue,
+body[data-theme="mint"] .customer-order-full.order-cancelled{
+ background:linear-gradient(145deg,#f4fff8,#def5e7)!important;
+ border-color:#b5ddc4!important;
+}
+body[data-theme="mint"] .customer-order-full .order-status-dot{background:#9fcfb1!important}
+body[data-theme="mint"] .customer-order-full.order-pending .order-status-dot{background:#9fcfb1!important}
+body[data-theme="mint"] .customer-order-full.order-transit .order-status-dot{background:#8fc9b0!important}
+body[data-theme="mint"] .customer-order-full.order-delivered .order-status-dot{background:#78bd98!important}
+body[data-theme="mint"] .customer-order-detail-grid p{
+ background:#effbf3!important;border:1px solid #d0ead9!important;
+}
+body[data-theme="mint"] .customer-order-full details{border-color:#c5e2cf!important}
+body[data-theme="mint"] .customer-order-full .business-actions button{
+ background:linear-gradient(145deg,#f4fff8,#d5efdf)!important;
+ color:#426d55!important;border:1px solid #b5ddc4!important;
+ box-shadow:0 3px 0 #c0dfca,inset 0 1px #fff!important;
+}
 </style></head><body>
 <header class="top"><div class="brandrow"><button type="button" class="logo logo-upload" id="adminAvatarBtn" aria-label="Upload Super Admin photo" title="Tap to add or change Super Admin photo"><span id="logoFallback">AI</span><img id="adminAvatarImg" alt="Super Admin profile photo" hidden></button><input class="avatar-file-input" id="adminAvatarInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="brand"><h1>ALL-IN-ONE APP</h1><p>One platform · Many businesses</p></div></div>
 <div class="adminline" id="adminLine">SUPER ADMIN · ONLINE</div>
