@@ -680,6 +680,64 @@ body[data-theme="mint"] .crm-modal input,
 body[data-theme="mint"] .crm-modal select,
 body[data-theme="mint"] .crm-modal textarea{background:#effff6!important;color:#155c43!important;border-color:#9acfb4!important}
 
+
+/* Staff cards: remove dark bottle-green fills; use the existing light Mint palette */
+.staff-member-card,
+.staff-hub-person,
+.staff-hub-order-lookup,
+.staff-hub-head,
+.staff-hub-filters,
+.staff-hub-summary article,
+.staff-hub-details,
+.staff-delivery-card,
+.staff-work-welcome,
+.staff-work-stats article,
+.staff-work-duty{
+  background:linear-gradient(145deg,#f5fff9,#e6f6ed)!important;
+  border-color:#c7dfd0!important;
+  color:#234b39!important;
+  box-shadow:0 4px 14px rgba(30,75,50,.08)!important;
+}
+.staff-card-identity strong,
+.staff-hub-head h2,
+.staff-hub-person-name h3,
+.staff-hub-order-lookup h3,
+.staff-hub-summary b,
+.staff-hub-details summary,
+.staff-work-welcome h2,
+.staff-work-attendance h3,
+.staff-work-stats strong,
+.staff-delivery-card strong,
+.staff-work-history b{
+  color:#205c42!important;
+}
+.staff-card-identity small,.staff-card-details span,
+.staff-hub-head p,.staff-hub-head>div:first-child>span,
+.staff-hub-person-name span,.staff-hub-person-name small,
+.staff-hub-summary small,.staff-hub-order-lookup p,
+.staff-hub-filters label,.staff-hub-order p,.staff-hub-att-row,
+.staff-hub-foot,.staff-work-welcome p,.staff-work-stats small,
+.staff-delivery-card p,.staff-work-history>div,.staff-work-duty{
+  color:#587565!important;
+}
+.staff-hub-metrics div,.staff-hub-details,
+.staff-hub-filters input,.staff-hub-filters select,
+.staff-hub-order-lookup input,.staff-work-stats article,
+.staff-delivery-card{
+  background:#f5fff9!important;
+  border-color:#c7dfd0!important;
+  color:#234b39!important;
+}
+.staff-hub-metrics small,.staff-hub-metrics b,
+.staff-hub-status,.staff-hub-order-title b,
+.staff-hub-att-row b{
+  color:#205c42!important;
+}
+.staff-card-placeholder,.staff-hub-avatar,.staff-work-avatar,
+.staff-duty-head img,.staff-duty-avatar{
+  background:#d8eee1!important;
+  border-color:#a9cfb8!important;
+}
 </style></head><body>
 <header class="top"><div class="brandrow"><button type="button" class="logo logo-upload" id="adminAvatarBtn" aria-label="Upload Super Admin photo" title="Tap to add or change Super Admin photo"><span id="logoFallback">AI</span><img id="adminAvatarImg" alt="Super Admin profile photo" hidden></button><input class="avatar-file-input" id="adminAvatarInput" type="file" accept="image/jpeg,image/png,image/webp"><div class="brand"><h1>ALL-IN-ONE APP</h1><p>One platform · Many businesses</p></div></div>
 <div class="adminline" id="adminLine">SUPER ADMIN · ONLINE</div>
