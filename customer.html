@@ -242,7 +242,7 @@ async function loadTracking(){
  let deliveryOtps=new Map();try{deliveryOtps=await loadCustomerOrderOtps()}catch(otpError){console.warn("Delivery OTPs could not load",otpError)}
  const stamp=v=>v?new Date(v).toLocaleString():"Not updated";
  $("trackingList").innerHTML=deliveries.map(d=>{
-  const info=deliveryStatusInfo(d.status),name=String(d.delivery_person||"").trim()||"Delivery partner not assigned";
+  const info=deliveryStatusInfo(d.status);if(String(d.status||"").toLowerCase()==="delivered"&&!d.otp_verified_at){info.label="DELIVERY CHECK NEEDED";info.step=4;}const name=String(d.delivery_person||"").trim()||"Delivery partner not assigned";
   const photoPath=String(d.delivery_person_photo||"").trim();
   const photoUrl=photoPath?db.storage.from("admin-avatars").getPublicUrl(photoPath).data.publicUrl:"";
   const key=String(d.status||"pending").toLowerCase();
