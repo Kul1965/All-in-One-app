@@ -1277,7 +1277,7 @@ async function renderCommitteeWorkspace(){
   <div class="notice">महत्त्वपूर्ण: वास्तविक चिट/कमिटी रकम चलाउनु अघि सम्बन्धित देशको कानुनी अनुमति, नियम, शुल्क र सदस्य सहमति स्पष्ट गरिनेछ।</div>`;
 }
 
-function renderFinanceWorkspace(){
+async function renderFinanceWorkspace(){
  const c=document.getElementById("moduleContent"),requestedBusiness=new URLSearchParams(location.search).get("business");
  c.innerHTML='<div class="module-loading">व्यवसायको हिसाब खुल्दैछ…</div>';
  try{
