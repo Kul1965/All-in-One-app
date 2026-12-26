@@ -1315,14 +1315,20 @@ async function renderCommitteeWorkspace(){
     return;
    }
    if(page==="operator-qr"&&isOperator){
-    const {data:assignment,error:assignmentError}=await supabase.from("committee_operator_assignments").select("committee_id,member_id").eq("user_id",authUser.id).eq("status","active").maybeSingle();
-    if(assignmentError)throw assignmentError;
-    const operatorMember=members.find(m=>m.id===assignment?.member_id);
-    const dashboardUrl=new URL("./index.html?open=committee",location.href).href;
-    const loginUrl=new URL("./login.html",location.href);loginUrl.searchParams.set("next",dashboardUrl);
-    pageHost.innerHTML='<section class="cm-panel"><h3>📲 मेरो सञ्चालक Dashboard QR</h3><p class="cm-help">यो QR स्क्यान गर्दा Login पेज खुल्छ। आफ्नो Username र Password राखेपछि Committee Dashboard खुल्छ। Password QR मा राखिएको छैन।</p><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><div id="cmMyOperatorQr" style="background:#fff;padding:12px;border-radius:14px;min-width:220px;min-height:220px"></div><div style="flex:1;min-width:180px"><strong style="color:#ffdf82">'+esc(operatorMember?.full_name||"समिति सञ्चालक")+'</strong><p class="cm-help">सदस्य नं.: '+esc(operatorMember?.member_no||"—")+'</p><button type="button" class="cm-primary" id="cmPrintMyOperatorQr">QR Print गर्नुहोस्</button></div></div></section>';
-    const qrBox=pageHost.querySelector("#cmMyOperatorQr");if(window.QRCode)new window.QRCode(qrBox,{text:loginUrl.href,width:196,height:196,colorDark:"#061e17",colorLight:"#ffffff",correctLevel:window.QRCode.CorrectLevel?window.QRCode.CorrectLevel.M:1});else qrBox.textContent="QR library loading…";
-    pageHost.querySelector("#cmPrintMyOperatorQr")?.addEventListener("click",()=>{const img=qrBox.querySelector("img")||(()=>{const c=qrBox.querySelector("canvas");if(!c)return null;const x=new Image();x.src=c.toDataURL("image/png");return x;})();if(!img)return showToast("QR तयार भएन।");const w=window.open("","_blank","width=420,height=520");if(!w)return showToast("Print का लागि pop-up अनुमति दिनुहोस्।");w.document.write('<html><head><title>Committee Operator Dashboard QR</title></head><body style="font:16px Arial;text-align:center;padding:24px"><h2>'+esc(group?.name||"KP Committee Manager")+'</h2><h3>'+esc(operatorMember?.full_name||"समिति सञ्चालक")+'</h3><p>सञ्चालक Dashboard Login QR</p><img src="'+img.src+'" style="width:240px;height:240px"><p>Scan गरेर Login गर्नुहोस्।</p></body></html>');w.document.close();w.onload=()=>w.print();});
+    pageHost.innerHTML='<section class="cm-panel"><h3>📲 मेरो सञ्चालक Dashboard QR</h3><p class="cm-help">QR विवरण ल्याउँदैछ…</p><div id="cmMyOperatorQr" style="background:#fff;padding:12px;border-radius:14px;min-width:220px;min-height:220px;display:inline-grid;place-items:center"></div></section>';
+    (async()=>{
+     try{
+      const {data:assignment,error:assignmentError}=await supabase.from("committee_operator_assignments").select("committee_id,member_id").eq("user_id",authUser.id).eq("status","active").maybeSingle();
+      if(assignmentError)throw assignmentError;
+      const operatorMember=members.find(m=>m.id===assignment?.member_id);
+      const dashboardUrl=new URL("./index.html?open=committee",location.href).href;
+      const loginUrl=new URL("./login.html",location.href);loginUrl.searchParams.set("next",dashboardUrl);
+      pageHost.innerHTML='<section class="cm-panel"><h3>📲 मेरो सञ्चालक Dashboard QR</h3><p class="cm-help">यो QR स्क्यान गर्दा Login पेज खुल्छ। आफ्नो Username र Password राखेपछि Committee Dashboard खुल्छ। Password QR मा राखिएको छैन।</p><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><div id="cmMyOperatorQr" style="background:#fff;padding:12px;border-radius:14px;min-width:220px;min-height:220px"></div><div style="flex:1;min-width:180px"><strong style="color:#ffdf82">'+esc(operatorMember?.full_name||"समिति सञ्चालक")+'</strong><p class="cm-help">सदस्य नं.: '+esc(operatorMember?.member_no||"—")+'</p><button type="button" class="cm-primary" id="cmPrintMyOperatorQr">QR Print गर्नुहोस्</button></div></div></section>';
+      const qrBox=pageHost.querySelector("#cmMyOperatorQr");
+      if(window.QRCode)new window.QRCode(qrBox,{text:loginUrl.href,width:196,height:196,colorDark:"#061e17",colorLight:"#ffffff",correctLevel:window.QRCode.CorrectLevel?window.QRCode.CorrectLevel.M:1});else qrBox.textContent="QR library loading…";
+      pageHost.querySelector("#cmPrintMyOperatorQr")?.addEventListener("click",()=>{const img=qrBox.querySelector("img")||(()=>{const c=qrBox.querySelector("canvas");if(!c)return null;const x=new Image();x.src=c.toDataURL("image/png");return x;})();if(!img)return showToast("QR तयार भएन।");const w=window.open("","_blank","width=420,height=520");if(!w)return showToast("Print का लागि pop-up अनुमति दिनुहोस्।");w.document.write('<html><head><title>Committee Operator Dashboard QR</title></head><body style="font:16px Arial;text-align:center;padding:24px"><h2>'+esc(group?.name||"KP Committee Manager")+'</h2><h3>'+esc(operatorMember?.full_name||"समिति सञ्चालक")+'</h3><p>सञ्चालक Dashboard Login QR</p><img src="'+img.src+'" style="width:240px;height:240px"><p>Scan गरेर Login गर्नुहोस्।</p></body></html>');w.document.close();w.onload=()=>w.print();});
+     }catch(err){pageHost.innerHTML='<section class="cm-panel"><div class="cm-empty">सञ्चालक QR लोड भएन: '+esc(err.message||"त्रुटि")+'</div></section>';}
+    })();
     return;
    }
    if(page==="dashboard"){
