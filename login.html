@@ -238,7 +238,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       let saveTimer;
       const { data: saved, error: sessionError } = await Promise.race([
         sessionSave,
-        new Promise((_, reject) => { saveTimer = setTimeout(() => reject(new Error("Secure session save atak gaya. Browser ke dusre All-in-One tabs band karke page dobara kholein.")), 15000); })
+        new Promise((_, reject) => { saveTimer = setTimeout(() => reject(new Error("Secure session save 60 seconds tak complete nahi hua. Dusre All-in-One tabs band karke normal Chrome tab mein dobara try karein.")), 60000); })
       ]).finally(() => clearTimeout(saveTimer));
       if (sessionError) throw new Error("Session save nahi hui: " + sessionError.message);
       const verifyPromise = client.auth.getSession();
