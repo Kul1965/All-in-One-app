@@ -1070,7 +1070,7 @@ body[data-theme="mint"] .customer-order-full .business-actions button{
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
-const supabase=createClient("https://afqobtagblejkefbywea.supabase.co","sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",{auth:{storageKey:"all-in-one-app-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const committeePortal=new URLSearchParams(location.search).get("open")==="committee";const supabase=createClient("https://afqobtagblejkefbywea.supabase.co","sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",{auth:{storageKey:committeePortal?"all-in-one-committee-auth-v1":"all-in-one-app-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const toast=document.getElementById("toast");let toastTimer;let currentAdminUser=null;let currentAvatarPath=null;let messengerChannel=null;let secureInitPromise=null;let authSessionSnapshot=null;
 function showToast(s){if(!toast){console.warn("Toast element is missing:",s);return}toast.textContent=s;toast.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>{if(toast)toast.style.display="none"},3200)}
 function setText(id,value){const el=document.getElementById(id);if(el)el.textContent=value;else console.warn("Missing UI element:",id)}
