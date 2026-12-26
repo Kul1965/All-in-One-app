@@ -3056,4 +3056,23 @@ supabase.auth.onAuthStateChange((e,session)=>{
   if(e==="SIGNED_IN"||e==="TOKEN_REFRESHED")signedOutRedirecting=false;
   if(e==="INITIAL_SESSION"&&session&&!secureInitPromise){secureInitPromise=init();}
 });
+// Explicit startup fallback: some mobile/PWA browsers may miss INITIAL_SESSION
+// while restoring the committee-specific Supabase storage key.
+if(!secureInitPromise){
+  secureInitPromise=(async()=>{
+    try{
+      const result=await Promise.race([supabase.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Session restore timed out. Please refresh and sign in again.")),10000))]);
+      authSessionSnapshot=result.data?.session||authSessionSnapshot;
+      await init();
+    }catch(error){
+      setText("cloudStatusText","SESSION ERROR");
+      setText("cloudStatusHint",error?.message||"Secure session restore failed.");
+      const host=document.getElementById("moduleContent");
+      if(new URLSearchParams(location.search).get("open")==="committee"&&host){
+        host.innerHTML='<div class="module-empty">सञ्चालक Login Session खुल्न सकेन। कृपया Committee Login बाट फेरि Login गर्नुहोस्।<br><button type="button" id="cmSessionRetry" class="cm-primary">फेरि प्रयास गर्नुहोस्</button></div>';
+        document.getElementById("cmSessionRetry")?.addEventListener("click",()=>location.replace("./committee-login.html"));
+      }
+    }
+  })();
+}
 </script></body></html>
