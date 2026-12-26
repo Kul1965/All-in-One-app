@@ -1088,7 +1088,7 @@ body[data-theme="mint"] .customer-order-full .business-actions button{
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
-const committeePortal=new URLSearchParams(location.search).get("open")==="committee";if(committeePortal)document.body.classList.add("committee-portal");const supabase=createClient("https://afqobtagblejkefbywea.supabase.co","sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",{auth:{storageKey:committeePortal?"all-in-one-committee-auth-v1":"all-in-one-app-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let committeePortal=new URLSearchParams(location.search).get("open")==="committee";if(committeePortal)document.body.classList.add("committee-portal");const supabase=createClient("https://afqobtagblejkefbywea.supabase.co","sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",{auth:{storageKey:committeePortal?"all-in-one-committee-auth-v1":"all-in-one-app-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const toast=document.getElementById("toast");let toastTimer;let currentAdminUser=null;let currentAvatarPath=null;let messengerChannel=null;let secureInitPromise=null;let authSessionSnapshot=null;
 function showToast(s){if(!toast){console.warn("Toast element is missing:",s);return}toast.textContent=s;toast.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>{if(toast)toast.style.display="none"},3200)}
 function setText(id,value){const el=document.getElementById(id);if(el)el.textContent=value;else console.warn("Missing UI element:",id)}
@@ -1125,6 +1125,10 @@ async function init(){
     const profileCheck=await Promise.race([supabase.from("platform_profiles").select("id,full_name,username,avatar_path").eq("id",user.id).maybeSingle(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Profile database check timed out")),12000))]);
     if(profileCheck.error)throw new Error("Profile database: "+profileCheck.error.message);
     if(!profileCheck.data){setText("cloudStatusText","PROFILE CHECK");showToast("Login is valid, but this account has no All-in-One profile yet.");await supabase.auth.signOut({scope:"local"});location.replace("login.html");return}
+    // pavitra1 is a committee-only account. Force the committee-only shell even when
+    // the user enters through the general login URL or an old PWA shortcut.
+    const isPavitraCommitteeAccount=String(profileCheck.data.username||"").trim().toLowerCase()==="pavitra1";
+    if(isPavitraCommitteeAccount){committeePortal=true;document.body.classList.add("committee-portal");}
     // Verify Super Admin first. Do not let unrelated customer/staff table checks block the platform owner.
     setText("cloudStatusText","VERIFYING ACCESS");
     const adminCheck=await Promise.race([
@@ -1136,6 +1140,7 @@ async function init(){
     const operatorCheck=await Promise.race([supabase.from("committee_operator_assignments").select("committee_id,member_id").eq("user_id",user.id).eq("status","active"),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Committee operator access check timed out. Refresh गरेर फेरि प्रयास गर्नुहोस्।")),12000))]);
     if(operatorCheck.error)throw new Error("Committee operator verification failed: "+operatorCheck.error.message);
     const isCommitteeOperator=(operatorCheck.data||[]).length>0;
+    if(isPavitraCommitteeAccount&&!isCommitteeOperator){throw new Error("pavitra1 को सक्रिय Committee Operator नियुक्ति प्रमाणित भएन। सुरक्षा कारणले Billing बन्द गरिएको छ।");}
     if(isCommitteeOperator&&!isSuperAdmin){
       const operatorMemberId=operatorCheck.data[0]?.member_id;
       if(operatorMemberId){
