@@ -18,7 +18,7 @@
     panel.innerHTML='<section style="width:min(100%,440px);padding:25px;border:1px solid #b18b35;border-radius:22px;background:#0b3024"><h2 style="color:#f2bd42">App सुरु हुन सकेन</h2><p style="line-height:1.6">Login script वा network जाँच अड्किएको छ। कृपया फेरि प्रयास गर्नुहोस्। समिति सञ्चालकका लागि सामान्य Billing खोलिएको छैन।</p><button id="aioStartupRetry" type="button" style="min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#f2bd42;color:#211803;font-weight:800">फेरि Login गर्नुहोस्</button></section>';
     document.body.appendChild(panel);
     document.getElementById("aioStartupRetry").addEventListener("click",function(){window.location.replace(committee?"./committee-login.html":"./login.html");});
-  },5000);
+  },60000);
 })();
 </script>
 <style>
@@ -3139,11 +3139,19 @@ if(!secureInitPromise){
     }catch(error){
       setText("cloudStatusText","SESSION ERROR");
       setText("cloudStatusHint",error?.message||"Secure session restore failed.");
-      const host=document.getElementById("moduleContent");
-      if(new URLSearchParams(location.search).get("open")==="committee"&&host){
-        host.innerHTML='<div class="module-empty">सञ्चालक Login Session खुल्न सकेन। कृपया Committee Login बाट फेरि Login गर्नुहोस्।<br><button type="button" id="cmSessionRetry" class="cm-primary">फेरि प्रयास गर्नुहोस्</button></div>';
-        document.getElementById("cmSessionRetry")?.addEventListener("click",()=>location.replace("./committee-login.html"));
-      }
+      document.documentElement.classList.remove("aio-auth-pending");
+      const committee=new URLSearchParams(location.search).get("open")==="committee";
+      const panel=document.createElement("main");
+      panel.id="aioSessionRecovery";
+      panel.setAttribute("role","alert");
+      panel.style.cssText="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:22px;background:#041a14;color:#f4f8f4;font:16px system-ui,sans-serif;text-align:center";
+      const section=document.createElement("section");
+      section.style.cssText="width:min(100%,440px);padding:25px;border:1px solid #b18b35;border-radius:22px;background:#0b3024";
+      const heading=document.createElement("h2");heading.style.color="#f2bd42";heading.textContent="Login Session खुल्न सकेन";
+      const message=document.createElement("p");message.style.lineHeight="1.6";message.textContent="App ले सुरक्षित Login Session पुनः खोल्न सकेन। कृपया फेरि Login गर्नुहोस्।";
+      const detail=document.createElement("p");detail.style.cssText="font-size:12px;color:#a6c8bb;overflow-wrap:anywhere";detail.textContent=error?.message||"Session restore failed";
+      const button=document.createElement("button");button.type="button";button.textContent="फेरि Login गर्नुहोस्";button.style.cssText="min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#f2bd42;color:#211803;font-weight:800";button.addEventListener("click",()=>location.replace(committee?"./committee-login.html":"./login.html"));
+      section.append(heading,message,detail,button);panel.append(section);document.body.append(panel);
     }
   })();
 }
