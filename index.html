@@ -1172,6 +1172,13 @@ async function init(){
     if(superAdminButton)superAdminButton.hidden=!isSuperAdmin;const dataCleanupCard=document.querySelector('[data-module="Data Backup & Cleanup"]');if(dataCleanupCard)dataCleanupCard.hidden=!isSuperAdmin;document.querySelectorAll('[data-menu-name="Data Backup & Cleanup"]').forEach(el=>el.hidden=!isSuperAdmin);
     setText("cloudStatusText","CLOUD LIVE");setText("cloudStatusHint","ROLE VERIFIED · SECURE SYNC");
     const routeParams=new URLSearchParams(location.search);
+    // Committee operators are restricted to the Committee workspace even if they
+    // arrive from a stale/general login URL without ?open=committee.
+    if(isCommitteeOperator&&!isSuperAdmin){
+      document.body.classList.add("committee-portal");
+      await loadWorkspaceModule("committee");
+      return;
+    }
     if(routeParams.get("open")==="committee"){loadWorkspaceModule("committee");return;}
     if(routeParams.get("open")==="recipe-maker"){
       const slug=routeParams.get("business");
