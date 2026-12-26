@@ -3070,6 +3070,6 @@ supabase.auth.onAuthStateChange((e,session)=>{
     return;
   }
   if(e==="SIGNED_IN"||e==="TOKEN_REFRESHED")signedOutRedirecting=false;
-  if(e==="INITIAL_SESSION"&&session&&!secureInitPromise){secureInitPromise=init();}
+  if(e==="INITIAL_SESSION"&&session&&!secureInitPromise){setTimeout(()=>{if(!currentAdminUser&&!secureInitPromise)secureInitPromise=init();},0);}
 });
 </script></body></html>
