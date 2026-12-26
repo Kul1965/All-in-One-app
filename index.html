@@ -1041,7 +1041,7 @@ body[data-theme="mint"] .customer-order-full .business-actions button{
  color:#426d55!important;border:1px solid #b5ddc4!important;
  box-shadow:0 3px 0 #c0dfca,inset 0 1px #fff!important;
 }
-</style></head><body>
+.committee-portal{padding-bottom:12px!important}.committee-portal>.top,.committee-portal>.navwrap,.committee-portal>nav.bottom{display:none!important}.committee-portal #home> :not(#workspacePanel){display:none!important}.committee-portal #workspacePanel{display:block!important;margin:0!important;padding:10px 6px 20px!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:100vh;background:transparent!important}.committee-portal #workspacePanel>.panel-heading{display:none!important}.committee-portal #moduleContent{width:100%;max-width:100%;margin:0!important}.committee-portal .cm-shell{margin-top:0!important}.committee-portal #toast{z-index:2147483647}</style></head><body>
 <header class="top"><div class="brandrow"><button type="button" class="logo logo-upload" id="adminAvatarBtn" aria-label="Upload Super Admin photo" title="Tap to add or change Super Admin photo"><span id="logoFallback">AI</span><img id="adminAvatarImg" alt="Super Admin profile photo" hidden></button><input class="avatar-file-input" id="adminAvatarInput" type="file" accept="image/*"><div class="brand"><h1>ALL-IN-ONE APP</h1><p>One platform · Many businesses</p></div></div>
 <div class="adminline" id="adminLine">SUPER ADMIN · ONLINE</div>
 <div id="header-admin-status" class="statusrow">
@@ -1070,7 +1070,7 @@ body[data-theme="mint"] .customer-order-full .business-actions button{
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
-const committeePortal=new URLSearchParams(location.search).get("open")==="committee";const supabase=createClient("https://afqobtagblejkefbywea.supabase.co","sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",{auth:{storageKey:committeePortal?"all-in-one-committee-auth-v1":"all-in-one-app-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const committeePortal=new URLSearchParams(location.search).get("open")==="committee";if(committeePortal)document.body.classList.add("committee-portal");const supabase=createClient("https://afqobtagblejkefbywea.supabase.co","sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",{auth:{storageKey:committeePortal?"all-in-one-committee-auth-v1":"all-in-one-app-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const toast=document.getElementById("toast");let toastTimer;let currentAdminUser=null;let currentAvatarPath=null;let messengerChannel=null;let secureInitPromise=null;let authSessionSnapshot=null;
 function showToast(s){if(!toast){console.warn("Toast element is missing:",s);return}toast.textContent=s;toast.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>{if(toast)toast.style.display="none"},3200)}
 function setText(id,value){const el=document.getElementById(id);if(el)el.textContent=value;else console.warn("Missing UI element:",id)}
