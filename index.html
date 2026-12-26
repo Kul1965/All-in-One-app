@@ -1312,6 +1312,18 @@ async function renderCommitteeWorkspace(){
    }else if(page==="payouts"){
     pageHost.innerHTML=panel("💸 सदस्यलाई भुक्तानी",'<form id="cmPayout" class="cm-form"><div class="cm-field"><label>राउन्ड नं. (Automatic)</label><input name="installment_no" type="number" value="'+(Math.max(0,...payouts.map(x=>Number(x.installment_no)||0))+1)+'" readonly></div><div class="cm-field"><label>सदस्य</label><select name="member_id">'+active.map(m=>'<option value="'+m.id+'">'+esc(m.full_name)+'</option>').join("")+'</select></div><div class="cm-field"><label>कुल रकम (₹)</label><input name="gross_amount" type="number" min=".01" step=".01" required></div><div class="cm-field"><label>बोली छुट (₹)</label><input name="bid_discount" type="number" min="0" step=".01" value="0"></div><div class="cm-field"><label>भुक्तानी मिति</label><input name="payout_date" type="date" value="'+new Date().toISOString().slice(0,10)+'" required></div><div class="cm-field"><label>भुक्तानी माध्यम</label><select name="payout_method"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank</option></select></div><button class="cm-primary full" type="submit">💸 भुक्तानी सुरक्षित गर्नुहोस्</button></form>'+payouts.map(x=>'<article class="cm-row"><div><strong>'+esc(memberName(x.member_id))+' · Round '+x.installment_no+'</strong><small>'+esc(x.payout_date)+'</small></div><div><strong>'+money(x.net_amount)+'</strong><br><button class="cm-receipt-btn" data-receipt="payout|'+x.id+'">PDF रसिद</button></div></article>').join(""));
    }
+   
+pageHost.querySelectorAll("[data-allocate-profit]").forEach(b=>b.addEventListener("click",async()=>{
+    if(!confirm("यो राउन्डको फाइदा सदस्यहरूको जम्मा किस्ताको अनुपातमा बाँड्ने? यो काम एकपटक मात्र गर्न मिल्छ।"))return;
+    b.disabled=true;const r=await supabase.rpc("committee_allocate_round_profit",{p_payout_id:b.dataset.allocateProfit});
+    if(r.error){b.disabled=false;return showToast("फाइदा बाँड्न सकिएन: "+r.error.message);}
+    showToast("फाइदा सदस्यहरूको खातामा जम्मा भयो।");await loadGroupData();renderPage();
+   }));
+   pageHost.querySelectorAll(".cm-apply-credit").forEach(form=>form.addEventListener("submit",async e=>{
+    e.preventDefault();const f=new FormData(form),r=await supabase.rpc("committee_apply_member_credit",{p_member_id:form.dataset.member,p_installment_id:f.get("installment_id"),p_amount:Number(f.get("amount"))});
+    if(r.error)return showToast("क्रेडिट मिलाउन सकिएन: "+r.error.message);
+    showToast("सदस्य खाताको रकम किस्तामा मिलाइयो।");await loadGroupData();renderPage();
+   }));
    pageHost.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.goto)));
    pageHost.querySelectorAll("[data-receipt]").forEach(b=>b.addEventListener("click",()=>{const [kind,id]=b.dataset.receipt.split("|");printReceipt(kind,id);}));
    pageHost.querySelectorAll("[data-member-action]").forEach(btn=>btn.addEventListener("click",async()=>{
