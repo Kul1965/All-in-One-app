@@ -258,8 +258,6 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
           const requested=new URL(nextParam,window.location.href);
           if(requested.origin===window.location.origin&&requested.pathname.endsWith("/customer.html")&&requested.searchParams.get("business")){
             customerDestination=requested;
-          }else if(requested.origin===window.location.origin&&requested.pathname.endsWith("/index.html")&&requested.searchParams.get("open")==="committee"){
-            destination=requested;
           }
         }catch{}
       }
