@@ -3,24 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#06251d">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/app-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="./icons/app-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>All-in-One-app | Dashboard</title>
-<script>document.documentElement.classList.add("aio-auth-pending");if(new URLSearchParams(location.search).get("member_portal")==="1"){location.replace(new URL("./member-dashboard.html",location.href).href);}</script>
-<style>html.aio-auth-pending body{visibility:hidden!important}</style>
-<script>
-(function(){
-  window.setTimeout(function(){
-    if(!document.documentElement.classList.contains("aio-auth-pending"))return;
-    document.documentElement.classList.remove("aio-auth-pending");
-    var committee=new URLSearchParams(window.location.search).get("open")==="committee";
-    var panel=document.createElement("main");
-    panel.id="aioStartupRecovery";
-    panel.setAttribute("role","alert");
-    panel.style.cssText="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:22px;background:#041a14;color:#f4f8f4;font:16px system-ui,sans-serif;text-align:center";
-    panel.innerHTML='<section style="width:min(100%,440px);padding:25px;border:1px solid #b18b35;border-radius:22px;background:#0b3024"><h2 style="color:#f2bd42">App सुरु हुन सकेन</h2><p style="line-height:1.6">Login script वा network जाँच अड्किएको छ। कृपया फेरि प्रयास गर्नुहोस्। समिति सञ्चालकका लागि सामान्य Billing खोलिएको छैन।</p><button id="aioStartupRetry" type="button" style="min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#f2bd42;color:#211803;font-weight:800">फेरि Login गर्नुहोस्</button></section>';
-    document.body.appendChild(panel);
-    document.getElementById("aioStartupRetry").addEventListener("click",function(){window.location.replace(committee?"./committee-login.html":"./login.html");});
-  },60000);
-})();
-</script>
+<script>if(new URLSearchParams(location.search).get("member_portal")==="1"){location.replace(new URL("./member-dashboard.html",location.href).href);}</script>
 <style>
 :root{color-scheme:dark;--bg:#031b14;--gold:#f4c342;--mint:#a9dfca;--line:#1d604b;--muted:#8db9a8}
 *{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:#f2f8f4;font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:86px}
@@ -1088,7 +1071,7 @@ body[data-theme="mint"] .customer-order-full .business-actions button{
 <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 <script type="module">
 import {createClient} from "https://esm.sh/@supabase/supabase-js@2.57.0";
-let committeePortal=new URLSearchParams(location.search).get("open")==="committee";if(committeePortal)document.body.classList.add("committee-portal");const supabase=createClient("https://afqobtagblejkefbywea.supabase.co","sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",{auth:{storageKey:committeePortal?"all-in-one-committee-auth-v1":"all-in-one-app-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const committeePortal=new URLSearchParams(location.search).get("open")==="committee";if(committeePortal)document.body.classList.add("committee-portal");const supabase=createClient("https://afqobtagblejkefbywea.supabase.co","sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",{auth:{storageKey:committeePortal?"all-in-one-committee-auth-v1":"all-in-one-app-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const toast=document.getElementById("toast");let toastTimer;let currentAdminUser=null;let currentAvatarPath=null;let messengerChannel=null;let secureInitPromise=null;let authSessionSnapshot=null;
 function showToast(s){if(!toast){console.warn("Toast element is missing:",s);return}toast.textContent=s;toast.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>{if(toast)toast.style.display="none"},3200)}
 function setText(id,value){const el=document.getElementById(id);if(el)el.textContent=value;else console.warn("Missing UI element:",id)}
@@ -1105,7 +1088,7 @@ async function init(){
     setText("cloudStatusText","CLOUD CHECKING");
     let session=authSessionSnapshot;
     try{const result=await Promise.race([supabase.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Session loading timed out")),8000))]);if(result.error)throw new Error("Session error: "+result.error.message);session=result.data?.session||session;}catch(sessionError){if(!session?.access_token)throw sessionError;}
-    if(!session?.access_token){const needsCommitteeLogin=new URLSearchParams(location.search).get("open")==="committee";location.replace(needsCommitteeLogin?"./committee-login.html":"login.html");return}
+    if(!session?.access_token){location.replace("login.html");return}
     setText("cloudStatusText","Cloud: Checking");
     const authCheck=await Promise.race([supabase.auth.getUser(session.access_token),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Authentication check timed out")),12000))]);
     if(authCheck.error){
@@ -1125,10 +1108,6 @@ async function init(){
     const profileCheck=await Promise.race([supabase.from("platform_profiles").select("id,full_name,username,avatar_path").eq("id",user.id).maybeSingle(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Profile database check timed out")),12000))]);
     if(profileCheck.error)throw new Error("Profile database: "+profileCheck.error.message);
     if(!profileCheck.data){setText("cloudStatusText","PROFILE CHECK");showToast("Login is valid, but this account has no All-in-One profile yet.");await supabase.auth.signOut({scope:"local"});location.replace("login.html");return}
-    // pavitra1 is a committee-only account. Force the committee-only shell even when
-    // the user enters through the general login URL or an old PWA shortcut.
-    const isPavitraCommitteeAccount=String(profileCheck.data.username||"").trim().toLowerCase()==="pavitra1";
-    if(isPavitraCommitteeAccount){committeePortal=true;document.body.classList.add("committee-portal");}
     // Verify Super Admin first. Do not let unrelated customer/staff table checks block the platform owner.
     setText("cloudStatusText","VERIFYING ACCESS");
     const adminCheck=await Promise.race([
@@ -1137,26 +1116,9 @@ async function init(){
     ]);
     if(adminCheck.error)throw new Error("Admin verification failed: "+adminCheck.error.message);
     const isSuperAdmin=adminCheck.data?.role==="super_admin"&&adminCheck.data?.status==="active";
-    const operatorCheck=await Promise.race([supabase.from("committee_operator_assignments").select("committee_id,member_id").eq("user_id",user.id).eq("status","active"),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Committee operator access check timed out. Refresh गरेर फेरि प्रयास गर्नुहोस्।")),12000))]);
+    const operatorCheck=await Promise.race([supabase.from("committee_operator_assignments").select("committee_id").eq("user_id",user.id).eq("status","active"),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Committee operator access check timed out. Refresh गरेर फेरि प्रयास गर्नुहोस्।")),12000))]);
     if(operatorCheck.error)throw new Error("Committee operator verification failed: "+operatorCheck.error.message);
     const isCommitteeOperator=(operatorCheck.data||[]).length>0;
-    if(isPavitraCommitteeAccount&&!isCommitteeOperator){throw new Error("pavitra1 को सक्रिय Committee Operator नियुक्ति प्रमाणित भएन। सुरक्षा कारणले Billing बन्द गरिएको छ।");}
-    if(isCommitteeOperator&&!isSuperAdmin){
-      const operatorMemberId=operatorCheck.data[0]?.member_id;
-      if(operatorMemberId){
-        const {data:operatorMember,error:operatorMemberError}=await supabase.from("committee_members").select("full_name,image_path").eq("id",operatorMemberId).maybeSingle();
-        if(operatorMemberError)console.warn("Operator photo lookup failed",operatorMemberError.message);
-        if(operatorMember?.image_path){
-          const {data:operatorPhoto,error:operatorPhotoError}=await supabase.storage.from("committee-member-photos").createSignedUrl(operatorMember.image_path,3600);
-          if(operatorPhotoError)console.warn("Operator photo URL failed",operatorPhotoError.message);
-          else if(operatorPhoto?.signedUrl){
-            const avatar=document.getElementById("adminAvatarImg"),fallback=document.getElementById("logoFallback"),avatarButton=document.getElementById("adminAvatarBtn");
-            if(avatar&&fallback){avatar.onload=()=>{avatar.hidden=false;fallback.hidden=true;};avatar.onerror=()=>{avatar.hidden=true;fallback.hidden=false;};avatar.src=operatorPhoto.signedUrl;avatar.alt=(operatorMember.full_name||"समिति सञ्चालक")+" को फोटो";}
-            if(avatarButton){avatarButton.disabled=true;avatarButton.title="समिति सञ्चालकको फोटो";avatarButton.setAttribute("aria-label","समिति सञ्चालकको फोटो");avatarButton.style.cursor="default";}
-          }
-        }
-      }
-    }
     let memberships=[],customerRows=[],deliveryProfiles=[];
     if(!isSuperAdmin&&!isCommitteeOperator){
       const roleChecks=await Promise.race([
@@ -1196,10 +1158,7 @@ async function init(){
     if(superAdminButton)superAdminButton.hidden=!isSuperAdmin;const dataCleanupCard=document.querySelector('[data-module="Data Backup & Cleanup"]');if(dataCleanupCard)dataCleanupCard.hidden=!isSuperAdmin;document.querySelectorAll('[data-menu-name="Data Backup & Cleanup"]').forEach(el=>el.hidden=!isSuperAdmin);
     setText("cloudStatusText","CLOUD LIVE");setText("cloudStatusHint","ROLE VERIFIED · SECURE SYNC");
     const routeParams=new URLSearchParams(location.search);
-    // A verified committee operator must always land in the Committee Manager,
-    // even if a mobile/PWA login redirect drops the ?open=committee query.
-    if(isCommitteeOperator&&!isSuperAdmin){await loadWorkspaceModule("committee");document.documentElement.classList.remove("aio-auth-pending");return;}
-    if(routeParams.get("open")==="committee"){await loadWorkspaceModule("committee");document.documentElement.classList.remove("aio-auth-pending");return;}
+    if(routeParams.get("open")==="committee"){loadWorkspaceModule("committee");return;}
     if(routeParams.get("open")==="recipe-maker"){
       const slug=routeParams.get("business");
       if(!slug){showToast("Business link missing.");return;}
@@ -1211,31 +1170,11 @@ async function init(){
     }
     if(routeParams.get("page")==="module"){
       if(routeParams.get("module")==="admin"&&!isSuperAdmin){showToast("Super Admin permission required.");return;}
-      await loadWorkspaceModule(routeParams.get("module"));
+      loadWorkspaceModule(routeParams.get("module"));
     }
-    document.documentElement.classList.remove("aio-auth-pending");
   }catch(e){
     const message=e?.message||"Unknown error";
     setText("cloudStatusText","CLOUD ERROR");setText("cloudStatusHint","TAP REFRESH TO RETRY");
-    if(committeePortal){
-      // Fail closed: a committee login must never reveal the general POS/business dashboard
-      // when role verification or the Committee workspace fails for any reason.
-      let blocker=document.getElementById("committeeAccessBlocked");
-      if(!blocker){
-        blocker=document.createElement("main");
-        blocker.id="committeeAccessBlocked";
-        blocker.setAttribute("role","alert");
-        blocker.style.cssText="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:22px;background:#041a14;color:#f4f8f4;font-family:system-ui,sans-serif;text-align:center";
-        blocker.innerHTML='<section style="width:min(100%,440px);padding:25px;border:1px solid #b18b35;border-radius:22px;background:#0b3024;box-shadow:0 20px 60px #0009"><h2 style="margin:0 0 12px;color:#f2bd42">समिति Dashboard सुरक्षित रूपमा खुल्न सकेन</h2><p style="line-height:1.6">सञ्चालकको अनुमति वा Committee Dashboard जाँच पूरा भएन। सुरक्षा कारणले सामान्य Billing Dashboard बन्द गरिएको छ। अहिले Billing नगर्नुहोस्।</p><p id="committeeAccessError" style="font-size:12px;color:#a6c8bb;overflow-wrap:anywhere"></p><button id="committeeAccessRetry" type="button" style="min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#f2bd42;color:#211803;font-weight:800">Committee Login मा फर्कनुहोस्</button></section>';
-        document.body.appendChild(blocker);
-        document.getElementById("committeeAccessRetry").addEventListener("click",()=>location.replace("./committee-login.html"));
-      }
-      const detail=document.getElementById("committeeAccessError");
-      if(detail)detail.textContent="जाँच विवरण: "+message;
-      document.documentElement.classList.remove("aio-auth-pending");
-      return;
-    }
-    document.documentElement.classList.remove("aio-auth-pending");
     showToast(message);
   }
 }
@@ -1368,7 +1307,7 @@ async function renderCommitteeWorkspace(){
     const showMember=(m)=>{if(!m){profile.innerHTML='<div class="cm-empty">सदस्य छान्नुहोस्।</div>';return;}const photo=memberPhotoUrls[m.id];profile.innerHTML='<div class="cm-member-card" style="display:flex;gap:12px;align-items:center;padding:12px;border:1px solid rgba(240,202,83,.35);border-radius:13px;background:#082f24">'+(photo?'<img src="'+esc(photo)+'" alt="" style="width:76px;height:76px;object-fit:cover;border-radius:50%">':'<div style="width:76px;height:76px;display:grid;place-items:center;border-radius:50%;background:#164b39;font-size:32px">👤</div>')+'<div style="min-width:0"><strong style="color:#ffdf82">'+esc(m.full_name)+'</strong><div>सदस्य नं.: '+esc(m.member_no)+'</div><div>फोन: '+esc(m.phone||"उपलब्ध छैन")+'</div><div>इमेल: '+esc(m.email||"उपलब्ध छैन")+'</div><div>ठेगाना: '+esc(m.address||"उपलब्ध छैन")+'</div><div>सदस्यता मिति: '+esc(m.joined_on||"—")+'</div><div>स्थिति: '+esc(m.status)+'</div></div></div>';};
     committeeField.addEventListener("change",async()=>{memberField.disabled=true;profile.innerHTML='<div class="cm-empty">सदस्य सूची ल्याउँदै…</div>';try{const {data,error}=await supabase.from("committee_members").select("id,committee_id,member_no,full_name,phone,email,address,joined_on,status,image_path").is("business_id",null).eq("committee_id",committeeField.value).order("member_no");if(error)throw error;operatorMembers=data||[];memberField.innerHTML=memberOptions(operatorMembers);memberField.disabled=false;showMember(null);}catch(err){profile.innerHTML='<div class="cm-empty">'+esc(err.message||"सदस्य सूची ल्याउन सकिएन।")+'</div>';memberField.disabled=false;}});
     memberField.addEventListener("change",async()=>{const m=operatorMembers.find(x=>x.id===memberField.value);if(m?.image_path){const {data}=await supabase.storage.from("committee-member-photos").createSignedUrl(m.image_path,3600);if(data?.signedUrl)memberPhotoUrls[m.id]=data.signedUrl;}showMember(m);});
-    form.addEventListener("submit",async e=>{e.preventDefault();const button=form.querySelector("button[type=submit]");button.disabled=true;button.textContent="सञ्चालक नियुक्त गर्दै…";try{const {data,error}=await supabase.functions.invoke("create-committee-operator",{body:{committee_id:String(committeeField.value),member_id:String(memberField.value),username:String(form.elements.username.value).trim().toLowerCase(),password:String(form.elements.password.value)}});if(error){let detail=error.message||"खाता बनाउन सकिएन";try{const body=await error.context?.json();if(body?.error)detail=body.error;}catch{}throw new Error(detail);}if(!data?.success)throw new Error(data?.error||"खाता बनाउन सकिएन");showToast("सदस्य नं. "+data.operator.member_no+" · "+data.operator.full_name+" अब सञ्चालक नियुक्त हुनुभयो।");await refreshGroups(data.committee_id||String(committeeField.value));const dashboardUrl=new URL("./index.html?open=committee",location.href).href;const loginUrl=new URL("./index.html?open=committee",location.href);const qrOverlay=document.createElement("div");qrOverlay.style.cssText="position:fixed;inset:0;z-index:99999;background:#001b14dd;display:grid;place-items:center;padding:16px";qrOverlay.innerHTML='<section style="width:min(94vw,390px);background:#073326;color:#eaf7ef;border:1px solid #e4bf4d;border-radius:18px;padding:18px;text-align:center"><h3 style="color:#ffdf82">📲 सञ्चालक Dashboard QR</h3><strong>'+escapeHtml(data.operator.full_name)+'</strong><p style="font-size:13px;color:#b9d8c9">Scan गरेर Login गर्नुहोस्। Password QR मा राखिएको छैन।</p><div id="cmNewOperatorQr" style="display:inline-block;background:#fff;padding:12px;border-radius:12px;min-width:220px;min-height:220px"></div><p><button type="button" id="cmPrintNewOperatorQr" class="cm-primary">QR Print गर्नुहोस्</button> <button type="button" id="cmCloseNewOperatorQr" class="cm-primary">बन्द गर्नुहोस्</button></p></section>';document.body.appendChild(qrOverlay);const qrBox=qrOverlay.querySelector("#cmNewOperatorQr");if(window.QRCode)new window.QRCode(qrBox,{text:loginUrl.href,width:196,height:196,colorDark:"#061e17",colorLight:"#ffffff",correctLevel:window.QRCode.CorrectLevel?window.QRCode.CorrectLevel.M:1});else qrBox.textContent="QR library loading…";qrOverlay.querySelector("#cmCloseNewOperatorQr").onclick=()=>qrOverlay.remove();qrOverlay.querySelector("#cmPrintNewOperatorQr").onclick=()=>{const img=qrBox.querySelector("img")||(()=>{const c=qrBox.querySelector("canvas");if(!c)return null;const x=new Image();x.src=c.toDataURL("image/png");return x;})();if(!img)return showToast("QR तयार भएन।");const w=window.open("","_blank","width=420,height=520");if(!w)return showToast("Print का लागि pop-up अनुमति दिनुहोस्।");w.document.write('<html><head><title>Committee Operator Dashboard QR</title></head><body style="font:16px Arial;text-align:center;padding:24px"><h2>KP Committee Manager</h2><h3>'+escapeHtml(data.operator.full_name)+'</h3><p>सञ्चालक Dashboard Login QR</p><img src="'+img.src+'" style="width:240px;height:240px"><p>Scan गरेर Login गर्नुहोस्।</p></body></html>');w.document.close();w.onload=()=>w.print();};go("operator-account");}catch(err){showToast("सञ्चालक नियुक्ति भएन: "+(err.message||"त्रुटि"));button.disabled=false;button.textContent="छानिएको सदस्यलाई सञ्चालक नियुक्त गर्नुहोस्";}});
+    form.addEventListener("submit",async e=>{e.preventDefault();const button=form.querySelector("button[type=submit]");button.disabled=true;button.textContent="सञ्चालक नियुक्त गर्दै…";try{const {data,error}=await supabase.functions.invoke("create-committee-operator",{body:{committee_id:String(committeeField.value),member_id:String(memberField.value),username:String(form.elements.username.value).trim().toLowerCase(),password:String(form.elements.password.value)}});if(error){let detail=error.message||"खाता बनाउन सकिएन";try{const body=await error.context?.json();if(body?.error)detail=body.error;}catch{}throw new Error(detail);}if(!data?.success)throw new Error(data?.error||"खाता बनाउन सकिएन");showToast("सदस्य नं. "+data.operator.member_no+" · "+data.operator.full_name+" अब सञ्चालक नियुक्त हुनुभयो।");await refreshGroups(data.committee_id||String(committeeField.value));const dashboardUrl=new URL("./index.html?open=committee",location.href).href;const loginUrl=new URL("./committee-login.html",location.href);const qrOverlay=document.createElement("div");qrOverlay.style.cssText="position:fixed;inset:0;z-index:99999;background:#001b14dd;display:grid;place-items:center;padding:16px";qrOverlay.innerHTML='<section style="width:min(94vw,390px);background:#073326;color:#eaf7ef;border:1px solid #e4bf4d;border-radius:18px;padding:18px;text-align:center"><h3 style="color:#ffdf82">📲 सञ्चालक Dashboard QR</h3><strong>'+escapeHtml(data.operator.full_name)+'</strong><p style="font-size:13px;color:#b9d8c9">Scan गरेर Login गर्नुहोस्। Password QR मा राखिएको छैन।</p><div id="cmNewOperatorQr" style="display:inline-block;background:#fff;padding:12px;border-radius:12px;min-width:220px;min-height:220px"></div><p><button type="button" id="cmPrintNewOperatorQr" class="cm-primary">QR Print गर्नुहोस्</button> <button type="button" id="cmCloseNewOperatorQr" class="cm-primary">बन्द गर्नुहोस्</button></p></section>';document.body.appendChild(qrOverlay);const qrBox=qrOverlay.querySelector("#cmNewOperatorQr");if(window.QRCode)new window.QRCode(qrBox,{text:loginUrl.href,width:196,height:196,colorDark:"#061e17",colorLight:"#ffffff",correctLevel:window.QRCode.CorrectLevel?window.QRCode.CorrectLevel.M:1});else qrBox.textContent="QR library loading…";qrOverlay.querySelector("#cmCloseNewOperatorQr").onclick=()=>qrOverlay.remove();qrOverlay.querySelector("#cmPrintNewOperatorQr").onclick=()=>{const img=qrBox.querySelector("img")||(()=>{const c=qrBox.querySelector("canvas");if(!c)return null;const x=new Image();x.src=c.toDataURL("image/png");return x;})();if(!img)return showToast("QR तयार भएन।");const w=window.open("","_blank","width=420,height=520");if(!w)return showToast("Print का लागि pop-up अनुमति दिनुहोस्।");w.document.write('<html><head><title>Committee Operator Dashboard QR</title></head><body style="font:16px Arial;text-align:center;padding:24px"><h2>KP Committee Manager</h2><h3>'+escapeHtml(data.operator.full_name)+'</h3><p>सञ्चालक Dashboard Login QR</p><img src="'+img.src+'" style="width:240px;height:240px"><p>Scan गरेर Login गर्नुहोस्।</p></body></html>');w.document.close();w.onload=()=>w.print();};go("operator-account");}catch(err){showToast("सञ्चालक नियुक्ति भएन: "+(err.message||"त्रुटि"));button.disabled=false;button.textContent="छानिएको सदस्यलाई सञ्चालक नियुक्त गर्नुहोस्";}});
     return;
    }
    if(page==="operator-qr"&&(isOperator||isObserver)){
@@ -1401,7 +1340,8 @@ async function renderCommitteeWorkspace(){
     const collectMembers=members.filter(m=>open.some(x=>x.member_id===m.id));
     pageHost.innerHTML=panel("💰 सदस्यको किस्ता जम्मा",'<form id="cmCollect" class="cm-form"><div class="cm-field full"><label>१. सदस्य छान्नुहोस्</label><select name="member_id" required '+(collectMembers.length?"":"disabled")+'><option value="">— सदस्य छान्नुहोस् —</option>'+collectMembers.map(m=>'<option value="'+m.id+'">'+m.member_no+'. '+esc(m.full_name)+'</option>').join("")+'</select></div><div class="cm-field full"><label>२. किस्ता छान्नुहोस्</label><select name="installment_id" required disabled><option value="">पहिले सदस्य छान्नुहोस्</option></select><small class="cm-help" style="margin-top:5px">छानिएको सदस्यका बाँकी किस्ता मात्र देखिन्छन्।</small></div><div class="cm-field"><label>जम्मा रकम (₹)</label><input name="amount" type="number" min=".01" step=".01" required placeholder="रकम"><small class="cm-amount-words" style="display:block;margin-top:6px;color:#ffdf82;font-weight:800"></small></div><div class="cm-field"><label>भुक्तानी माध्यम</label><select name="payment_method"><option value="Cash">Cash</option><option value="UPI">UPI</option><option value="Bank">Bank</option></select></div><div class="cm-field"><label>रसिद नम्बर (Automatic)</label><input name="receipt_no" value="स्वतः तयार हुनेछ" readonly aria-readonly="true"></div><button class="cm-primary full" type="submit" '+(open.length?"":"disabled")+'>'+ (open.length?'💰 किस्ता सुरक्षित गर्नुहोस्':'सबै किस्ता चुक्ता भइसकेका छन्')+'</button></form>',"पहिले सदस्य छान्नुहोस्, त्यसपछि त्यही सदस्यका बाँकी किस्ता मात्र देखिन्छन्। किस्ताभन्दा बढी तिरेको रकम सदस्यकै खातामा अग्रिम जम्मा हुन्छ।");
    }else if(page==="installments"){
-    pageHost.innerHTML=panel("📒 किस्ता रेकर्ड तथा Edit",inst.length?inst.map(x=>'<article class="cm-row"><div><strong>'+esc(memberName(x.member_id))+' · किस्ता '+x.installment_no+'</strong><small>तिर्नुपर्ने मिति: '+esc(x.due_date)+' · '+(Number(x.amount_paid)+creditUsedFor(x.id)>=Number(x.amount_due)?"Paid":Number(x.amount_paid)+creditUsedFor(x.id)>0?"Partial":"Due")+'</small><small>किस्ता रकम: '+money(x.amount_due)+' · जम्मा: '+money(x.amount_paid)+' · क्रेडिट: '+money(creditUsedFor(x.id))+'</small></div><div style="text-align:right;display:flex;flex-direction:column;gap:6px"><button type="button" class="cm-primary" data-edit-installment="'+x.id+'">✏️ Edit / Update</button>'+(Number(x.amount_paid)>0?'<button type="button" class="cm-receipt-btn" data-receipt="installment|'+x.id+'">PDF रसिद</button>':'')+'</div></article>').join(""):'<div class="cm-empty">किस्ता रेकर्ड छैन।</div>',"किस्ताको मिति र तोकिएको रकम Edit गर्न सकिन्छ। जम्मा भएको रकम र पुरानो रसिद परिवर्तन हुँदैन।");
+    const receiptRows=inst.filter(x=>Number(x.amount_paid)>0);
+    pageHost.innerHTML=panel("📒 किस्ता रेकर्ड",receiptRows.length?receiptRows.map(x=>'<article class="cm-row"><div><strong>'+esc(memberName(x.member_id))+' · किस्ता '+x.installment_no+'</strong><small>'+esc(x.due_date)+' · '+(Number(x.amount_paid)+creditUsedFor(x.id)>=Number(x.amount_due)?"Paid":Number(x.amount_paid)+creditUsedFor(x.id)>0?"Partial":"Due")+'</small></div><div style="text-align:right"><strong>'+money(x.amount_paid)+'</strong><br><button type="button" class="cm-receipt-btn" data-receipt="installment|'+x.id+'">PDF रसिद</button></div></article>').join(""):'undefined');
    }else if(page==="bids"){
     pageHost.innerHTML=group.payout_mode==="auction"?panel("🔨 बोली / लिलामी",'<form id="cmBid" class="cm-form"><div class="cm-field"><label>राउन्ड नं. (Automatic)</label><input name="installment_no" type="number" value="'+(Math.max(0,...payouts.map(x=>Number(x.installment_no)||0))+1)+'" readonly></div><div class="cm-field"><label>सदस्य</label><select name="member_id">'+active.map(m=>'<option value="'+m.id+'">'+esc(m.full_name)+'</option>').join("")+'</select></div><div class="cm-field full"><label>बोली रकम (₹)</label><input name="bid_amount" type="number" min="0" step=".01" required></div><button class="cm-primary full" type="submit">🔨 बोली सुरक्षित गर्नुहोस्</button></form>'+bids.map(x=>'<div class="cm-row"><strong>'+esc(memberName(x.member_id))+' · सदस्यलाई दिएको रकम · Round '+x.installment_no+'</strong><strong>'+money(x.bid_amount)+'</strong></div>').join("")):panel("🔨 बोली / लिलामी",'<div class="cm-empty">यो कमिटी पालोअनुसार सेट गरिएको छ। बोली आवश्यक छैन।</div>');
    
@@ -1435,18 +1375,6 @@ pageHost.querySelector("#cmTreasurerEdit")?.addEventListener("submit",async e=>{
     showToast("सदस्य खाताको रकम किस्तामा मिलाइयो।");await loadGroupData();renderPage();
    }));
    pageHost.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.goto)));
-   pageHost.querySelectorAll("[data-edit-installment]").forEach(b=>b.addEventListener("click",async()=>{
-    const item=inst.find(x=>x.id===b.dataset.editInstallment);if(!item)return;
-    const date=prompt("किस्ता तिर्नुपर्ने नयाँ मिति (YYYY-MM-DD):",item.due_date);if(date===null)return;
-    if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date)||Number.isNaN(Date.parse(date+"T00:00:00")))return showToast("मिति YYYY-MM-DD ढाँचामा राख्नुहोस्।");
-    const amountText=prompt("नयाँ किस्ता रकम (₹):",String(item.amount_due));if(amountText===null)return;
-    const amount=Number(amountText);if(!Number.isFinite(amount)||amount<=0)return showToast("किस्ता रकम सही राख्नुहोस्।");
-    if(amount<Number(item.amount_paid)+creditUsedFor(item.id))return showToast("नयाँ रकम जम्मा र क्रेडिट रकमभन्दा कम हुन मिल्दैन।");
-    if(!confirm("किस्ता "+item.installment_no+" को मिति "+date+" र रकम "+money(amount)+" मा Update गर्ने?"))return;
-    b.disabled=true;const r=await supabase.rpc("committee_update_installment",{p_installment_id:item.id,p_due_date:date,p_amount_due:amount});
-    if(r.error){b.disabled=false;return showToast("किस्ता Update भएन: "+r.error.message);}
-    showToast("किस्ताको मिति र रकम Update भयो।");await loadGroupData();renderPage();
-   }));
    pageHost.querySelectorAll("[data-receipt]").forEach(b=>b.addEventListener("click",()=>{const [kind,id]=b.dataset.receipt.split("|");printReceipt(kind,id);}));
    pageHost.querySelectorAll("[data-member-action]").forEach(btn=>btn.addEventListener("click",async()=>{
     const member=members.find(x=>x.id===btn.dataset.memberId);if(!member)return;
@@ -1479,7 +1407,7 @@ pageHost.querySelector("#cmTreasurerEdit")?.addEventListener("submit",async e=>{
  for(let round=0;round<18;round++){canvas.width=w;canvas.height=h;ctx.clearRect(0,0,w,h);ctx.drawImage(img,0,0,w,h);for(const quality of [.82,.72,.62,.52,.42,.32]){const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));if(blob&&blob.size<50*1024)return new File([blob],"committee-member.jpg",{type:"image/jpeg",lastModified:Date.now()});}if(w<=240&&h<=240)break;w=Math.max(240,Math.round(w*.82));h=Math.max(240,Math.round(h*.82));}
  throw new Error("फोटो ५० KB भन्दा कम बनाउन सकिएन। अर्को फोटो छान्नुहोस्।");}finally{URL.revokeObjectURL(url);}
 }
-pageHost.querySelector("#cmMember")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);if(members.length>=group.member_limit)return showToast("सदस्य सीमा पूरा भयो।");const button=e.currentTarget.querySelector("button");button.disabled=true;button.textContent="सुरक्षित हुँदैछ…";let uploadedPath=null;try{const photo=f.get("member_photo"),compressed=photo&&photo.size?await cmCompressPhoto(photo):null,no=Math.max(0,...members.map(x=>Number(x.member_no)))+1,r=await supabase.rpc("committee_add_member_with_schedule",{p_committee_id:group.id,p_member_no:no,p_full_name:String(f.get("full_name")).trim(),p_phone:String(f.get("phone")||"").trim()||null,p_address:String(f.get("address")||"").trim()||null,p_image_path:null});if(r.error)throw r.error;const memberId=r.data;if(!memberId)throw new Error("सदस्य ID प्राप्त भएन।");let photoSaved=false;if(compressed){uploadedPath=memberId+"/member-"+Date.now()+".jpg";const up=await supabase.storage.from("committee-member-photos").upload(uploadedPath,compressed,{contentType:"image/jpeg",upsert:false,cacheControl:"3600"});if(up.error){console.warn("Member photo upload failed",up.error.message);}else{const saved=await supabase.from("committee_members").update({image_path:uploadedPath}).eq("id",memberId).eq("committee_id",group.id);if(saved.error){await supabase.storage.from("committee-member-photos").remove([uploadedPath]);uploadedPath=null;console.warn("Member photo path save failed",saved.error.message);}else photoSaved=true;}}showToast(compressed&&!photoSaved?"सदस्य र किस्ता सुरक्षित भए, तर फोटो सुरक्षित भएन। फेरि Edit बाट फोटो राख्नुहोस्।":"सदस्य र "+group.duration_periods+" किस्ताको तालिका सुरक्षित भयो।");await loadGroupData();go("members");}catch(err){showToast("सुरक्षित गर्न सकिएन: "+err.message);button.disabled=false;button.textContent="➕ सदस्य सुरक्षित गर्नुहोस्";}});
+pageHost.querySelector("#cmMember")?.addEventListener("submit",async e=>{e.preventDefault();const f=new FormData(e.currentTarget);if(members.length>=group.member_limit)return showToast("सदस्य सीमा पूरा भयो।");const button=e.currentTarget.querySelector("button");button.disabled=true;try{const photo=f.get("member_photo"),compressed=photo&&photo.size?await cmCompressPhoto(photo):null,no=Math.max(0,...members.map(x=>Number(x.member_no)))+1,r=await supabase.from("committee_members").insert({business_id:null,committee_id:group.id,member_no:no,full_name:String(f.get("full_name")).trim(),phone:String(f.get("phone")||"").trim()||null,address:String(f.get("address")||"").trim()||null}).select().single();if(r.error)throw r.error;if(compressed){const path=r.data.id+"/member-"+Date.now()+".jpg",up=await supabase.storage.from("committee-member-photos").upload(path,compressed,{contentType:"image/jpeg",upsert:true,cacheControl:"3600"});if(up.error)throw up.error;const saved=await supabase.from("committee_members").update({image_path:path}).eq("id",r.data.id).is("business_id",null);if(saved.error)throw saved.error;}const start=new Date(group.start_date+"T12:00:00"),schedule=Array.from({length:Number(group.duration_periods)},(_,i)=>{const dt=new Date(start);if(group.contribution_frequency==="weekly")dt.setDate(dt.getDate()+7*i);else dt.setMonth(dt.getMonth()+i);return {business_id:null,committee_id:group.id,member_id:r.data.id,installment_no:i+1,due_date:dt.toISOString().slice(0,10),amount_due:group.contribution_amount};});const sr=await supabase.from("committee_installments").insert(schedule);if(sr.error)throw sr.error;showToast("सदस्य सुरक्षित भयो। फोटो ५० KB भन्दा कममा सुरक्षित गरियो।");await loadGroupData();go("members");}catch(err){showToast("सुरक्षित गर्न सकिएन: "+err.message);button.disabled=false;}});
    pageHost.querySelector("#cmCollect [name=member_id]")?.addEventListener("change",e=>{
     const memberId=e.target.value,select=pageHost.querySelector("#cmCollect [name=installment_id]"),amountInput=pageHost.querySelector("#cmCollect [name=amount]"),words=pageHost.querySelector(".cm-amount-words");
     const rows=open.filter(x=>x.member_id===memberId);
@@ -3128,31 +3056,4 @@ supabase.auth.onAuthStateChange((e,session)=>{
   if(e==="SIGNED_IN"||e==="TOKEN_REFRESHED")signedOutRedirecting=false;
   if(e==="INITIAL_SESSION"&&session&&!secureInitPromise){secureInitPromise=init();}
 });
-// Explicit startup fallback: some mobile/PWA browsers may miss INITIAL_SESSION
-// while restoring the committee-specific Supabase storage key.
-if(!secureInitPromise){
-  secureInitPromise=(async()=>{
-    try{
-      const result=await Promise.race([supabase.auth.getSession(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Session restore timed out. Please refresh and sign in again.")),10000))]);
-      authSessionSnapshot=result.data?.session||authSessionSnapshot;
-      await init();
-    }catch(error){
-      setText("cloudStatusText","SESSION ERROR");
-      setText("cloudStatusHint",error?.message||"Secure session restore failed.");
-      document.documentElement.classList.remove("aio-auth-pending");
-      const committee=new URLSearchParams(location.search).get("open")==="committee";
-      const panel=document.createElement("main");
-      panel.id="aioSessionRecovery";
-      panel.setAttribute("role","alert");
-      panel.style.cssText="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:22px;background:#041a14;color:#f4f8f4;font:16px system-ui,sans-serif;text-align:center";
-      const section=document.createElement("section");
-      section.style.cssText="width:min(100%,440px);padding:25px;border:1px solid #b18b35;border-radius:22px;background:#0b3024";
-      const heading=document.createElement("h2");heading.style.color="#f2bd42";heading.textContent="Login Session खुल्न सकेन";
-      const message=document.createElement("p");message.style.lineHeight="1.6";message.textContent="App ले सुरक्षित Login Session पुनः खोल्न सकेन। कृपया फेरि Login गर्नुहोस्।";
-      const detail=document.createElement("p");detail.style.cssText="font-size:12px;color:#a6c8bb;overflow-wrap:anywhere";detail.textContent=error?.message||"Session restore failed";
-      const button=document.createElement("button");button.type="button";button.textContent="फेरि Login गर्नुहोस्";button.style.cssText="min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#f2bd42;color:#211803;font-weight:800";button.addEventListener("click",()=>location.replace(committee?"./committee-login.html":"./login.html"));
-      section.append(heading,message,detail,button);panel.append(section);document.body.append(panel);
-    }
-  })();
-}
 </script></body></html>
