@@ -1,4 +1,4 @@
-const CACHE_NAME = "all-in-one-shell-v64";;;;
+const CACHE_NAME = "all-in-one-shell-v65";;;;
 const APP_SHELL = [
   "./",
   "./index.html",
