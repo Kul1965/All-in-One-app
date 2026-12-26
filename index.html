@@ -1278,7 +1278,7 @@ async function renderCommitteeWorkspace(){
   if(isObserver){host.classList.add("cm-readonly");host.querySelector("#cmOperatorAccountNav").style.display="";nav.querySelectorAll("[data-write-page]").forEach(b=>b.style.display="none");}
   if(isOperator)host.querySelector("#cmOperatorQrNav").style.display="";
   else{host.classList.remove("cm-readonly");}
-  if(isObserver){const style=document.createElement("style");style.textContent="#moduleContent.cm-readonly [data-member-action=edit],#moduleContent.cm-readonly [data-member-action=disable],#moduleContent.cm-readonly [data-member-action=qr],#moduleContent.cm-readonly [data-member-action=account],#moduleContent.cm-readonly button[data-write],#moduleContent.cm-readonly #cmCreate,#moduleContent.cm-readonly #cmMember,#moduleContent.cm-readonly #cmCollect,#moduleContent.cm-readonly #cmBid,#moduleContent.cm-readonly #cmPayout{display:none!important}";host.appendChild(style);}
+  if(isObserver){const style=document.createElement("style");style.textContent="#moduleContent.cm-readonly [data-member-action=edit],#moduleContent.cm-readonly [data-member-action=disable],#moduleContent.cm-readonly [data-member-action=account],#moduleContent.cm-readonly button[data-write],#moduleContent.cm-readonly #cmCreate,#moduleContent.cm-readonly #cmMember,#moduleContent.cm-readonly #cmCollect,#moduleContent.cm-readonly #cmBid,#moduleContent.cm-readonly #cmPayout{display:none!important}";host.appendChild(style);}
 
   const memberName=id=>members.find(m=>m.id===id)?.full_name||"—";
   const creditUsedFor=id=>creditApps.filter(a=>a.installment_id===id).reduce((s,a)=>s+Number(a.amount),0);
