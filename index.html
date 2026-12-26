@@ -1123,8 +1123,11 @@ async function init(){
     ]);
     if(adminCheck.error)throw new Error("Admin verification failed: "+adminCheck.error.message);
     const isSuperAdmin=adminCheck.data?.role==="super_admin"&&adminCheck.data?.status==="active";
+    const operatorCheck=await supabase.from("committee_operator_assignments").select("committee_id").eq("user_id",user.id).eq("status","active");
+    if(operatorCheck.error)throw new Error("Committee operator verification failed: "+operatorCheck.error.message);
+    const isCommitteeOperator=(operatorCheck.data||[]).length>0;
     let memberships=[],customerRows=[],deliveryProfiles=[];
-    if(!isSuperAdmin){
+    if(!isSuperAdmin&&!isCommitteeOperator){
       const roleChecks=await Promise.race([
         Promise.all([
           supabase.from("business_memberships").select("business_id,role,status").eq("user_id",user.id).eq("status","active"),
@@ -1156,8 +1159,8 @@ async function init(){
     }
     currentAdminUser=user;currentAvatarPath=profileCheck.data.avatar_path||null;if(currentAvatarPath)showAdminAvatar(currentAvatarPath);
     const adminName=profileCheck.data.full_name||profileCheck.data.username||user.email||"Account";
-    setText("adminLine",(isSuperAdmin?"SUPER ADMIN: ":memberships[0].role.toUpperCase()+": ")+adminName+" · ONLINE");
-    setText("userLabel",isSuperAdmin?"Super Admin":"Business Account");
+    setText("adminLine",(isSuperAdmin?"SUPER ADMIN: ":isCommitteeOperator?"COMMITTEE OPERATOR: ":memberships[0].role.toUpperCase()+": ")+adminName+" · ONLINE");
+    setText("userLabel",isSuperAdmin?"Super Admin":isCommitteeOperator?"Committee Operator":"Business Account");
     const superAdminButton=document.getElementById("superAdminDashboardBtn");
     if(superAdminButton)superAdminButton.hidden=!isSuperAdmin;const dataCleanupCard=document.querySelector('[data-module="Data Backup & Cleanup"]');if(dataCleanupCard)dataCleanupCard.hidden=!isSuperAdmin;document.querySelectorAll('[data-menu-name="Data Backup & Cleanup"]').forEach(el=>el.hidden=!isSuperAdmin);
     setText("cloudStatusText","CLOUD LIVE");setText("cloudStatusHint","ROLE VERIFIED · SECURE SYNC");
