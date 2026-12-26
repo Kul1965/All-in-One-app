@@ -1339,7 +1339,7 @@ async function renderCommitteeWorkspace(){
       if(assignmentError)throw assignmentError;
       const operatorMember=members.find(m=>m.id===assignment?.member_id);
       const dashboardUrl=new URL("./index.html?open=committee",location.href).href;
-      const loginUrl=new URL("./login.html",location.href);loginUrl.searchParams.set("next",dashboardUrl);
+      const loginUrl=new URL("./committee-login.html",location.href);loginUrl.searchParams.set("next",dashboardUrl);
       pageHost.innerHTML='<section class="cm-panel"><h3>📲 सञ्चालक Dashboard QR</h3><p class="cm-help">Super Admin ले हेर्न र सञ्चालकलाई दिन मिल्ने QR। स्क्यान गर्दा छुट्टै Committee Login पेज खुल्छ। आफ्नो Username र Password राखेपछि Committee Dashboard खुल्छ। Password QR मा राखिएको छैन।</p><div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap"><div id="cmMyOperatorQr" style="background:#fff;padding:12px;border-radius:14px;min-width:220px;min-height:220px"></div><div style="flex:1;min-width:180px"><strong style="color:#ffdf82">'+esc(operatorMember?.full_name||"समिति सञ्चालक")+'</strong><p class="cm-help">सदस्य नं.: '+esc(operatorMember?.member_no||"—")+'</p><button type="button" class="cm-primary" id="cmPrintMyOperatorQr">QR Print गर्नुहोस्</button></div></div></section>';
       const qrBox=pageHost.querySelector("#cmMyOperatorQr");
       if(window.QRCode)new window.QRCode(qrBox,{text:loginUrl.href,width:196,height:196,colorDark:"#061e17",colorLight:"#ffffff",correctLevel:window.QRCode.CorrectLevel?window.QRCode.CorrectLevel.M:1});else qrBox.textContent="QR library loading…";
