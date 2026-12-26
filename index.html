@@ -4,7 +4,23 @@
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/app-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" sizes="180x180" href="./icons/app-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>All-in-One-app | Dashboard</title>
 <script>document.documentElement.classList.add("aio-auth-pending");if(new URLSearchParams(location.search).get("member_portal")==="1"){location.replace(new URL("./member-dashboard.html",location.href).href);}</script>
-<style>html.aio-auth-pending body{visibility:visible!important}</style>
+<style>html.aio-auth-pending body{visibility:hidden!important}</style>
+<script>
+(function(){
+  window.setTimeout(function(){
+    if(!document.documentElement.classList.contains("aio-auth-pending"))return;
+    document.documentElement.classList.remove("aio-auth-pending");
+    var committee=new URLSearchParams(window.location.search).get("open")==="committee";
+    var panel=document.createElement("main");
+    panel.id="aioStartupRecovery";
+    panel.setAttribute("role","alert");
+    panel.style.cssText="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:22px;background:#041a14;color:#f4f8f4;font:16px system-ui,sans-serif;text-align:center";
+    panel.innerHTML='<section style="width:min(100%,440px);padding:25px;border:1px solid #b18b35;border-radius:22px;background:#0b3024"><h2 style="color:#f2bd42">App सुरु हुन सकेन</h2><p style="line-height:1.6">Login script वा network जाँच अड्किएको छ। कृपया फेरि प्रयास गर्नुहोस्। समिति सञ्चालकका लागि सामान्य Billing खोलिएको छैन।</p><button id="aioStartupRetry" type="button" style="min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#f2bd42;color:#211803;font-weight:800">फेरि Login गर्नुहोस्</button></section>';
+    document.body.appendChild(panel);
+    document.getElementById("aioStartupRetry").addEventListener("click",function(){window.location.replace(committee?"./committee-login.html":"./login.html");});
+  },20000);
+})();
+</script>
 <style>
 :root{color-scheme:dark;--bg:#031b14;--gold:#f4c342;--mint:#a9dfca;--line:#1d604b;--muted:#8db9a8}
 *{box-sizing:border-box}[hidden]{display:none!important}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:#f2f8f4;font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:86px}
