@@ -83,7 +83,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
         resolve(window.supabase.createClient(
           "https://afqobtagblejkefbywea.supabase.co",
           "sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",
-          { auth: { storageKey: authStorageKey, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+          { auth: { storageKey: authStorageKey, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, lock: async (_name, _timeout, fn) => await fn() } }
         ));
         return;
       }
@@ -96,7 +96,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
           resolve(window.supabase.createClient(
             "https://afqobtagblejkefbywea.supabase.co",
             "sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",
-            { auth: { storageKey: authStorageKey, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+            { auth: { storageKey: authStorageKey, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, lock: async (_name, _timeout, fn) => await fn() } }
           ));
           return;
         }
@@ -116,7 +116,7 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
           resolve(window.supabase.createClient(
             "https://afqobtagblejkefbywea.supabase.co",
             "sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",
-            { auth: { storageKey: authStorageKey, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
+            { auth: { storageKey: authStorageKey, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, lock: async (_name, _timeout, fn) => await fn() } }
           ));
         };
         script.onerror = () => { script.remove(); loadSource(index + 1); };
