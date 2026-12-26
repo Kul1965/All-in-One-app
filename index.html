@@ -2933,40 +2933,6 @@ function enablePasswordEye(root=document){
  observer.observe(root===document?document.body:root,{childList:true,subtree:true});
 }
 
-
-/* Reliable mobile click routing fallback: delegate taps from the document
-   so dynamically rendered cards and fixed navigation remain actionable. */
-(function installMobileClickRouter(){
- if(window.__aioMobileClickRouterInstalled)return;
- window.__aioMobileClickRouterInstalled=true;
- document.addEventListener("click",function(event){
-  const target=event.target instanceof Element?event.target:null;
-  if(!target)return;
-  const moduleCard=target.closest("[data-module]");
-  if(moduleCard){
-   event.preventDefault();event.stopImmediatePropagation();
-   openModuleByName(moduleCard.dataset.module);return;
-  }
-  const businessButton=target.closest("[data-business-open]");
-  if(businessButton&&!businessButton.disabled){
-   event.preventDefault();event.stopImmediatePropagation();
-   openWorkspaceModule(businessButton.dataset.businessOpen,businessButton.dataset.businessId);return;
-  }
-  const pageButton=target.closest("[data-page-button]");
-  if(pageButton){event.preventDefault();event.stopImmediatePropagation();openAppPage(pageButton.dataset.pageButton);return;}
-  const pageLink=target.closest("[data-page-link]");
-  if(pageLink){event.preventDefault();event.stopImmediatePropagation();openAppPage(pageLink.dataset.pageLink);return;}
-  const bottom=target.closest("#bottomCommittee,#bottomCustomers,#bottomMessenger,#bottomStaff,#bottomOrders,#bottomBilling,#bottomCart,#bottomPurchase,#bottomQrMaker,#bottomProducts");
-  if(bottom){
-   event.preventDefault();event.stopImmediatePropagation();
-   const routes={bottomCommittee:"committee",bottomCustomers:"customers",bottomMessenger:"messenger",bottomStaff:"staff-hub",bottomOrders:"customer-orders",bottomBilling:"pos",bottomCart:"pos",bottomPurchase:"purchases",bottomQrMaker:"catalog",bottomProducts:"catalog"};
-   openWorkspaceModule(routes[bottom.id]);
-   if(bottom.id==="bottomCart")setTimeout(()=>{const cart=document.getElementById("posCart");cart?.closest(".module-card")?.scrollIntoView({behavior:"smooth",block:"start"});},350);
-   if(bottom.id==="bottomProducts")setTimeout(()=>document.querySelector("#moduleContent [data-catalog-tab=products]")?.click(),350);
-  }
- },true);
-})();
-
 enablePasswordEye();
 let signedOutRecoveryTimer=null;let signedOutRedirecting=false;
 supabase.auth.onAuthStateChange((e,session)=>{
