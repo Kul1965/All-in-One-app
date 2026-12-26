@@ -247,6 +247,20 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       if (!verified?.session?.access_token || verified.session.user?.id !== saved?.session?.user?.id) {
         throw new Error("Browser login session save nahi kar pa raha. Safari Private Browsing band karke normal tab se try karein.");
       }
+      let operatorDestination=null;
+      const {data:operatorAssignments,error:operatorAssignmentError}=await client.from("committee_operator_assignments").select("committee_id").eq("user_id",verified.session.user.id).eq("status","active").limit(1);
+      if(operatorAssignmentError)throw new Error("सञ्चालकको भूमिका जाँच हुन सकेन: "+operatorAssignmentError.message);
+      if((operatorAssignments||[]).length){
+        say("समिति सञ्चालकको सुरक्षित Dashboard खोल्दैछ…","pending");
+        const committeeClient=window.supabase.createClient(
+          "https://afqobtagblejkefbywea.supabase.co",
+          "sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",
+          {auth:{storageKey:"all-in-one-committee-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
+        );
+        const {error:committeeSessionError}=await committeeClient.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
+        if(committeeSessionError)throw new Error("सञ्चालकको सुरक्षित Session तयार भएन: "+committeeSessionError.message);
+        operatorDestination=new URL("./index.html?open=committee",window.location.href);
+      }
       say("Login successful. Dashboard khol rahe hain…", "ok");
       button.textContent = "✓ Signed in";
       const nextParam=new URLSearchParams(window.location.search).get("next");
@@ -264,7 +278,9 @@ input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f2bd4222}
       }
       // A customer QR/login must always return to its own customer portal.
       // The admin account-password-change route must not override this target.
-      if(customerDestination){
+      if(operatorDestination){
+        destination=operatorDestination;
+      }else if(customerDestination){
         destination=customerDestination;
       }else if(verified?.session?.user?.user_metadata?.must_change_password===true){
         destination=new URL("./index.html?page=module&module=account",window.location.href);
