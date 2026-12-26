@@ -1194,9 +1194,27 @@ async function init(){
     }
     document.documentElement.classList.remove("aio-auth-pending");
   }catch(e){
-    document.documentElement.classList.remove("aio-auth-pending");
     const message=e?.message||"Unknown error";
     setText("cloudStatusText","CLOUD ERROR");setText("cloudStatusHint","TAP REFRESH TO RETRY");
+    if(committeePortal){
+      // Fail closed: a committee login must never reveal the general POS/business dashboard
+      // when role verification or the Committee workspace fails for any reason.
+      let blocker=document.getElementById("committeeAccessBlocked");
+      if(!blocker){
+        blocker=document.createElement("main");
+        blocker.id="committeeAccessBlocked";
+        blocker.setAttribute("role","alert");
+        blocker.style.cssText="position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:22px;background:#041a14;color:#f4f8f4;font-family:system-ui,sans-serif;text-align:center";
+        blocker.innerHTML='<section style="width:min(100%,440px);padding:25px;border:1px solid #b18b35;border-radius:22px;background:#0b3024;box-shadow:0 20px 60px #0009"><h2 style="margin:0 0 12px;color:#f2bd42">समिति Dashboard सुरक्षित रूपमा खुल्न सकेन</h2><p style="line-height:1.6">सञ्चालकको अनुमति वा Committee Dashboard जाँच पूरा भएन। सुरक्षा कारणले सामान्य Billing Dashboard बन्द गरिएको छ। अहिले Billing नगर्नुहोस्।</p><p id="committeeAccessError" style="font-size:12px;color:#a6c8bb;overflow-wrap:anywhere"></p><button id="committeeAccessRetry" type="button" style="min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#f2bd42;color:#211803;font-weight:800">Committee Login मा फर्कनुहोस्</button></section>';
+        document.body.appendChild(blocker);
+        document.getElementById("committeeAccessRetry").addEventListener("click",()=>location.replace("./committee-login.html"));
+      }
+      const detail=document.getElementById("committeeAccessError");
+      if(detail)detail.textContent="जाँच विवरण: "+message;
+      document.documentElement.classList.remove("aio-auth-pending");
+      return;
+    }
+    document.documentElement.classList.remove("aio-auth-pending");
     showToast(message);
   }
 }
