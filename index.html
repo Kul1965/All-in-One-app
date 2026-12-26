@@ -1256,7 +1256,16 @@ async function renderCommitteeWorkspace(){
  try{
   const session=await supabase.auth.getSession();if(!session.data?.session)throw new Error("पहिले Platform Admin मा login गर्नुहोस्।");
   let groups=[],members=[],inst=[],bids=[],payouts=[],group=null,page="dashboard",memberPhotoUrls={};
-  host.innerHTML='<style>\
+  host.innerHTML='<style>#moduleContent:has(.cm-shell){width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important;box-sizing:border-box!important}
+#moduleContent:has(.cm-shell) .cm-shell,#moduleContent:has(.cm-shell) .cm-top,#moduleContent:has(.cm-shell) #cmPage,#moduleContent:has(.cm-shell) .cm-panel{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+#moduleContent:has(.cm-shell) .cm-shell{overflow:hidden;grid-template-columns:minmax(0,1fr)}
+#moduleContent:has(.cm-shell) .cm-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;min-width:0}
+#moduleContent:has(.cm-shell) .cm-nav button{min-width:0;white-space:normal;line-height:1.25;padding:10px 7px}
+#moduleContent:has(.cm-shell) .cm-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+#moduleContent:has(.cm-shell) .cm-row>*{min-width:0;overflow-wrap:anywhere}
+#moduleContent:has(.cm-shell) .cm-form>*{min-width:0;max-width:100%}
+@media(max-width:360px){#moduleContent:has(.cm-shell) .cm-nav{grid-template-columns:1fr 1fr}#moduleContent:has(.cm-shell) .cm-stats{grid-template-columns:1fr}}
+\
 #moduleContent .cm-shell{display:grid;gap:14px}\
 #moduleContent .cm-top{border:1px solid rgba(240,202,83,.38);border-radius:18px;padding:15px;background:linear-gradient(135deg,#0d4937,#06271f)}\
 #moduleContent .cm-title{color:#ffda68;font-size:22px;font-weight:900;margin:0 0 5px}\
