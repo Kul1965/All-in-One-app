@@ -18,7 +18,7 @@
     panel.innerHTML='<section style="width:min(100%,440px);padding:25px;border:1px solid #b18b35;border-radius:22px;background:#0b3024"><h2 style="color:#f2bd42">App सुरु हुन सकेन</h2><p style="line-height:1.6">Login script वा network जाँच अड्किएको छ। कृपया फेरि प्रयास गर्नुहोस्। समिति सञ्चालकका लागि सामान्य Billing खोलिएको छैन।</p><button id="aioStartupRetry" type="button" style="min-height:48px;padding:0 20px;border:0;border-radius:12px;background:#f2bd42;color:#211803;font-weight:800">फेरि Login गर्नुहोस्</button></section>';
     document.body.appendChild(panel);
     document.getElementById("aioStartupRetry").addEventListener("click",function(){window.location.replace(committee?"./committee-login.html":"./login.html");});
-  },20000);
+  },5000);
 })();
 </script>
 <style>
