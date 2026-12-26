@@ -1116,9 +1116,25 @@ async function init(){
     ]);
     if(adminCheck.error)throw new Error("Admin verification failed: "+adminCheck.error.message);
     const isSuperAdmin=adminCheck.data?.role==="super_admin"&&adminCheck.data?.status==="active";
-    const operatorCheck=await Promise.race([supabase.from("committee_operator_assignments").select("committee_id").eq("user_id",user.id).eq("status","active"),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Committee operator access check timed out. Refresh गरेर फेरि प्रयास गर्नुहोस्।")),12000))]);
+    const operatorCheck=await Promise.race([supabase.from("committee_operator_assignments").select("committee_id,member_id").eq("user_id",user.id).eq("status","active"),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Committee operator access check timed out. Refresh गरेर फेरि प्रयास गर्नुहोस्।")),12000))]);
     if(operatorCheck.error)throw new Error("Committee operator verification failed: "+operatorCheck.error.message);
     const isCommitteeOperator=(operatorCheck.data||[]).length>0;
+    if(isCommitteeOperator&&!isSuperAdmin){
+      const operatorMemberId=operatorCheck.data[0]?.member_id;
+      if(operatorMemberId){
+        const {data:operatorMember,error:operatorMemberError}=await supabase.from("committee_members").select("full_name,image_path").eq("id",operatorMemberId).maybeSingle();
+        if(operatorMemberError)console.warn("Operator photo lookup failed",operatorMemberError.message);
+        if(operatorMember?.image_path){
+          const {data:operatorPhoto,error:operatorPhotoError}=await supabase.storage.from("committee-member-photos").createSignedUrl(operatorMember.image_path,3600);
+          if(operatorPhotoError)console.warn("Operator photo URL failed",operatorPhotoError.message);
+          else if(operatorPhoto?.signedUrl){
+            const avatar=document.getElementById("adminAvatarImg"),fallback=document.getElementById("logoFallback"),avatarButton=document.getElementById("adminAvatarBtn");
+            if(avatar&&fallback){avatar.onload=()=>{avatar.hidden=false;fallback.hidden=true;};avatar.onerror=()=>{avatar.hidden=true;fallback.hidden=false;};avatar.src=operatorPhoto.signedUrl;avatar.alt=(operatorMember.full_name||"समिति सञ्चालक")+" को फोटो";}
+            if(avatarButton){avatarButton.disabled=true;avatarButton.title="समिति सञ्चालकको फोटो";avatarButton.setAttribute("aria-label","समिति सञ्चालकको फोटो");avatarButton.style.cursor="default";}
+          }
+        }
+      }
+    }
     let memberships=[],customerRows=[],deliveryProfiles=[];
     if(!isSuperAdmin&&!isCommitteeOperator){
       const roleChecks=await Promise.race([
