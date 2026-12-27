@@ -187,11 +187,16 @@ function customerStatusCopy(status){
 async function refreshCustomerOrderStatus(orderId){
  const {data,error}=await db.rpc("get_restaurant_table_order_status",{p_table_token:token,p_order_id:orderId});
  if(error||!data)return;
+ if(data.paid===true||String(data.payment_status||"").toLowerCase()==="paid"){
+  if(orderStatusTimer){clearInterval(orderStatusTimer);orderStatusTimer=null;}
+  $("result").innerHTML='<section class="state order-confirm"><div class="big">💚</div><h2>भुक्तानी सफल भयो!</h2><p>तपाईंको बिल पूरा भुक्तानी भएको छ। हाम्रो रेस्टुरेन्टमा आउनुभएकोमा धेरै धन्यवाद। फेरि भेटौँला!</p></section>';
+  lastCustomerStatus="paid";return;
+ }
  const status=String(data.status||"placed"),copy=customerStatusCopy(status),box=$("customerOrderStatus");
  if(!box)return;
  box.innerHTML='<b>'+copy[0]+'</b><p>'+copy[1]+'</p>'+(copy[2]?'<small>'+copy[2]+'</small>':"");
  lastCustomerStatus=status;
- if(["served","cancelled"].includes(status)&&orderStatusTimer){clearInterval(orderStatusTimer);orderStatusTimer=null;}
+ if(status==="cancelled"&&orderStatusTimer){clearInterval(orderStatusTimer);orderStatusTimer=null;}
 }
 function startCustomerOrderTracking(orderId){
  if(orderStatusTimer)clearInterval(orderStatusTimer);
