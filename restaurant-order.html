@@ -26,6 +26,20 @@ input,textarea{width:100%;border:1px solid #36765b;border-radius:11px;background
 .submit{width:100%;font-size:16px;padding:14px}.submit:disabled{opacity:.5;cursor:not-allowed}
 .state{padding:28px 15px;text-align:center;border:1px solid var(--line);border-radius:18px;background:var(--panel);margin-top:18px}.state .big{font-size:42px}.error{color:#ffd0a5}
 footer{text-align:center;color:#7fa995;font-size:10px;padding:20px}
+.order-confirm{padding:20px!important;text-align:left!important;border-color:#3b9b9c!important;background:linear-gradient(145deg,#14384a,#0c2033)!important}
+.order-confirm>.big,.order-confirm>h2{text-align:center}
+.order-confirm>p:first-of-type{text-align:center;color:#e4f2fa!important}
+.order-ticket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:16px 0}
+.order-ticket>div{padding:10px 7px;border:1px solid #397b89;border-radius:12px;background:#0a1d2e;display:flex;flex-direction:column;gap:5px;min-width:0}
+.order-ticket small{font-size:9px;letter-spacing:.6px;color:#a9c8d8;font-weight:800}
+.order-ticket b{font-size:15px;color:#a5fff1;overflow-wrap:anywhere}
+.customer-order-status{margin:12px 0;padding:14px;border:1px solid #4c9b9d;border-radius:13px;background:linear-gradient(135deg,#123b4b,#10283b)}
+.customer-order-status>b{font-size:16px;color:#a5fff1}
+.customer-order-status p{margin:7px 0;color:#f4faff;font-size:14px}
+.customer-order-status small{color:#c5dce7}
+.notify-btn{width:100%;margin:0 0 9px;padding:11px;border:1px solid #579da8;border-radius:11px;background:#163c50;color:#eaffff;font-weight:800}
+@media(max-width:380px){.order-ticket{gap:5px}.order-ticket>div{padding:8px 5px}.order-ticket b{font-size:13px}.order-ticket small{font-size:8px}}
+
 
 /* Compact modern dine-in menu: full food photo, no cropping */
 body{background:radial-gradient(ellipse at 8% 0%,#16465a 0,transparent 44%),linear-gradient(180deg,#071321,#091827 60%,#071321)!important;color:#f1f7fb}
@@ -155,6 +169,35 @@ function drawCart(){
  $("cartItems").querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>{cart.set(b.dataset.plus,Math.min(50,(cart.get(b.dataset.plus)||0)+1));drawCart();});
  $("total").textContent=money(rows.reduce((a,x)=>a+Number(x.item.price)*x.qty,0));$("placeOrder").disabled=false;
 }
+let orderStatusTimer=null,lastCustomerStatus="";
+function customerStatusCopy(status){
+ const copy={
+  placed:["🧾 Order received","Welcome! Your order is safely received and our kitchen team has been notified. Please relax; we are getting everything ready.","Estimated wait: about 15–25 minutes. Actual time may vary."],
+  accepted:["👨‍🍳 Kitchen accepted your order","Our kitchen has accepted your order. Fresh food preparation will begin shortly. Thank you for your patience.","We’ll update this page as soon as preparation starts."],
+  preparing:["🍳 Your food is being prepared","Your meal is being freshly prepared by our kitchen team. Please make yourself comfortable; your order is in good hands.","We’ll let you know as soon as it is ready."],
+  ready:["✨ Your order is ready!","Good news! Your food is ready. Our staff will bring it to your table shortly.","Thank you for waiting. Enjoy your meal!"],
+  served:["💚 Enjoy your meal!","Your order has been served. We hope you enjoy every bite. Thank you for visiting us!",""],
+  cancelled:["Order update","Please speak with our staff for assistance with this order.",""]
+ };
+ return copy[status]||["Order update","Your order status has been updated. Our team is here to help.",""];
+}
+async function refreshCustomerOrderStatus(orderId){
+ const {data,error}=await db.rpc("get_restaurant_table_order_status",{p_table_token:token,p_order_id:orderId});
+ if(error||!data)return;
+ const status=String(data.status||"placed"),copy=customerStatusCopy(status),box=$("customerOrderStatus");
+ if(!box)return;
+ box.innerHTML='<b>'+copy[0]+'</b><p>'+copy[1]+'</p>'+(copy[2]?'<small>'+copy[2]+'</small>':"");
+ if(lastCustomerStatus&&lastCustomerStatus!==status&&"Notification" in window&&Notification.permission==="granted"){
+  try{new Notification(copy[0],{body:copy[1],tag:"restaurant-order-"+orderId});}catch(e){}
+ }
+ lastCustomerStatus=status;
+ if(["served","cancelled"].includes(status)&&orderStatusTimer){clearInterval(orderStatusTimer);orderStatusTimer=null;}
+}
+function startCustomerOrderTracking(orderId){
+ if(orderStatusTimer)clearInterval(orderStatusTimer);
+ refreshCustomerOrderStatus(orderId);
+ orderStatusTimer=setInterval(()=>refreshCustomerOrderStatus(orderId),10000);
+}
 async function load(){
  if(!token){throw new Error("This QR link is incomplete. Please ask staff for the table QR.");}
  const {data,error}=await db.rpc("get_restaurant_table_menu",{p_table_token:token});
@@ -170,7 +213,14 @@ $("placeOrder").onclick=async()=>{
  const {data,error}=await db.rpc("submit_restaurant_table_order",{p_table_token:token,p_customer_name:$("customerName").value,p_customer_phone:$("customerPhone").value,p_notes:$("notes").value,p_items:items});
  if(error)throw error;
  $("app").hidden=true;$("result").hidden=false;
- $("result").innerHTML='<section class="state"><div class="big">🎉</div><h2>Order sent to kitchen!</h2><p>Your order number is <b>#'+esc(data.order_number)+'</b></p><p>Table: <b>'+esc(data.table_name)+'</b></p><p>Total: <b>'+money(data.total)+'</b></p><p class="muted">Please wait. Our team will prepare your order shortly.</p><button class="submit" onclick="location.reload()">Place another order</button></section>';
+ const orderName=String($("customerName").value||"").trim();
+ const welcome=orderName?"Welcome, "+orderName+"!":"Welcome, our valued guest!";
+ $("result").innerHTML='<section class="state order-confirm"><div class="big">🎉</div><h2>'+esc(welcome)+'</h2><p>Your order has reached our kitchen. Thank you for dining with us!</p><div class="order-ticket"><div><small>ORDER NUMBER</small><b>#'+esc(data.order_number)+'</b></div><div><small>TABLE NUMBER</small><b>'+esc(data.table_name)+'</b></div><div><small>ORDER TOTAL</small><b>'+money(data.total)+'</b></div></div><div id="customerOrderStatus" class="customer-order-status"><b>🧾 Order received</b><p>Our kitchen team is getting ready to prepare your food.</p><small>Estimated wait: about 15–25 minutes. Actual time may vary.</small></div><p class="muted">Keep this page open for live kitchen updates. We will let you know when your order is preparing and ready.</p><button type="button" class="notify-btn" id="enableOrderNotifications">🔔 Turn on phone notifications</button><button class="submit" onclick="location.reload()">Place another order</button></section>';
+ startCustomerOrderTracking(data.order_id);
+ const notifyBtn=$("enableOrderNotifications");
+ if(!("Notification" in window))notifyBtn.hidden=true;
+ else if(Notification.permission==="granted")notifyBtn.textContent="🔔 Phone notifications enabled";
+ notifyBtn.onclick=async()=>{if(!("Notification" in window)){notifyBtn.hidden=true;return;}const permission=await Notification.requestPermission();notifyBtn.textContent=permission==="granted"?"🔔 Phone notifications enabled":"Notifications not enabled";};
  }catch(e){alert(e.message||"Order could not be sent. Please try again.");btn.disabled=false;btn.textContent="Place order";}
 };
 try{await load();}catch(e){$("loading").innerHTML='<div class="big">⚠️</div><h2>Menu unavailable</h2><p class="error">'+esc(e.message||"Please try again.")+'</p><button class="submit" onclick="location.reload()">Retry</button>';}
