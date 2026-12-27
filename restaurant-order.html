@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06271d">
+<title>Restaurant Menu · All-in-One</title>
+<style>
+:root{color-scheme:dark;--bg:#061e16;--panel:#0d3527;--line:#28664f;--gold:#f3c64b;--mint:#a9dfca;--muted:#a4c4b5}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#174b35 0,transparent 42%),var(--bg);color:#f3f8f4;font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:30px}
+header{padding:23px 17px 18px;background:linear-gradient(145deg,#124b35,#08271e);border-bottom:1px solid #a17d2d;position:sticky;top:0;z-index:4}
+.kicker{font-size:10px;letter-spacing:2px;color:#8ed7b7;font-weight:900}.brand{font-size:24px;font-weight:950;color:var(--gold);margin:5px 0}.table{color:#d4eee1;font-weight:700;font-size:13px}
+main{width:min(100%,760px);margin:auto;padding:15px}
+.hero{border:1px solid var(--line);border-radius:19px;padding:15px;background:linear-gradient(145deg,#103c2c,#08271e);margin-bottom:14px}
+h2{font-size:18px;margin:0 0 6px;color:var(--gold)}.muted{color:var(--muted);font-size:12px}
+.categories{display:flex;gap:8px;overflow:auto;padding:2px 0 12px}.chip{border:1px solid var(--line);border-radius:99px;padding:9px 14px;background:#09291f;color:#c8e6d8;white-space:nowrap;font-weight:750}.chip.active{background:var(--gold);color:#1e1b0b;border-color:var(--gold)}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.item{border:1px solid var(--line);border-radius:16px;padding:13px;background:linear-gradient(145deg,#10402e,#09271e);display:flex;flex-direction:column;gap:8px}
+.item h3{margin:0;font-size:16px}.item p{margin:0;color:var(--muted);font-size:12px;min-height:16px}.price{font-size:17px;color:var(--gold);font-weight:900}
+button{font:inherit;cursor:pointer}.add,.submit{border:0;border-radius:12px;background:linear-gradient(135deg,#ffe17b,#e9ae1d);color:#211a06;font-weight:900;padding:12px}.add{margin-top:auto}
+.cart{border:1px solid #9a792e;border-radius:18px;padding:14px;background:linear-gradient(145deg,#173c2b,#09251c);margin-top:16px}
+.cartrow{display:flex;justify-content:space-between;gap:9px;padding:10px 0;border-bottom:1px solid #ffffff18}.qty{display:flex;align-items:center;gap:8px}.qty button{width:29px;height:29px;border:1px solid var(--line);border-radius:9px;background:#0b2b20;color:#fff;font-weight:900}
+.total{display:flex;justify-content:space-between;font-size:19px;font-weight:950;color:var(--gold);padding:14px 0}
+input,textarea{width:100%;border:1px solid #36765b;border-radius:11px;background:#061f17;color:#f3f8f4;padding:12px;font:inherit;margin-top:6px}label{display:block;font-size:12px;color:#b8d9c9;font-weight:750;margin:10px 0}
+.submit{width:100%;font-size:16px;padding:14px}.submit:disabled{opacity:.5;cursor:not-allowed}
+.state{padding:28px 15px;text-align:center;border:1px solid var(--line);border-radius:18px;background:var(--panel);margin-top:18px}.state .big{font-size:42px}.error{color:#ffd0a5}
+footer{text-align:center;color:#7fa995;font-size:10px;padding:20px}
+</style>
+</head>
+<body>
+<header><div class="kicker">WELCOME · DINE IN</div><div class="brand" id="businessName">Restaurant Menu</div><div class="table" id="tableName">Loading your table…</div></header>
+<main>
+<div id="loading" class="state">🍽️ Loading menu…</div>
+<div id="app" hidden>
+<section class="hero"><h2>Fresh from our kitchen</h2><div class="muted">Choose your favourites and send your order directly to our kitchen.</div></section>
+<div class="categories" id="categories"></div>
+<section class="items" id="items"></section>
+<section class="cart" id="cart">
+<h2>🛒 Your Order</h2><div id="cartItems" class="muted">Your cart is empty.</div>
+<div class="total"><span>Total</span><span id="total">0.00</span></div>
+<label>Your name (optional)<input id="customerName" maxlength="120" placeholder="Name"></label>
+<label>Phone (optional)<input id="customerPhone" type="tel" maxlength="40" placeholder="Phone number"></label>
+<label>Notes for kitchen<textarea id="notes" rows="2" maxlength="1000" placeholder="Less spicy, no onion…"></textarea></label>
+<button class="submit" id="placeOrder" disabled>Place order</button>
+</section>
+</div>
+<div id="result" hidden></div>
+</main><footer>Powered by All-in-One Restaurant Ordering</footer>
+<script type="module">
+let createClient;
+try{({createClient}=await import("https://esm.sh/@supabase/supabase-js@2.57.0"));}
+catch(e){({createClient}=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm"));}
+const db=createClient("https://afqobtagblejkefbywea.supabase.co","sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+const token=new URLSearchParams(location.search).get("t");
+const $=id=>document.getElementById(id);let menu=[],cart=new Map(),active="All",currency="";const money=n=>(currency?currency+" ":"")+Number(n||0).toFixed(2);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function draw(){
+ const cats=["All",...new Set(menu.map(x=>x.category||"Other"))];$("categories").innerHTML=cats.map(x=>'<button class="chip '+(active===x?"active":"")+'" data-cat="'+esc(x)+'">'+esc(x)+'</button>').join("");
+ $("categories").querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{active=b.dataset.cat;draw();});
+ const rows=menu.filter(x=>active==="All"||x.category===active);
+ $("items").innerHTML=rows.map(x=>'<article class="item"><div class="muted">'+esc(x.category||"Menu")+'</div><h3>'+esc(x.name)+'</h3><p>'+esc(x.description||"")+'</p><div class="price">'+money(x.price)+'</div><button class="add" data-add="'+x.id+'">＋ Add to order</button></article>').join("")||'<div class="state">No menu items available right now.</div>';
+ $("items").querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const id=b.dataset.add;cart.set(id,(cart.get(id)||0)+1);drawCart();});
+ drawCart();
+}
+function drawCart(){
+ const rows=[...cart.entries()].map(([id,qty])=>({item:menu.find(x=>x.id===id),qty})).filter(x=>x.item);
+ if(!rows.length){$("cartItems").textContent="Your cart is empty.";$("total").textContent=money(0);$("placeOrder").disabled=true;return;}
+ $("cartItems").innerHTML=rows.map(({item,qty})=>'<div class="cartrow"><div><b>'+esc(item.name)+'</b><div class="muted">'+money(item.price)+' each · '+money(item.price*qty)+'</div></div><div class="qty"><button data-minus="'+item.id+'">−</button><b>'+qty+'</b><button data-plus="'+item.id+'">+</button></div></div>').join("");
+ $("cartItems").querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>{const q=(cart.get(b.dataset.minus)||0)-1;if(q<=0)cart.delete(b.dataset.minus);else cart.set(b.dataset.minus,q);drawCart();});
+ $("cartItems").querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>{cart.set(b.dataset.plus,Math.min(50,(cart.get(b.dataset.plus)||0)+1));drawCart();});
+ $("total").textContent=money(rows.reduce((a,x)=>a+Number(x.item.price)*x.qty,0));$("placeOrder").disabled=false;
+}
+async function load(){
+ if(!token){throw new Error("This QR link is incomplete. Please ask staff for the table QR.");}
+ const {data,error}=await db.rpc("get_restaurant_table_menu",{p_table_token:token});
+ if(error)throw error;if(!data)throw new Error("This table QR is invalid or inactive. Please ask staff for help.");
+ $("businessName").textContent=data.business_name||"Restaurant";$("tableName").textContent="🪑 "+data.table_name+" · "+Number(data.capacity||0)+" seats";
+ currency=String(data.currency_code||"").trim();menu=Array.isArray(data.menu)?data.menu:[];
+ $("loading").hidden=true;$("app").hidden=false;draw();
+}
+$("placeOrder").onclick=async()=>{
+ if(!cart.size)return;const btn=$("placeOrder");btn.disabled=true;btn.textContent="Sending order…";
+ try{
+ const items=[...cart.entries()].map(([menu_item_id,quantity])=>({menu_item_id,quantity}));
+ const {data,error}=await db.rpc("submit_restaurant_table_order",{p_table_token:token,p_customer_name:$("customerName").value,p_customer_phone:$("customerPhone").value,p_notes:$("notes").value,p_items:items});
+ if(error)throw error;
+ $("app").hidden=true;$("result").hidden=false;
+ $("result").innerHTML='<section class="state"><div class="big">🎉</div><h2>Order sent to kitchen!</h2><p>Your order number is <b>#'+esc(data.order_number)+'</b></p><p>Table: <b>'+esc(data.table_name)+'</b></p><p>Total: <b>'+money(data.total)+'</b></p><p class="muted">Please wait. Our team will prepare your order shortly.</p><button class="submit" onclick="location.reload()">Place another order</button></section>';
+ }catch(e){alert(e.message||"Order could not be sent. Please try again.");btn.disabled=false;btn.textContent="Place order";}
+};
+try{await load();}catch(e){$("loading").innerHTML='<div class="big">⚠️</div><h2>Menu unavailable</h2><p class="error">'+esc(e.message||"Please try again.")+'</p><button class="submit" onclick="location.reload()">Retry</button>';}
+</script></body></html>
