@@ -41,6 +41,39 @@ self.addEventListener("activate", event => {
   })());
 });
 
+
+// Customer restaurant order web-push notifications.
+self.addEventListener("push", event => {
+  let payload = {};
+  try { payload = event.data ? event.data.json() : {}; }
+  catch (_) { payload = { title: "Restaurant order update", body: event.data ? event.data.text() : "Your order status has changed." }; }
+  const title = payload.title || "Restaurant order update";
+  const options = {
+    body: payload.body || "Your restaurant order has been updated.",
+    tag: payload.tag || "restaurant-order-update",
+    icon: "./icons/app-icon.png",
+    badge: "./icons/app-icon.png",
+    data: { url: payload.url || "./restaurant-order.html" },
+    renotify: true
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "./restaurant-order.html", self.registration.scope).href;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    for (const client of windows) {
+      if ("focus" in client) {
+        try { await client.navigate(target); } catch (_) {}
+        return client.focus();
+      }
+    }
+    if (self.clients.openWindow) return self.clients.openWindow(target);
+  })());
+});
+
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
