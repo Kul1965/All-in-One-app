@@ -169,6 +169,8 @@ function drawCart(){
  $("cartItems").querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>{cart.set(b.dataset.plus,Math.min(50,(cart.get(b.dataset.plus)||0)+1));drawCart();});
  $("total").textContent=money(rows.reduce((a,x)=>a+Number(x.item.price)*x.qty,0));$("placeOrder").disabled=false;
 }
+const PUSH_PUBLIC_KEY="BMQhP3kLS2u-L_tzmjAP3xW0aj1zsOs5mZU5ezsQhFfvoIoVgGLbupxnsDVdfQCfr1D228TEWyqifIvE7g5_JIw";
+function urlBase64ToUint8Array(value){const padding="=".repeat((4-value.length%4)%4);const base64=(value+padding).replace(/-/g,"+").replace(/_/g,"/");const raw=atob(base64);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));}
 let orderStatusTimer=null,lastCustomerStatus="";
 function customerStatusCopy(status){
  const copy={
@@ -187,9 +189,6 @@ async function refreshCustomerOrderStatus(orderId){
  const status=String(data.status||"placed"),copy=customerStatusCopy(status),box=$("customerOrderStatus");
  if(!box)return;
  box.innerHTML='<b>'+copy[0]+'</b><p>'+copy[1]+'</p>'+(copy[2]?'<small>'+copy[2]+'</small>':"");
- if(lastCustomerStatus&&lastCustomerStatus!==status&&"Notification" in window&&Notification.permission==="granted"){
-  try{if("serviceWorker" in navigator){navigator.serviceWorker.ready.then(reg=>reg.showNotification(copy[0],{body:copy[1],tag:"restaurant-order-"+orderId,icon:"./icon-192.png"})).catch(()=>{});}else{new Notification(copy[0],{body:copy[1],tag:"restaurant-order-"+orderId});}}catch(e){}
- }
  lastCustomerStatus=status;
  if(["served","cancelled"].includes(status)&&orderStatusTimer){clearInterval(orderStatusTimer);orderStatusTimer=null;}
 }
@@ -220,8 +219,35 @@ $("placeOrder").onclick=async()=>{
  const notifyBtn=$("enableOrderNotifications");
  if(!("Notification" in window))notifyBtn.hidden=true;
  else if(Notification.permission==="granted")notifyBtn.textContent="🔔 Phone notifications enabled";
- notifyBtn.onclick=async()=>{if(!("Notification" in window)){notifyBtn.hidden=true;return;}const permission=await Notification.requestPermission();notifyBtn.textContent=permission==="granted"?"🔔 Phone notifications enabled":"Notifications not enabled";};
+ notifyBtn.onclick=async()=>{
+  try{
+   if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))throw new Error("This browser does not support push notifications. Please open the QR link in Chrome or an installed app.");
+   const permission=await Notification.requestPermission();
+   if(permission!=="granted")throw new Error("Notifications are blocked. Allow notifications in your browser settings and try again.");
+   notifyBtn.disabled=true;notifyBtn.textContent="Connecting notifications…";
+   const registration=await navigator.serviceWorker.register("./service-worker.js",{scope:"./"});
+   await navigator.serviceWorker.ready;
+   const applicationServerKey=urlBase64ToUint8Array(PUSH_PUBLIC_KEY);
+   let subscription=await registration.pushManager.getSubscription();
+   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey});
+   const {error:saveError}=await db.rpc("save_restaurant_order_push_subscription",{p_table_token:token,p_order_id:data.order_id,p_subscription:subscription.toJSON()});
+   if(saveError)throw saveError;
+   notifyBtn.textContent="✓ Order updates enabled";
+   notifyBtn.disabled=true;
+  }catch(pushError){
+   notifyBtn.disabled=false;notifyBtn.textContent="🔔 Enable phone notifications";
+   alert(pushError.message||"Could not enable notifications. Please try again.");
+  }
+ };
  }catch(e){alert(e.message||"Order could not be sent. Please try again.");btn.disabled=false;btn.textContent="Place order";}
 };
-try{await load();}catch(e){$("loading").innerHTML='<div class="big">⚠️</div><h2>Menu unavailable</h2><p class="error">'+esc(e.message||"Please try again.")+'</p><button class="submit" onclick="location.reload()">Retry</button>';}
+async function openTrackedOrder(orderId){
+ const {data,error}=await db.rpc("get_restaurant_table_order_status",{p_table_token:token,p_order_id:orderId});
+ if(error||!data)return;
+ $("app").hidden=true;$("result").hidden=false;
+ const copy=customerStatusCopy(String(data.status||"placed"));
+ $("result").innerHTML='<section class="state order-confirm"><div class="big">💚</div><h2>Welcome back!</h2><p>Here is the latest update for your table order.</p><div class="order-ticket"><div><small>ORDER NUMBER</small><b>#'+esc(data.order_number)+'</b></div><div><small>TABLE NUMBER</small><b>'+esc(data.table_name)+'</b></div><div><small>ORDER TOTAL</small><b>'+money(data.total)+'</b></div></div><div id="customerOrderStatus" class="customer-order-status"><b>'+copy[0]+'</b><p>'+copy[1]+'</p>'+(copy[2]?'<small>'+copy[2]+'</small>':"")+'</div><p class="muted">Keep this page open to see further updates.</p></section>';
+ lastCustomerStatus=String(data.status||"placed");startCustomerOrderTracking(orderId);
+}
+try{await load();const orderParam=new URLSearchParams(location.search).get("order");if(orderParam)await openTrackedOrder(orderParam);}catch(e){$("loading").innerHTML='<div class="big">⚠️</div><h2>Menu unavailable</h2><p class="error">'+esc(e.message||"Please try again.")+'</p><button class="submit" onclick="location.reload()">Retry</button>';}
 </script></body></html>
