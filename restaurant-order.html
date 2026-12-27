@@ -191,7 +191,10 @@ async function refreshCustomerOrderStatus(orderId){
  if(data.paid===true||String(data.payment_status||"").toLowerCase()==="paid"){
   if(orderStatusTimer){clearInterval(orderStatusTimer);orderStatusTimer=null;}
   try{if(orderStorageKey)localStorage.removeItem(orderStorageKey);}catch(e){}
-  $("result").innerHTML='<section class="state order-confirm"><div class="big">💚</div><h2>भुक्तानी सफल भयो!</h2><p>तपाईंको बिल पूरा भुक्तानी भएको छ। हाम्रो रेस्टुरेन्टमा आउनुभएकोमा धेरै धन्यवाद। फेरि भेटौँला!</p></section>';
+  $("customerOrderBadge").textContent="💚 भुक्तानी सफल";
+  $("customerOrderMessage").textContent="तपाईंको बिल पूरा भुक्तानी भयो। हाम्रो रेस्टुरेन्टमा आउनुभएकोमा धन्यवाद! फेरि भेटौँला।";
+  $("customerOrderHint").textContent="भुक्तानी पुष्टि भएपछि बिल र अर्डरको अस्थायी सन्देश हटाइएको छ।";
+  $("customerViewBill").hidden=true;$("customerBillDetails").hidden=true;$("customerBillDetails").innerHTML="";
   lastCustomerStatus="paid";return;
  }
  const status=String(data.status||"placed"),copy=customerStatusCopy(status),box=$("customerOrderStatus");
@@ -223,9 +226,11 @@ async function load(){
      localStorage.removeItem(orderStorageKey);
     }else{
      const saved=restored.data,rows=Array.isArray(saved.items)?saved.items:[];
-     $("app").hidden=true;$("result").hidden=false;
-     $("result").innerHTML='<section class="state order-confirm"><div class="big">🧾</div><h2>Order #'+esc(saved.order_number)+'</h2><p>टेबल नम्बर: <b>'+esc(saved.table_name)+'</b><br>तपाईंको अर्डर किचनमा छ। पूरा बिल भुक्तानी नभएसम्म यो बिल यहीँ देखिनेछ।</p><div class="order-ticket"><div><small>ORDER NUMBER</small><b>#'+esc(saved.order_number)+'</b></div><div><small>TABLE NUMBER</small><b>'+esc(saved.table_name)+'</b></div><div><small>BILL TOTAL</small><b>'+money(saved.total)+'</b></div></div><div class="customer-order-status" style="margin-top:14px"><b>🧾 Your digital bill</b><div style="margin-top:9px">'+rows.map(x=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0"><span>'+esc(x.name)+' × '+esc(x.quantity)+'</span><b>'+money(x.line_total)+'</b></div>').join("")+'</div><div style="display:flex;justify-content:space-between;border-top:1px solid #397b89;margin-top:10px;padding-top:10px;font-weight:900;color:#a5fff1"><span>Total bill</span><span>'+money(saved.total)+'</span></div></div><div id="customerOrderStatus" class="customer-order-status"><b>Loading order status…</b></div><p class="muted">यो पेज खुलै राख्नुहोस्। पूरा बिल भुक्तानी भएपछि बिल र अर्डर सन्देश आफैँ हट्नेछ।</p></section>';
-     startCustomerOrderTracking(savedOrderId);
+     $("app").hidden=false;$("result").hidden=true;
+     $("customerOrderBadge").textContent="🧾 अर्डर #"+esc(saved.order_number)+" पुनः खोलियो";
+     $("customerOrderMessage").textContent="तपाईंको अर्डरको पछिल्लो अवस्था जाँच हुँदैछ।";
+     $("customerBillDetails").innerHTML='<b>🧾 तपाईंको डिजिटल बिल · #'+esc(saved.order_number)+'</b>'+rows.map(x=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0"><span>'+esc(x.name)+' × '+esc(x.quantity)+'</span><b>'+money(x.line_total)+'</b></div>').join("")+'<div style="display:flex;justify-content:space-between;border-top:1px solid #397b89;margin-top:10px;padding-top:10px;font-weight:900;color:#a5fff1"><span>जम्मा</span><span>'+money(saved.total)+'</span></div>';
+     $("customerBillDetails").hidden=true;startCustomerOrderTracking(savedOrderId);
     }
    }else{localStorage.removeItem(orderStorageKey);}
   }
