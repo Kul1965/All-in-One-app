@@ -130,6 +130,7 @@ footer{color:#b5cbd8!important}
 <section class="customer-order-status" id="customerMessageCard">
  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>💬 तपाईंको अर्डर सन्देश</b><span id="customerOrderBadge" class="muted">अर्डरको प्रतीक्षामा</span></div>
  <p id="customerOrderMessage">😊 मनपर्ने परिकार छान्नुहोस् र अर्डर गर्नुहोस्। तपाईंको अर्डरको अवस्था यहीँ देखिनेछ।</p>
+ <div id="customerOrderIdentity" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;padding:9px;border:1px solid #397b89;border-radius:10px;background:#0a1d2e"><span>🧾 अर्डर नं.: —</span><span>🪑 टेबल नं.: —</span><span>👤 नाम: Guest</span></div>
  <small id="customerOrderHint">अर्डर गरेपछि किचनको अपडेट यही कार्डमा स्वतः आउँछ।</small>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="notify-btn" id="customerViewBill" hidden style="margin:0;flex:1">🧾 बिल हेर्नुहोस्</button></div>
  <div id="customerBillDetails" hidden style="margin-top:12px;border-top:1px solid #397b89;padding-top:10px"></div>
@@ -195,6 +196,7 @@ function customerStatusCopy(status){
 async function refreshCustomerOrderStatus(orderId){
  const {data,error}=await db.rpc("get_restaurant_table_order_status",{p_table_token:token,p_order_id:orderId});
  if(error||!data)return;
+ const identity=$("customerOrderIdentity");if(identity)identity.innerHTML='<span>🧾 अर्डर नं.: <b>#'+esc(data.order_number)+'</b></span><span>🪑 टेबल नं.: <b>'+esc(data.table_name||"—")+'</b></span><span>👤 नाम: <b>'+esc(String(data.customer_name||"").trim()||"Guest")+'</b></span>';
  if(data.paid===true||String(data.payment_status||"").toLowerCase()==="paid"){
   if(orderStatusTimer){clearInterval(orderStatusTimer);orderStatusTimer=null;}
   try{if(orderStorageKey)localStorage.removeItem(orderStorageKey);}catch(e){}
