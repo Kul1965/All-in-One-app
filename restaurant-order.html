@@ -132,8 +132,9 @@ footer{color:#b5cbd8!important}
 <section class="cart" id="cart">
 <h2>🛒 Your Order</h2><div id="cartItems" class="muted">Your cart is empty.</div>
 <div class="total"><span>Total</span><span id="total">0.00</span></div>
-<label>Your name (optional)<input id="customerName" maxlength="120" placeholder="Name"></label>
-<label>Phone (optional)<input id="customerPhone" type="tel" maxlength="40" placeholder="Phone number"></label>
+<label>Name (optional)<input id="customerName" maxlength="120" placeholder="Name — or leave blank"></label>
+<label>Phone number (optional)<input id="customerPhone" type="tel" maxlength="40" placeholder="You can skip this"></label>
+<div class="muted">No name or phone needed — you can order as a Guest.</div>
 <label>Notes for kitchen<textarea id="notes" rows="2" maxlength="1000" placeholder="Less spicy, no onion…"></textarea></label>
 <button class="submit" id="placeOrder" disabled>Place order</button>
 </section>
@@ -214,7 +215,9 @@ $("placeOrder").onclick=async()=>{
  $("app").hidden=true;$("result").hidden=false;
  const orderName=String($("customerName").value||"").trim();
  const welcome=orderName?"Welcome, "+orderName+"!":"Welcome, our valued guest!";
- $("result").innerHTML='<section class="state order-confirm"><div class="big">🎉</div><h2>'+esc(welcome)+'</h2><p>Your order has reached our kitchen. Thank you for dining with us!</p><div class="order-ticket"><div><small>ORDER NUMBER</small><b>#'+esc(data.order_number)+'</b></div><div><small>TABLE NUMBER</small><b>'+esc(data.table_name)+'</b></div><div><small>ORDER TOTAL</small><b>'+money(data.total)+'</b></div></div><div id="customerOrderStatus" class="customer-order-status"><b>🧾 Order received</b><p>Our kitchen team is getting ready to prepare your food.</p><small>Estimated wait: about 15–25 minutes. Actual time may vary.</small></div><p class="muted">Keep this page open for live kitchen updates. We will let you know when your order is preparing and ready.</p><button type="button" class="notify-btn" id="enableOrderNotifications">🔔 Turn on phone notifications</button><button class="submit" onclick="location.reload()">Place another order</button></section>';
+ $("result").innerHTML='<section class="state order-confirm"><div class="big">🎉</div><h2>'+esc(welcome)+'</h2><p>Your order has reached our kitchen. Thank you for dining with us!</p><div class="order-ticket"><div><small>ORDER NUMBER</small><b>#'+esc(data.order_number)+'</b></div><div><small>TABLE NUMBER</small><b>'+esc(data.table_name)+'</b></div><div><small>ORDER TOTAL</small><b>'+money(data.total)+'</b></div></div><div class="customer-order-status" style="margin-top:14px"><b>🧾 Your digital bill</b><div id="billLines" style="margin-top:9px"></div><div style="display:flex;justify-content:space-between;border-top:1px solid #397b89;margin-top:10px;padding-top:10px;font-weight:900;color:#a5fff1"><span>Total bill</span><span>'+money(data.total)+'</span></div><div class="muted" style="margin-top:7px">This bill is available on this order confirmation screen. Save this page or take a screenshot if needed.</div></div><div id="customerOrderStatus" class="customer-order-status"><b>🧾 Order received</b><p>Our kitchen team is getting ready to prepare your food.</p><small>Estimated wait: about 15–25 minutes. Actual time may vary.</small></div><p class="muted">Keep this page open for live kitchen updates. We will let you know when your order is preparing and ready.</p><button type="button" class="notify-btn" id="enableOrderNotifications">🔔 Turn on phone notifications</button><button class="submit" onclick="location.reload()">Place another order</button></section>';
+ const billRows=Array.isArray(data.items)?data.items:[];
+ $("billLines").innerHTML=billRows.map(x=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;color:#f4faff"><span>'+esc(x.name)+' × '+esc(x.quantity)+'</span><b>'+money(x.line_total)+'</b></div>').join("")||'<div class="muted">Bill details unavailable.</div>';
  startCustomerOrderTracking(data.order_id);
  const notifyBtn=$("enableOrderNotifications");
  if(!("Notification" in window))notifyBtn.hidden=true;
