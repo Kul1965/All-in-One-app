@@ -176,12 +176,12 @@ function urlBase64ToUint8Array(value){const padding="=".repeat((4-value.length%4
 let orderStatusTimer=null,lastCustomerStatus="";
 function customerStatusCopy(status){
  const copy={
-  placed:["🧾 Order received","Welcome! Your order is safely received and our kitchen team has been notified. Please relax; we are getting everything ready.","Estimated wait: about 15–25 minutes. Actual time may vary."],
-  accepted:["👨‍🍳 Kitchen accepted your order","Our kitchen has accepted your order. Fresh food preparation will begin shortly. Thank you for your patience.","We’ll update this page as soon as preparation starts."],
-  preparing:["🍳 Your food is being prepared","Your meal is being freshly prepared by our kitchen team. Please make yourself comfortable; your order is in good hands.","We’ll let you know as soon as it is ready."],
-  ready:["✨ Your order is ready!","Good news! Your food is ready. Our staff will bring it to your table shortly.","Thank you for waiting. Enjoy your meal!"],
-  served:["💚 Enjoy your meal!","Your order has been served. We hope you enjoy every bite. Thank you for visiting us!",""],
-  cancelled:["Order update","Please speak with our staff for assistance with this order.",""]
+  placed:["🧾 अर्डर प्राप्त भयो","धन्यवाद! तपाईंको अर्डर हाम्रो किचनमा पुगेको छ। कृपया आरामसँग बस्नुहोस्, हामी तपाईंको खाना तयार गर्दैछौँ।","तपाईंको सेवा गर्न हामी खुसी छौँ।"],
+  accepted:["👨‍🍳 किचनले अर्डर स्वीकार गर्‍यो","तपाईंको अर्डर किचनले स्वीकार गरेको छ। अब खाना तयार गर्ने काम सुरु हुँदैछ। कृपया केही बेर पर्खनुहोस्।","तयार हुनेबित्तिकै यहीँ जानकारी आउँछ।"],
+  preparing:["🍳 तपाईंको खाना तयार हुँदैछ","तपाईंको खाना ताजा तयार हुँदैछ। कृपया नआत्तिनुहोस्, आरामसँग बस्नुहोस्। हामी तपाईंको अर्डरमा ध्यान दिइरहेका छौँ।","खाना तयार हुनेबित्तिकै तपाईंलाई यहीँ खबर गर्छौँ।"],
+  ready:["✨ तपाईंको अर्डर तयार भयो!","खुसीको खबर! तपाईंको खाना तयार भयो। हाम्रो कर्मचारीले केही बेरमै तपाईंको टेबलमा ल्याउनुहुनेछ।","पर्खनुभएकोमा धन्यवाद। स्वाद लिएर खानुहोस्!"],
+  served:["💚 तपाईंको खाना सर्भ गरियो","तपाईंको खाना टेबलमा ल्याइएको छ। स्वाद लिएर खानुहोस्। हाम्रो रेस्टुरेन्ट रोज्नुभएकोमा धन्यवाद!",""],
+  cancelled:["अर्डरसम्बन्धी जानकारी","तपाईंको अर्डर रद्द भएको छ। कृपया सहयोगका लागि रेस्टुरेन्टका कर्मचारीसँग कुरा गर्नुहोस्।",""]
  };
  return copy[status]||["Order update","Your order status has been updated. Our team is here to help.",""];
 }
