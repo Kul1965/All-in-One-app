@@ -127,6 +127,13 @@ footer{color:#b5cbd8!important}
 <div id="loading" class="state">🍽️ Loading menu…</div>
 <div id="app" hidden>
 <section class="hero"><h2>🙏 हार्दिक स्वागत छ!</h2><div class="muted">हाम्रो रेस्टुरेन्टमा तपाईंलाई हार्दिक स्वागत छ। ❤️ आफ्नो मनपर्ने परिकार छान्नुहोस् र अर्डर गर्नुहोस्। तपाईंको सेवा गर्न पाउँदा हामी खुसी छौँ।</div></section>
+<section class="customer-order-status" id="customerMessageCard">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><b>💬 तपाईंको अर्डर सन्देश</b><span id="customerOrderBadge" class="muted">अर्डरको प्रतीक्षामा</span></div>
+ <p id="customerOrderMessage">😊 मनपर्ने परिकार छान्नुहोस् र अर्डर गर्नुहोस्। तपाईंको अर्डरको अवस्था यहीँ देखिनेछ।</p>
+ <small id="customerOrderHint">अर्डर गरेपछि किचनको अपडेट यही कार्डमा स्वतः आउँछ।</small>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="notify-btn" id="customerViewBill" hidden style="margin:0;flex:1">🧾 बिल हेर्नुहोस्</button></div>
+ <div id="customerBillDetails" hidden style="margin-top:12px;border-top:1px solid #397b89;padding-top:10px"></div>
+</section>
 <div class="categories" id="categories"></div>
 <section class="items" id="items"></section>
 <section class="cart" id="cart">
@@ -197,14 +204,17 @@ async function refreshCustomerOrderStatus(orderId){
   $("customerViewBill").hidden=true;$("customerBillDetails").hidden=true;$("customerBillDetails").innerHTML="";
   lastCustomerStatus="paid";return;
  }
- const status=String(data.status||"placed"),copy=customerStatusCopy(status),box=$("customerOrderStatus");
+ const status=String(data.status||"placed"),copy=customerStatusCopy(status),box=$("customerOrderMessage");
  if(!box)return;
- box.innerHTML='<b>'+copy[0]+'</b><p>'+copy[1]+'</p>'+(copy[2]?'<small>'+copy[2]+'</small>':"");
+ box.textContent=copy[1];$("customerOrderBadge").textContent=({placed:"🧾 अर्डर प्राप्त",accepted:"👨‍🍳 स्वीकार भयो",preparing:"🍳 तयार हुँदैछ",ready:"✨ तयार भयो",served:"💚 सर्भ गरियो",cancelled:"अर्डर रद्द"}[status]||"अर्डर अपडेट");
+ $("customerOrderHint").textContent=copy[2]||"धन्यवाद! तपाईंको सेवा गर्न पाउँदा हामी खुसी छौँ।";
  lastCustomerStatus=status;
  if(status==="cancelled"&&orderStatusTimer){clearInterval(orderStatusTimer);orderStatusTimer=null;}
 }
 function startCustomerOrderTracking(orderId){
  if(orderStatusTimer)clearInterval(orderStatusTimer);
+ $("customerMessageCard").hidden=false;$("customerViewBill").hidden=false;
+ $("customerViewBill").onclick=()=>{const panel=$("customerBillDetails");panel.hidden=!panel.hidden;$("customerViewBill").textContent=panel.hidden?"🧾 बिल हेर्नुहोस्":"बिल लुकाउनुहोस्";};
  refreshCustomerOrderStatus(orderId);
  orderStatusTimer=setInterval(()=>refreshCustomerOrderStatus(orderId),10000);
 }
@@ -230,7 +240,7 @@ async function load(){
      $("customerOrderBadge").textContent="🧾 अर्डर #"+esc(saved.order_number)+" पुनः खोलियो";
      $("customerOrderMessage").textContent="तपाईंको अर्डरको पछिल्लो अवस्था जाँच हुँदैछ।";
      $("customerBillDetails").innerHTML='<b>🧾 तपाईंको डिजिटल बिल · #'+esc(saved.order_number)+'</b>'+rows.map(x=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0"><span>'+esc(x.name)+' × '+esc(x.quantity)+'</span><b>'+money(x.line_total)+'</b></div>').join("")+'<div style="display:flex;justify-content:space-between;border-top:1px solid #397b89;margin-top:10px;padding-top:10px;font-weight:900;color:#a5fff1"><span>जम्मा</span><span>'+money(saved.total)+'</span></div>';
-     $("customerBillDetails").hidden=true;startCustomerOrderTracking(savedOrderId);
+     $("customerBillDetails").hidden=true;$("customerBillDetails").hidden=true;startCustomerOrderTracking(savedOrderId);
     }
    }else{localStorage.removeItem(orderStorageKey);}
   }
@@ -243,13 +253,13 @@ $("placeOrder").onclick=async()=>{
  const {data,error}=await db.rpc("submit_restaurant_table_order",{p_table_token:token,p_customer_name:$("customerName").value,p_customer_phone:$("customerPhone").value,p_notes:$("notes").value,p_items:items});
  if(error)throw error;
  try{if(orderStorageKey)localStorage.setItem(orderStorageKey,String(data.order_id));}catch(e){}
- $("app").hidden=true;$("result").hidden=false;
- const orderName=String($("customerName").value||"").trim();
- const welcome=orderName?"🙏 नमस्कार "+orderName+" जी!":"🙏 नमस्कार!";
- $("result").innerHTML='<section class="state order-confirm"><div class="big">🎉</div><h2>'+esc(welcome)+'</h2><p>टेबल नम्बर: <b>'+esc(data.table_name)+'</b> · अर्डर नम्बर: <b>#'+esc(data.order_number)+'</b><br>तपाईंको अर्डर हाम्रो किचनमा पुगेको छ। धन्यवाद!</p><div class="order-ticket"><div><small>ORDER NUMBER</small><b>#'+esc(data.order_number)+'</b></div><div><small>TABLE NUMBER</small><b>'+esc(data.table_name)+'</b></div><div><small>ORDER TOTAL</small><b>'+money(data.total)+'</b></div></div><div class="customer-order-status" style="margin-top:14px"><b>🧾 Your digital bill</b><div id="billLines" style="margin-top:9px"></div><div style="display:flex;justify-content:space-between;border-top:1px solid #397b89;margin-top:10px;padding-top:10px;font-weight:900;color:#a5fff1"><span>Total bill</span><span>'+money(data.total)+'</span></div><div class="muted" style="margin-top:7px">This bill is available on this order confirmation screen. Save this page or take a screenshot if needed.</div></div><div id="customerOrderStatus" class="customer-order-status"><b>🧾 Order received</b><p>Our kitchen team is getting ready to prepare your food.</p><small>Estimated wait: about 15–25 minutes. Actual time may vary.</small></div><p class="muted">Keep this page open for live kitchen updates. We will let you know when your order is preparing and ready.</p><div class="muted" style="margin-top:10px">Order updates will appear here automatically while this page is open. No phone notification permission is needed.</div><button class="submit" onclick="location.reload()">Place another order</button></section>';
+ $("app").hidden=false;$("result").hidden=true;
+ $("customerOrderBadge").textContent="🧾 अर्डर #"+esc(data.order_number)+" प्राप्त";
+ $("customerOrderMessage").textContent="धन्यवाद! तपाईंको अर्डर किचनमा पुगेको छ। कृपया आरामसँग बस्नुहोस्, हामी तपाईंको खाना ताजा तयार गर्दैछौँ।";
  const billRows=Array.isArray(data.items)?data.items:[];
- $("billLines").innerHTML=billRows.map(x=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;color:#f4faff"><span>'+esc(x.name)+' × '+esc(x.quantity)+'</span><b>'+money(x.line_total)+'</b></div>').join("")||'<div class="muted">Bill details unavailable.</div>';
- startCustomerOrderTracking(data.order_id);
+ $("customerBillDetails").innerHTML='<b>🧾 तपाईंको डिजिटल बिल · #'+esc(data.order_number)+'</b>'+billRows.map(x=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;color:#f4faff"><span>'+esc(x.name)+' × '+esc(x.quantity)+'</span><b>'+money(x.line_total)+'</b></div>').join("")+'<div style="display:flex;justify-content:space-between;border-top:1px solid #397b89;margin-top:10px;padding-top:10px;font-weight:900;color:#a5fff1"><span>जम्मा</span><span>'+money(data.total)+'</span></div><small>यो अर्डरको बिल हो। अन्तिम भुक्तानी काउन्टरमा पुष्टि भएपछि यो सन्देश हट्नेछ।</small>';
+ $("customerBillDetails").hidden=true;startCustomerOrderTracking(data.order_id);
+ $("customerMessageCard").scrollIntoView({behavior:"smooth",block:"center"});
  }catch(e){alert(e.message||"Order could not be sent. Please try again.");btn.disabled=false;btn.textContent="Place order";}
 };
 async function openTrackedOrder(orderId){
