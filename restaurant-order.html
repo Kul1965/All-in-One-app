@@ -229,6 +229,7 @@ async function load(){
  $("loading").hidden=true;$("app").hidden=false;draw();
  try{
   const savedOrderId=orderStorageKey?localStorage.getItem(orderStorageKey):null;
+  let restoredActiveOrder=false;
   if(savedOrderId){
    const restored=await db.rpc("get_restaurant_table_order_status",{p_table_token:token,p_order_id:savedOrderId});
    if(!restored.error&&restored.data){
@@ -237,6 +238,7 @@ async function load(){
      $("result").innerHTML='<section class="state order-confirm"><div class="big">💚</div><h2>भुक्तानी सफल भयो!</h2><p>तपाईंको बिल पूरा भुक्तानी भएको छ। हाम्रो रेस्टुरेन्टमा आउनुभएकोमा धेरै धन्यवाद। फेरि भेटौँला!</p></section>';
      localStorage.removeItem(orderStorageKey);
     }else{
+     restoredActiveOrder=true;
      const saved=restored.data,rows=Array.isArray(saved.items)?saved.items:[];
      $("app").hidden=false;$("result").hidden=true;
      $("customerOrderBadge").textContent="🧾 अर्डर #"+esc(saved.order_number)+" पुनः खोलियो";
@@ -245,6 +247,18 @@ async function load(){
      $("customerBillDetails").hidden=true;$("customerBillDetails").hidden=true;startCustomerOrderTracking(savedOrderId);
     }
    }else{localStorage.removeItem(orderStorageKey);}
+  }
+  if(!restoredActiveOrder){
+   const current=await db.rpc("get_restaurant_table_current_order",{p_table_token:token});
+   if(!current.error&&current.data&&!current.data.paid){
+    const saved=current.data,rows=Array.isArray(saved.items)?saved.items:[];
+    try{if(orderStorageKey)localStorage.setItem(orderStorageKey,String(saved.order_id));}catch(e){}
+    $("customerMessageCard").hidden=false;
+    $("customerOrderBadge").textContent="🧾 अर्डर #"+esc(saved.order_number)+" भेटियो";
+    $("customerBillDetails").innerHTML='<b>🧾 तपाईंको डिजिटल बिल · #'+esc(saved.order_number)+'</b>'+rows.map(x=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0"><span>'+esc(x.name)+' × '+esc(x.quantity)+'</span><b>'+money(x.line_total)+'</b></div>').join("")+'<div style="display:flex;justify-content:space-between;border-top:1px solid #397b89;margin-top:10px;padding-top:10px;font-weight:900;color:#a5fff1"><span>जम्मा</span><span>'+money(saved.total)+'</span></div>';
+    $("customerBillDetails").hidden=true;
+    startCustomerOrderTracking(saved.order_id);
+   }
   }
  }catch(e){console.warn("Could not restore the QR order on this page",e);}
 }
