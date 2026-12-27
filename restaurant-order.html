@@ -53,6 +53,21 @@ input,textarea{border-color:#35677c!important;background:#091b2c!important}
 .submit{background:linear-gradient(135deg,#8debe0,#48bfc2)!important;color:#08202a!important}
 .state{border-color:#315b73!important;background:#10263a!important}
 @media(max-width:480px){main{padding:10px!important}.items{grid-template-columns:1fr!important;gap:9px!important}.item{display:grid!important;grid-template-columns:112px minmax(0,1fr)!important;grid-template-rows:auto auto auto 1fr!important;column-gap:10px!important;row-gap:5px!important;align-items:start!important}.item-photo{grid-column:1!important;grid-row:1/5!important;aspect-ratio:1/1!important;min-height:112px!important;max-height:112px!important}.item .muted,.item h3,.item p,.item .price,.item .add{grid-column:2!important}.item .muted{font-size:10px!important}.item h3{font-size:14px!important}.item p{font-size:11px!important}.price{font-size:15px!important}.add{width:100%!important;padding:9px 6px!important;font-size:12px!important;align-self:end!important}}
+
+/* Final mobile balance: larger food photo, compact add button */
+@media(max-width:480px){
+ #items .item{grid-template-columns:128px minmax(0,1fr)!important;column-gap:11px!important;row-gap:4px!important;padding:10px!important}
+ #items .item-photo{width:128px!important;height:128px!important;min-height:128px!important;max-height:128px!important;aspect-ratio:1/1!important;grid-column:1!important;grid-row:1/6!important}
+ #items .item-photo img{object-fit:contain!important;padding:0!important}
+ #items .item .add{width:auto!important;justify-self:start!important;align-self:end!important;min-height:32px!important;padding:6px 11px!important;font-size:11px!important;line-height:1.2!important;border-radius:9px!important;box-shadow:0 2px 7px #03152166!important}
+ #items .item h3{font-size:14px!important;margin-top:1px!important}
+ #items .item p{font-size:10px!important}
+ #items .item .price{font-size:14px!important}
+}
+@media(max-width:360px){
+ #items .item{grid-template-columns:112px minmax(0,1fr)!important}
+ #items .item-photo{width:112px!important;height:112px!important;min-height:112px!important;max-height:112px!important}
+}
 </style>
 </head>
 <body>
