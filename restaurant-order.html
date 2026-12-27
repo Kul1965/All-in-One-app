@@ -188,7 +188,7 @@ async function refreshCustomerOrderStatus(orderId){
  if(!box)return;
  box.innerHTML='<b>'+copy[0]+'</b><p>'+copy[1]+'</p>'+(copy[2]?'<small>'+copy[2]+'</small>':"");
  if(lastCustomerStatus&&lastCustomerStatus!==status&&"Notification" in window&&Notification.permission==="granted"){
-  try{new Notification(copy[0],{body:copy[1],tag:"restaurant-order-"+orderId});}catch(e){}
+  try{if("serviceWorker" in navigator){navigator.serviceWorker.ready.then(reg=>reg.showNotification(copy[0],{body:copy[1],tag:"restaurant-order-"+orderId,icon:"./icon-192.png"})).catch(()=>{});}else{new Notification(copy[0],{body:copy[1],tag:"restaurant-order-"+orderId});}}catch(e){}
  }
  lastCustomerStatus=status;
  if(["served","cancelled"].includes(status)&&orderStatusTimer){clearInterval(orderStatusTimer);orderStatusTimer=null;}
