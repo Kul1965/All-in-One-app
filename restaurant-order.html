@@ -193,17 +193,40 @@ function customerStatusCopy(status){
  };
  return copy[status]||["Order update","Your order status has been updated. Our team is here to help.",""];
 }
+function renderCustomerRestaurantBill(data){
+ const rows=Array.isArray(data.items)?data.items:[];
+ const currency=String(data.currency_code||"").trim();
+ const fmt=n=>(currency?currency+" ":"")+Number(n||0).toFixed(2);
+ const date=data.created_at?new Date(data.created_at).toLocaleString():"—";
+ const subtotal=Number(data.subtotal??rows.reduce((s,x)=>s+Number(x.line_total||0),0));
+ const tax=Number(data.tax_amount||0),total=Number(data.total||0);
+ const paid=data.paid===true||String(data.payment_status||"").toLowerCase()==="paid";
+ const panel=$("customerBillDetails");
+ panel.innerHTML='<div style="background:#fff;color:#17231f;border-radius:12px;padding:16px;box-shadow:0 4px 18px #0003;font-family:Arial,sans-serif">'+
+ '<div style="text-align:center"><h2 style="margin:0;color:#126b59">'+esc(data.business_name||"Restaurant")+'</h2><div style="font-size:12px;color:#58645f">TAX INVOICE / BILL</div></div>'+
+ '<div style="height:3px;background:#16816d;margin:13px 0"></div>'+
+ '<div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px"><span>Bill: <b>'+esc(data.invoice_number||("ORDER-"+data.order_number))+'</b></span><span>Date: <b>'+esc(date)+'</b></span></div>'+
+ '<div style="margin:14px 0;font-size:14px;line-height:1.55"><b>Customer:</b> '+esc(data.customer_name||"Guest")+(data.customer_phone?'<br><b>Phone:</b> '+esc(data.customer_phone):"")+(data.delivery_address?'<br><b>Address:</b> '+esc(data.delivery_address):"")+'<br><b>Table:</b> '+esc(data.table_name||"—")+'</div>'+
+ '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px;color:#17231f"><thead><tr style="background:#e9f8f1"><th style="text-align:left;padding:9px 5px">Item</th><th style="padding:9px 4px">Qty</th><th style="text-align:right;padding:9px 4px">Rate</th><th style="text-align:right;padding:9px 4px">Amount</th></tr></thead><tbody>'+
+ rows.map(x=>'<tr style="border-bottom:1px solid #d9e4df"><td style="padding:9px 5px">'+esc(x.name)+'</td><td style="text-align:center;padding:9px 4px">'+esc(x.quantity)+'</td><td style="text-align:right;padding:9px 4px">'+fmt(x.unit_price)+'</td><td style="text-align:right;padding:9px 4px">'+fmt(x.line_total)+'</td></tr>').join("")+
+ '</tbody></table></div><div style="height:3px;background:#16816d;margin:13px 0"></div>'+
+ '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:14px"><span>Subtotal</span><b>'+fmt(subtotal)+'</b></div>'+
+ (tax?'<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:14px"><span>Tax</span><b>'+fmt(tax)+'</b></div>':"")+
+ '<div style="display:flex;justify-content:space-between;gap:8px;margin-top:7px;color:#126b59;font-size:20px;font-weight:900"><span>GRAND TOTAL</span><span>'+fmt(total)+'</span></div>'+
+ '<div style="margin-top:9px;font-size:13px">Payment: <b>'+esc(String(data.payment_method||"Not paid").toUpperCase())+'</b> · <b style="color:'+(paid?"#087b4d":"#a35d00")+'">'+(paid?"PAID":"PAYMENT PENDING")+'</b></div>'+
+ '<div style="border-top:1px dashed #aabbb3;margin-top:17px;padding-top:12px;text-align:center;color:#58645f;font-size:13px">Thank you! Please visit again. ❤️</div></div>';
+}
 async function refreshCustomerOrderStatus(orderId){
  const {data,error}=await db.rpc("get_restaurant_table_order_status",{p_table_token:token,p_order_id:orderId});
  if(error||!data)return;
  const identity=$("customerOrderIdentity");if(identity)identity.innerHTML='<span>🧾 अर्डर नं.: <b>#'+esc(data.order_number)+'</b></span><span>🪑 टेबल नं.: <b>'+esc(data.table_name||"—")+'</b></span><span style="color:'+(data.table_status==="occupied"?"#8effb7":"#ffd27a")+'">● टेबल अवस्था: <b>'+(data.table_status==="occupied"?"OCCUPIED":"AVAILABLE")+"</b></span><span>👤 नाम: <b>"+esc(String(data.customer_name||"").trim()||"Guest")+"</b></span>";
  if(data.paid===true||String(data.payment_status||"").toLowerCase()==="paid"){
   if(orderStatusTimer){clearInterval(orderStatusTimer);orderStatusTimer=null;}
-  try{if(orderStorageKey)localStorage.removeItem(orderStorageKey);}catch(e){}
   $("customerOrderBadge").textContent="💚 भुक्तानी सफल";
   $("customerOrderMessage").textContent="तपाईंको बिल पूरा भुक्तानी भयो। हाम्रो रेस्टुरेन्टमा आउनुभएकोमा धन्यवाद! फेरि भेटौँला।";
-  $("customerOrderHint").textContent="भुक्तानी पुष्टि भएपछि बिल र अर्डरको अस्थायी सन्देश हटाइएको छ।";
-  $("customerViewBill").hidden=true;$("customerBillDetails").hidden=true;$("customerBillDetails").innerHTML="";
+  $("customerOrderHint").textContent="तपाईंको बिल यहीँ सुरक्षित छ। फेरि हेर्न सक्नुहुन्छ।";
+  $("customerViewBill").hidden=false;
+  renderCustomerRestaurantBill(data);
   lastCustomerStatus="paid";return;
  }
  const status=String(data.status||"placed"),copy=customerStatusCopy(status),box=$("customerOrderMessage");
@@ -211,6 +234,8 @@ async function refreshCustomerOrderStatus(orderId){
  box.textContent=copy[1];$("customerOrderBadge").textContent=({placed:"🧾 अर्डर प्राप्त",accepted:"👨‍🍳 स्वीकार भयो",preparing:"🍳 तयार हुँदैछ",ready:"✨ तयार भयो",served:"💚 सर्भ गरियो",cancelled:"अर्डर रद्द"}[status]||"अर्डर अपडेट");
  $("customerOrderHint").textContent=copy[2]||"धन्यवाद! तपाईंको सेवा गर्न पाउँदा हामी खुसी छौँ।";
  lastCustomerStatus=status;
+ if(data.invoice_number){renderCustomerRestaurantBill(data);$("customerViewBill").hidden=false;}
+ else{$("customerBillDetails").innerHTML='<b>🧾 अर्डर सारांश · #'+esc(data.order_number)+'</b>'+((Array.isArray(data.items)?data.items:[]).map(x=>'<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0"><span>'+esc(x.name)+' × '+esc(x.quantity)+'</span><b>'+money(x.line_total)+'</b></div>').join(""))+'<div style="display:flex;justify-content:space-between;border-top:1px solid #397b89;margin-top:10px;padding-top:10px;font-weight:900"><span>जम्मा</span><span>'+money(data.total)+'</span></div><small>किचनले अर्डर पूरा गरेपछि बिल यहाँ देखिनेछ।</small>';}
  if(status==="cancelled"&&orderStatusTimer){clearInterval(orderStatusTimer);orderStatusTimer=null;}
 }
 function startCustomerOrderTracking(orderId){
