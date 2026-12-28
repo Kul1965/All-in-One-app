@@ -1167,8 +1167,14 @@ function nepaliNotice(value){
  if(/invalid.*(?:token|link)|token.*invalid/i.test(raw))return "यो QR वा लिङ्क मान्य छैन। सही QR कोड स्क्यान गर्नुहोस्।";
  if(/timeout|timed out/i.test(raw))return "जवाफ आउन धेरै समय लाग्यो। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।";
  if(/required|cannot be empty|missing/i.test(raw))return "आवश्यक विवरण छुटेको छ। सबै अनिवार्य विवरण भरेर फेरि प्रयास गर्नुहोस्।";
- if(/foreign key|violates.*constraint|row-level security|rls/i.test(raw))return "यो सामग्री वा रेसिपी सुरक्षित गर्ने अनुमति वा सम्बन्धमा समस्या छ। छानिएको सामान र व्यवसायको पहुँच जाँच्नुहोस्।";
- return "प्रणालीमा समस्या आयो। कृपया विवरण जाँचेर फेरि प्रयास गर्नुहोस्।";
+ if(/Only this business owner\/admin can confirm restaurant bill payment/i.test(raw))return "यो बिल भुक्तानी पुष्टि गर्ने अनुमति छैन। व्यवसायको Owner वा Admin खाताबाट पुनः प्रयास गर्नुहोस्।";
+ if(/Only a served order can be paid/i.test(raw))return "अर्डर पहिले Served हुनुपर्छ। Kitchen मा अर्डरको अवस्था जाँच्नुहोस्।";
+ if(/Generate the bill before confirming payment/i.test(raw))return "पहिले यस अर्डरको बिल Generate गर्नुहोस्, त्यसपछि मात्र भुक्तानी पुष्टि गर्न सकिन्छ।";
+ if(/Linked restaurant bill not found/i.test(raw))return "यो अर्डरसँग जोडिएको बिल भेटिएन। बिल फेरि जाँच गर्नुहोस्।";
+ if(/Restaurant order not found/i.test(raw))return "अर्डर भेटिएन वा हटाइएको छ। Kitchen Dashboard Refresh गर्नुहोस्।";
+ if(/Invalid payment method/i.test(raw))return "भुक्तानी विधि Cash, Card, UPI, Bank वा Other मध्ये छान्नुहोस्।";
+ if(/foreign key|violates.*constraint|row-level security|rls/i.test(raw))return "डाटाबेस अनुमति वा विवरणमा समस्या भयो। Owner/Admin पहुँच र अर्डरको विवरण जाँच्नुहोस्।";
+ return "काम पूरा हुन सकेन। वास्तविक कारण: "+raw;
 }
 function showToast(s){
  if(!toast){console.warn("सूचना बाकस भेटिएन:",s);return}
