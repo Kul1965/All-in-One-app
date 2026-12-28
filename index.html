@@ -1141,7 +1141,27 @@ try {
 }
 const committeePortal=new URLSearchParams(location.search).get("open")==="committee";if(committeePortal)document.body.classList.add("committee-portal");const supabase=createClient("https://afqobtagblejkefbywea.supabase.co","sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",{auth:{storageKey:committeePortal?"all-in-one-committee-auth-v1":"all-in-one-app-auth-v1",persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,lock:async(_name,_timeout,fn)=>await fn()}});
 const toast=document.getElementById("toast");let toastTimer;let currentAdminUser=null;let currentAvatarPath=null;let messengerChannel=null;let secureInitPromise=null;let authSessionSnapshot=null;
-function showToast(s){if(!toast){console.warn("Toast element is missing:",s);return}toast.textContent=s;toast.style.display="block";clearTimeout(toastTimer);toastTimer=setTimeout(()=>{if(toast)toast.style.display="none"},3200)}
+function nepaliNotice(value){
+ const raw=String(value??"").trim();
+ if(!raw)return "केही समस्या आयो। कृपया फेरि प्रयास गर्नुहोस्।";
+ if(/[\\u0900-\\u097F]/.test(raw)&&!/[A-Za-z]{4,}/.test(raw))return raw;
+ if(/Recipe missing for (.+?)\\. Save its recipe before starting Kitchen preparation\\.?/i.test(raw))return "यो परिकारको रेसिपी सुरक्षित गरिएको छैन। पहिले रेसिपीमा सामग्री र मात्रा राख्नुहोस्, त्यसपछि भान्साको तयारी सुरु गर्नुहोस्।";
+ if(/not enough.*stock|insufficient.*stock|stock.*insufficient/i.test(raw))return "आवश्यक सामग्रीको मौज्दात पुगेन। मौज्दात जाँचेर फेरि प्रयास गर्नुहोस्।";
+ if(/permission denied|not authorized|permission required/i.test(raw))return "तपाईंलाई यो काम गर्ने अनुमति छैन। व्यवसाय प्रशासकसँग सम्पर्क गर्नुहोस्।";
+ if(/network|fetch failed|failed to fetch/i.test(raw))return "इन्टरनेट जडानमा समस्या भयो। जडान जाँचेर फेरि प्रयास गर्नुहोस्।";
+ if(/duplicate|already exists/i.test(raw))return "यो विवरण पहिले नै सुरक्षित छ। अर्को विवरण प्रयोग गर्नुहोस्।";
+ if(/invalid.*(?:token|link)|token.*invalid/i.test(raw))return "यो QR वा लिङ्क मान्य छैन। सही QR कोड स्क्यान गर्नुहोस्।";
+ if(/timeout|timed out/i.test(raw))return "जवाफ आउन धेरै समय लाग्यो। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्।";
+ if(/required|cannot be empty|missing/i.test(raw))return "आवश्यक विवरण छुटेको छ। सबै अनिवार्य विवरण भरेर फेरि प्रयास गर्नुहोस्।";
+ return "प्रणालीमा समस्या आयो। कृपया विवरण जाँचेर फेरि प्रयास गर्नुहोस्।";
+}
+function showToast(s){
+ if(!toast){console.warn("सूचना बाकस भेटिएन:",s);return}
+ toast.innerHTML='<div class="toast-message"></div><button type="button" id="toastAcknowledge" style="display:block;margin:12px auto 0;padding:9px 22px;border:1px solid #fff;border-radius:10px;background:#fff;color:#075b3b;font-weight:900;cursor:pointer;pointer-events:auto">बुझेँ — बन्द गर्नुहोस्</button>';
+ toast.querySelector(".toast-message").textContent=nepaliNotice(s);
+ toast.style.display="block";toast.style.pointerEvents="auto";clearTimeout(toastTimer);
+ toast.querySelector("#toastAcknowledge").addEventListener("click",()=>{toast.style.display="none";toast.innerHTML="";});
+}
 function setText(id,value){const el=document.getElementById(id);if(el)el.textContent=value;else console.warn("Missing UI element:",id)}
 function showAdminAvatar(path){const img=document.getElementById("adminAvatarImg"),fallback=document.getElementById("logoFallback");if(!path){img.hidden=true;img.removeAttribute("src");fallback.hidden=false;return}const {data}=supabase.storage.from("admin-avatars").getPublicUrl(path);img.onload=()=>{img.hidden=false;fallback.hidden=true};img.onerror=()=>{img.hidden=true;fallback.hidden=false};img.src=data.publicUrl+(data.publicUrl.includes("?")?"&":"?")+"v="+Date.now()}
 async function uploadAdminAvatar(file){if(!currentAdminUser){showToast("Admin session not ready. Please refresh and try again.");return}if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)){showToast("JPG, PNG ya WEBP photo select karein.");return}if(file.size>3*1024*1024){showToast("Photo 3 MB se chhoti honi chahiye.");return}const ext=file.type==="image/png"?"png":file.type==="image/webp"?"webp":"jpg";const path=currentAdminUser.id+"/admin-avatar-"+Date.now()+"."+ext;showToast("Photo securely uploading…");const {error:uploadError}=await supabase.storage.from("admin-avatars").upload(path,file,{contentType:file.type,upsert:false,cacheControl:"3600"});if(uploadError){showToast("Photo upload failed: "+uploadError.message);return}const {error:profileError}=await supabase.from("platform_profiles").update({avatar_path:path,updated_at:new Date().toISOString()}).eq("id",currentAdminUser.id);if(profileError){await supabase.storage.from("admin-avatars").remove([path]);showToast("Photo uploaded, profile save failed: "+profileError.message);return}const oldPath=currentAvatarPath;currentAvatarPath=path;showAdminAvatar(path);if(oldPath&&oldPath!==path&&oldPath.startsWith(currentAdminUser.id+"/"))await supabase.storage.from("admin-avatars").remove([oldPath]);showToast("Super Admin photo saved successfully.");}
