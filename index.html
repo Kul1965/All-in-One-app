@@ -1144,8 +1144,8 @@ const toast=document.getElementById("toast");let toastTimer;let currentAdminUser
 function nepaliNotice(value){
  const raw=String(value??"").trim();
  if(!raw)return "केही समस्या आयो। कृपया फेरि प्रयास गर्नुहोस्।";
- if(/[\\u0900-\\u097F]/.test(raw)&&!/[A-Za-z]{4,}/.test(raw))return raw;
- if(/Recipe missing for (.+?)\\. Save its recipe before starting Kitchen preparation\\.?/i.test(raw))return "यो परिकारको रेसिपी सुरक्षित गरिएको छैन। पहिले रेसिपीमा सामग्री र मात्रा राख्नुहोस्, त्यसपछि भान्साको तयारी सुरु गर्नुहोस्।";
+ if(/[ऀ-ॿ]/.test(raw)&&!/[A-Za-z]{4,}/.test(raw))return raw;
+ if(raw.toLowerCase().includes("recipe missing for"))return "यो परिकारको रेसिपी सुरक्षित गरिएको छैन। पहिले रेसिपीमा सामग्री र मात्रा राख्नुहोस्, त्यसपछि भान्साको तयारी सुरु गर्नुहोस्।";
  if(/not enough.*stock|insufficient.*stock|stock.*insufficient/i.test(raw))return "आवश्यक सामग्रीको मौज्दात पुगेन। मौज्दात जाँचेर फेरि प्रयास गर्नुहोस्।";
  if(/permission denied|not authorized|permission required/i.test(raw))return "तपाईंलाई यो काम गर्ने अनुमति छैन। व्यवसाय प्रशासकसँग सम्पर्क गर्नुहोस्।";
  if(/network|fetch failed|failed to fetch/i.test(raw))return "इन्टरनेट जडानमा समस्या भयो। जडान जाँचेर फेरि प्रयास गर्नुहोस्।";
