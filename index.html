@@ -1153,6 +1153,7 @@ const toast=document.getElementById("toast");let toastTimer;let currentAdminUser
 function nepaliNotice(value){
  const raw=String(value??"").trim();
  if(!raw)return "केही समस्या आयो। कृपया फेरि प्रयास गर्नुहोस्।";
+ if(raw.includes("यो सामान सूचीमा पहिल्यै छ")||raw.includes("यो Barcode पहिले नै")||raw.includes("यो SKU पहिले नै"))return raw;
  if(/[ऀ-ॿ]/.test(raw)&&!/[A-Za-z]{4,}/.test(raw))return raw;
  if(raw.toLowerCase().includes("recipe missing for"))return "यो परिकारको रेसिपी सुरक्षित गरिएको छैन। पहिले रेसिपीमा सामग्री र मात्रा राख्नुहोस्, त्यसपछि भान्साको तयारी सुरु गर्नुहोस्।";
  if(/not enough.*stock|insufficient.*stock|stock.*insufficient/i.test(raw))return "आवश्यक सामग्रीको मौज्दात पुगेन। मौज्दात जाँचेर फेरि प्रयास गर्नुहोस्।";
