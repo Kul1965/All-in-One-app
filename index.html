@@ -2896,7 +2896,7 @@ async function renderRestaurantKitchenWorkspace(initialTab="menu",selectedBusine
  const [m,p,rr,stockResult]=await Promise.all([
   supabase.from("restaurant_menu_items").select("id,name,price").eq("business_id",id).order("name"),
   supabase.from("products").select("id,name,sku,unit,purchase_price").eq("business_id",id).eq("is_active",true).eq("track_inventory",true).order("name"),
-  supabase.from("restaurant_recipes").select("id,menu_item_id,instructions,yield_quantity,restaurant_menu_items(name,price),restaurant_recipe_items(quantity,unit,products(name,purchase_price,unit))").eq("business_id",id),
+  supabase.from("restaurant_recipes").select("id,menu_item_id,instructions,yield_quantity,restaurant_menu_items(name,price),restaurant_recipe_items(product_id,quantity,unit,products(name,purchase_price,unit))").eq("business_id",id),
   supabase.from("inventory_stock").select("product_id,quantity_on_hand").eq("business_id",id)
  ]);
  if(m.error)throw m.error;if(p.error)throw p.error;if(rr.error)throw rr.error;if(stockResult.error)throw stockResult.error;
