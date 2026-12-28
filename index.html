@@ -2412,15 +2412,18 @@ async function renderKitchenOrderDashboard(){
   const [mem,admin,allBiz]=await Promise.all([
    supabase.from("business_memberships").select("business_id,role,status").eq("user_id",currentAdminUser.id).eq("status","active"),
    supabase.from("platform_admins").select("role,status").eq("user_id",currentAdminUser.id).maybeSingle(),
-   supabase.from("businesses").select("id,name,currency_code").eq("status","active").order("name")
+   supabase.from("businesses").select("id,name,currency_code,slug").eq("status","active").order("name")
   ]);
   for(const r of [mem,admin,allBiz])if(r.error)throw r.error;
   const superAdmin=admin.data?.role==="super_admin"&&admin.data?.status==="active";
   const owned=new Set((mem.data||[]).filter(x=>["owner","admin"].includes(x.role)).map(x=>x.business_id));
   const businesses=(allBiz.data||[]).filter(x=>superAdmin||owned.has(x.id));
   if(!businesses.length){c.innerHTML='<div class="module-empty">Kitchen order access not available.</div>';return;}
-  c.innerHTML='<section style="display:grid;gap:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin:0;color:var(--gold)">👨‍🍳 Kitchen Dashboard · All Restaurant Orders</h2><button type="button" id="kitchenRefresh" class="module-secondary">↻ Refresh</button></div><div class="module-field" style="margin:0"><select id="kitchenBiz">'+businesses.map(b=>'<option value="'+b.id+'">'+escapeHtml(b.name)+'</option>').join("")+'</select></div><div id="kitchenStats" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px"></div><div id="kitchenList" class="module-list" style="display:grid;gap:8px"></div></section>';
+  c.innerHTML='<section style="display:grid;gap:10px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><h2 style="margin:0;color:var(--gold)">👨‍🍳 Kitchen Dashboard · All Restaurant Orders</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><a id="kitchenOnlineMenuLink" class="module-secondary" target="_blank" rel="noopener">🏠 Online Menu</a><button type="button" id="kitchenRefresh" class="module-secondary">↻ Refresh</button></div></div><div class="module-field" style="margin:0"><select id="kitchenBiz">'+businesses.map(b=>'<option value="'+b.id+'">'+escapeHtml(b.name)+'</option>').join("")+'</select></div><div id="kitchenStats" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px"></div><div id="kitchenList" class="module-list" style="display:grid;gap:8px"></div></section>';
   const biz=c.querySelector("#kitchenBiz"),stats=c.querySelector("#kitchenStats"),list=c.querySelector("#kitchenList");
+  const onlineLink=c.querySelector("#kitchenOnlineMenuLink");
+  const setOnlineLink=()=>{const b=businesses.find(x=>x.id===biz.value);onlineLink.href="restaurant-home-order.html?business="+encodeURIComponent(b?.slug||"");};
+  setOnlineLink();biz.addEventListener("change",setOnlineLink);
   const money=(n)=>Number(n||0).toFixed(2);
   async function load(){
    const id=biz.value;
