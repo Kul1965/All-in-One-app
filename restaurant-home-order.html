@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06271d">
+<title>Restaurant Menu · All-in-One</title>
+<style>
+:root{color-scheme:dark;--bg:#071321;--panel:#10263a;--line:#315b73;--gold:#63e6d3;--mint:#c5e4ee;--muted:#a9c0d0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0%,#174b35 0,transparent 42%),var(--bg);color:#f3f8f4;font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding-bottom:30px}
+header{padding:23px 17px 18px;background:linear-gradient(145deg,#124b35,#08271e);border-bottom:1px solid #a17d2d;position:sticky;top:0;z-index:4}
+.kicker{font-size:10px;letter-spacing:2px;color:#8ed7b7;font-weight:900}.brand{font-size:24px;font-weight:950;color:var(--gold);margin:5px 0}.table{color:#d4eee1;font-weight:700;font-size:13px}
+main{width:min(100%,760px);margin:auto;padding:15px}
+.hero{border:1px solid var(--line);border-radius:19px;padding:15px;background:linear-gradient(145deg,#103c2c,#08271e);margin-bottom:14px}
+h2{font-size:18px;margin:0 0 6px;color:var(--gold)}.muted{color:var(--muted);font-size:12px}
+.categories{display:flex;gap:8px;overflow:auto;padding:2px 0 12px}.chip{border:1px solid var(--line);border-radius:99px;padding:9px 14px;background:#09291f;color:#c8e6d8;white-space:nowrap;font-weight:750}.chip.active{background:var(--gold);color:#1e1b0b;border-color:var(--gold)}
+.items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px}
+.item{border:1px solid var(--line);border-radius:16px;padding:13px;background:linear-gradient(145deg,#10402e,#09271e);display:flex;flex-direction:column;gap:8px}
+.item-photo{width:100%;height:150px;border-radius:12px;overflow:hidden;background:linear-gradient(145deg,#174b35,#0a281e);border:1px solid #36765b;display:grid;place-items:center}.item-photo img{width:100%;height:100%;object-fit:cover;display:block}.item-photo-fallback{font-size:48px;opacity:.9}
+.item h3{margin:0;font-size:16px}.item p{margin:0;color:var(--muted);font-size:12px;min-height:16px}.price{font-size:17px;color:var(--gold);font-weight:900}
+button{font:inherit;cursor:pointer}.add,.submit{border:0;border-radius:12px;background:linear-gradient(135deg,#ffe17b,#e9ae1d);color:#211a06;font-weight:900;padding:12px}.add{margin-top:auto}
+.cart{border:1px solid #9a792e;border-radius:18px;padding:14px;background:linear-gradient(145deg,#173c2b,#09251c);margin-top:16px}
+.cartrow{display:flex;justify-content:space-between;gap:9px;padding:10px 0;border-bottom:1px solid #ffffff18}.qty{display:flex;align-items:center;gap:8px}.qty button{width:29px;height:29px;border:1px solid var(--line);border-radius:9px;background:#0b2b20;color:#fff;font-weight:900}
+.total{display:flex;justify-content:space-between;font-size:19px;font-weight:950;color:var(--gold);padding:14px 0}
+input,textarea{width:100%;border:1px solid #36765b;border-radius:11px;background:#061f17;color:#f3f8f4;padding:12px;font:inherit;margin-top:6px}label{display:block;font-size:12px;color:#b8d9c9;font-weight:750;margin:10px 0}
+.submit{width:100%;font-size:16px;padding:14px}.submit:disabled{opacity:.5;cursor:not-allowed}
+.state{padding:28px 15px;text-align:center;border:1px solid var(--line);border-radius:18px;background:var(--panel);margin-top:18px}.state .big{font-size:42px}.error{color:#ffd0a5}
+footer{text-align:center;color:#7fa995;font-size:10px;padding:20px}
+.order-confirm{padding:20px!important;text-align:left!important;border-color:#3b9b9c!important;background:linear-gradient(145deg,#14384a,#0c2033)!important}
+.order-confirm>.big,.order-confirm>h2{text-align:center}
+.order-confirm>p:first-of-type{text-align:center;color:#e4f2fa!important}
+.order-ticket{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:16px 0}
+.order-ticket>div{padding:10px 7px;border:1px solid #397b89;border-radius:12px;background:#0a1d2e;display:flex;flex-direction:column;gap:5px;min-width:0}
+.order-ticket small{font-size:9px;letter-spacing:.6px;color:#a9c8d8;font-weight:800}
+.order-ticket b{font-size:15px;color:#a5fff1;overflow-wrap:anywhere}
+.customer-order-status{margin:12px 0;padding:14px;border:1px solid #4c9b9d;border-radius:13px;background:linear-gradient(135deg,#123b4b,#10283b)}
+.customer-order-status>b{font-size:16px;color:#a5fff1}
+.customer-order-status p{margin:7px 0;color:#f4faff;font-size:14px}
+.customer-order-status small{color:#c5dce7}
+.notify-btn{width:100%;margin:0 0 9px;padding:11px;border:1px solid #579da8;border-radius:11px;background:#163c50;color:#eaffff;font-weight:800}
+@media(max-width:380px){.order-ticket{gap:5px}.order-ticket>div{padding:8px 5px}.order-ticket b{font-size:13px}.order-ticket small{font-size:8px}}
+
+
+/* Compact modern dine-in menu: full food photo, no cropping */
+body{background:radial-gradient(ellipse at 8% 0%,#16465a 0,transparent 44%),linear-gradient(180deg,#071321,#091827 60%,#071321)!important;color:#f1f7fb}
+header{background:linear-gradient(135deg,#153c51,#10253c 70%,#0b1b2e)!important;border-bottom:1px solid #3b9b9c!important;box-shadow:0 8px 24px #02091488}
+.kicker{color:#72e3d4!important}
+.brand{color:#8debe0!important;font-size:22px!important}
+.table{color:#d2e7f0!important}
+main{padding:12px!important}
+.hero{border-color:#315b73!important;border-radius:15px!important;padding:12px!important;background:linear-gradient(135deg,#16364a,#10263a)!important}
+h2{color:#8debe0!important}
+.categories{gap:7px!important;padding-bottom:9px!important}
+.chip{border-color:#35667a!important;background:#10283b!important;color:#d1e7ef!important;padding:8px 12px!important}
+.chip.active{background:linear-gradient(135deg,#8debe0,#42b9bd)!important;color:#08202a!important;border-color:#8debe0!important}
+.items{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))!important;gap:9px!important}
+.item{gap:6px!important;padding:10px!important;border:1px solid #315b73!important;border-radius:15px!important;background:linear-gradient(145deg,#142d43,#0e2033)!important;box-shadow:0 6px 16px #02091455,inset 0 1px 0 #ffffff0c!important}
+.item-photo{width:100%!important;height:auto!important;aspect-ratio:16/10!important;min-height:112px!important;max-height:160px!important;border-radius:11px!important;border:1px solid #3b7285!important;background:linear-gradient(145deg,#0b1a2b,#142d43)!important}
+.item-photo img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;padding:2px!important}
+.item h3{font-size:15px!important;color:#f1f7fb!important;line-height:1.25}
+.item p{font-size:11px!important;min-height:0!important;line-height:1.35}
+.price{font-size:16px!important;color:#75e4d6!important}
+.add{padding:10px 12px!important;border-radius:10px!important;background:linear-gradient(135deg,#8debe0,#48bfc2)!important;color:#08202a!important;box-shadow:0 4px 12px #03152188!important}
+.cart{border-color:#367b83!important;background:linear-gradient(145deg,#14384a,#0c2033)!important;padding:12px!important}
+.qty button{border-color:#3d7c8c!important;background:#15364a!important}
+input,textarea{border-color:#35677c!important;background:#091b2c!important}
+.submit{background:linear-gradient(135deg,#8debe0,#48bfc2)!important;color:#08202a!important}
+.state{border-color:#315b73!important;background:#10263a!important}
+@media(max-width:480px){main{padding:10px!important}.items{grid-template-columns:1fr!important;gap:9px!important}.item{display:grid!important;grid-template-columns:112px minmax(0,1fr)!important;grid-template-rows:auto auto auto 1fr!important;column-gap:10px!important;row-gap:5px!important;align-items:start!important}.item-photo{grid-column:1!important;grid-row:1/5!important;aspect-ratio:1/1!important;min-height:112px!important;max-height:112px!important}.item .muted,.item h3,.item p,.item .price,.item .add{grid-column:2!important}.item .muted{font-size:10px!important}.item h3{font-size:14px!important}.item p{font-size:11px!important}.price{font-size:15px!important}.add{width:100%!important;padding:9px 6px!important;font-size:12px!important;align-self:end!important}}
+
+/* Final mobile balance: larger food photo, compact add button */
+@media(max-width:480px){
+ #items .item{grid-template-columns:128px minmax(0,1fr)!important;column-gap:11px!important;row-gap:4px!important;padding:10px!important}
+ #items .item-photo{width:128px!important;height:128px!important;min-height:128px!important;max-height:128px!important;aspect-ratio:1/1!important;grid-column:1!important;grid-row:1/6!important}
+ #items .item-photo img{object-fit:contain!important;padding:0!important}
+ #items .item .add{width:auto!important;justify-self:start!important;align-self:end!important;min-height:32px!important;padding:6px 11px!important;font-size:11px!important;line-height:1.2!important;border-radius:9px!important;box-shadow:0 2px 7px #03152166!important}
+ #items .item h3{font-size:14px!important;margin-top:1px!important}
+ #items .item p{font-size:10px!important}
+ #items .item .price{font-size:14px!important}
+}
+@media(max-width:360px){
+ #items .item{grid-template-columns:112px minmax(0,1fr)!important}
+ #items .item-photo{width:112px!important;height:112px!important;min-height:112px!important;max-height:112px!important}
+}
+
+/* Two-column menu grid: dish name above full photo, Add button directly below */
+#items.items{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important}
+#items .item{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:6px!important;min-width:0!important;padding:9px!important}
+#items .item .muted{order:1!important;font-size:10px!important;line-height:1.2!important}
+#items .item h3{order:2!important;font-size:14px!important;line-height:1.25!important;min-height:35px!important}
+#items .item-photo{order:3!important;width:100%!important;height:auto!important;aspect-ratio:4/3!important;min-height:0!important;max-height:none!important;flex:none!important;display:grid!important;place-items:center!important;overflow:hidden!important;background:#091b2c!important}
+#items .item-photo img{width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;padding:3px!important}
+#items .item .add{order:4!important;display:block!important;width:100%!important;min-height:34px!important;height:auto!important;margin:0!important;padding:7px 5px!important;font-size:11px!important;line-height:1.2!important;border-radius:9px!important}
+#items .item p{order:5!important;font-size:10px!important;line-height:1.3!important;min-height:27px!important}
+#items .item .price{order:6!important;font-size:14px!important;margin-top:auto!important}
+@media(max-width:360px){
+ #items.items{gap:7px!important}
+ #items .item{padding:7px!important}
+ #items .item h3{font-size:12px!important;min-height:31px!important}
+ #items .item .add{font-size:10px!important;padding:7px 3px!important}
+}
+
+/* Improve text contrast and brightness across customer menu */
+body{color:#f8fcff!important}
+.kicker{color:#a5fff1!important}
+.brand{color:#b5fff4!important;text-shadow:0 1px 8px #53d9d055}
+.table{color:#f0f8ff!important}
+.hero h2,.cart h2{color:#a9fff2!important}
+.muted,.item .muted{color:#d0e4ef!important}
+#items .item h3{color:#ffffff!important;text-shadow:0 1px 4px #0008}
+#items .item p{color:#d8e8f2!important}
+#items .item .price{color:#8effe9!important;text-shadow:0 1px 5px #38b8b044}
+.chip{color:#f0f8ff!important}
+.chip.active{color:#071b27!important}
+.cartrow,.cartrow b{color:#f6fbff!important}
+.total{color:#a5fff1!important}
+label{color:#e1f3fa!important}
+input,textarea{color:#ffffff!important}
+input::placeholder,textarea::placeholder{color:#a9c0d0!important;opacity:1}
+.state{color:#f3f9ff!important}
+footer{color:#b5cbd8!important}
+</style>
+</head>
+<body>
+<header><div class="kicker">RESTAURANT · ONLINE ORDER</div><div class="brand" id="businessName">Restaurant Menu</div><div class="table" id="tableName">Order from home · Delivery / Pickup</div></header>
+<main>
+<div id="loading" class="state">🍽️ Loading menu…</div>
+<div id="app" hidden>
+<section class="hero"><h2>🙏 हार्दिक स्वागत छ!</h2><div class="muted">हाम्रो रेस्टुरेन्टमा तपाईंलाई हार्दिक स्वागत छ। ❤️ आफ्नो मनपर्ने परिकार छान्नुहोस् र अर्डर गर्नुहोस्। तपाईंको सेवा गर्न पाउँदा हामी खुसी छौँ।</div></section>
+
+<div class="categories" id="categories"></div>
+<section class="items" id="items"></section>
+<section class="cart" id="cart">
+<h2>🛒 Your Order</h2><div id="cartItems" class="muted">Your cart is empty.</div>
+<div class="total"><span>Total</span><span id="total">0.00</span></div>
+<label>Name (optional)<input id="customerName" maxlength="120" placeholder="Your name"></label><label>Phone number<input id="customerPhone" type="tel" maxlength="40" placeholder="Contact number"></label><label>Order type<select id="fulfillment"><option value="delivery">🏠 Home delivery</option><option value="takeaway">🥡 Pickup from restaurant</option></select></label><label id="deliveryAddressLabel">Delivery address<textarea id="deliveryAddress" rows="2" maxlength="500" placeholder="House number, street, area..."></textarea></label>
+<label>Phone number (optional)<input id="customerPhone" type="tel" maxlength="40" placeholder="You can skip this"></label>
+<div class="muted">No name or phone needed — you can order as a Guest.</div>
+<label>Notes for kitchen<textarea id="notes" rows="2" maxlength="1000" placeholder="Less spicy, no onion…"></textarea></label>
+<button class="submit" id="placeOrder" disabled>Place order</button>
+</section>
+</div>
+<div id="result" hidden></div>
+</main><footer>Powered by All-in-One Restaurant Ordering</footer>
+<script type="module">
+let createClient;
+try{({createClient}=await import("https://esm.sh/@supabase/supabase-js@2.57.0"));}
+catch(e){({createClient}=await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/+esm"));}
+const db=createClient("https://afqobtagblejkefbywea.supabase.co","sb_publishable__jcnoZA6-fsGFPFL-f-p2g_HR7CjEao",{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+const slug=new URLSearchParams(location.search).get("business");
+const $=id=>document.getElementById(id);let menu=[],cart=new Map(),active="All",currency="";
+const money=n=>(currency?currency+" ":"")+Number(n||0).toFixed(2);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function draw(){
+ const cats=["All",...new Set(menu.map(x=>x.category||"Other"))];
+ $("categories").innerHTML=cats.map(x=>'<button class="chip '+(active===x?"active":"")+'" data-cat="'+esc(x)+'">'+esc(x)+'</button>').join("");
+ $("categories").querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{active=b.dataset.cat;draw();});
+ const rows=menu.filter(x=>active==="All"||x.category===active);
+ $("items").innerHTML=rows.map(x=>{
+  const photo=x.image_path?db.storage.from("product-images").getPublicUrl(x.image_path).data.publicUrl:"";
+  return '<article class="item"><div class="item-photo">'+(photo?'<img src="'+esc(photo)+'" alt="'+esc(x.name)+'" loading="lazy" onerror="this.style.display=\'none\'">':'<span class="item-photo-fallback">🍽️</span>')+'</div><div class="muted">'+esc(x.category||"Menu")+'</div><h3>'+esc(x.name)+'</h3><p>'+esc(x.description||"")+'</p><div class="price">'+money(x.price)+'</div><button class="add" data-add="'+x.id+'">＋ Add to order</button></article>';
+ }).join("")||'<div class="state">No menu items available right now.</div>';
+ $("items").querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const id=b.dataset.add;cart.set(id,Math.min(50,(cart.get(id)||0)+1));drawCart();});
+ drawCart();
+}
+function drawCart(){
+ const rows=[...cart.entries()].map(([id,qty])=>({item:menu.find(x=>x.id===id),qty})).filter(x=>x.item);
+ if(!rows.length){$("cartItems").textContent="Your cart is empty.";$("total").textContent=money(0);$("placeOrder").disabled=true;return;}
+ $("cartItems").innerHTML=rows.map(({item,qty})=>'<div class="cartrow"><div><b>'+esc(item.name)+'</b><div class="muted">'+money(item.price)+' each · '+money(item.price*qty)+'</div></div><div class="qty"><button data-minus="'+item.id+'">−</button><b>'+qty+'</b><button data-plus="'+item.id+'">+</button></div></div>').join("");
+ $("cartItems").querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>{const q=(cart.get(b.dataset.minus)||0)-1;if(q<=0)cart.delete(b.dataset.minus);else cart.set(b.dataset.minus,q);drawCart();});
+ $("cartItems").querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>{cart.set(b.dataset.plus,Math.min(50,(cart.get(b.dataset.plus)||0)+1));drawCart();});
+ $("total").textContent=money(rows.reduce((a,x)=>a+Number(x.item.price)*x.qty,0));$("placeOrder").disabled=false;
+}
+$("fulfillment").onchange=()=>{$("deliveryAddressLabel").hidden=$("fulfillment").value!=="delivery";};
+async function load(){
+ if(!slug)throw new Error("Restaurant online link is incomplete. Please ask the restaurant for its online menu link.");
+ const {data,error}=await db.rpc("get_restaurant_online_menu",{p_business_slug:slug});
+ if(error)throw error;if(!data)throw new Error("This restaurant online menu is unavailable.");
+ $("businessName").textContent=data.business_name||"Restaurant";
+ $("tableName").textContent="🏠 Order from home · Delivery or pickup";
+ currency=String(data.currency_code||"").trim();menu=Array.isArray(data.menu)?data.menu:[];
+ $("loading").hidden=true;$("app").hidden=false;draw();
+}
+$("placeOrder").onclick=async()=>{
+ if(!cart.size)return;
+ const fulfillment=$("fulfillment").value,address=$("deliveryAddress").value.trim();
+ if(fulfillment==="delivery"&&address.length<5){alert("कृपया पूरा डेलिभरी ठेगाना लेख्नुहोस्।");$("deliveryAddress").focus();return;}
+ const btn=$("placeOrder");btn.disabled=true;btn.textContent="Sending order…";
+ try{
+  const items=[...cart.entries()].map(([menu_item_id,quantity])=>({menu_item_id,quantity}));
+  const {data,error}=await db.rpc("submit_restaurant_online_order",{
+   p_business_slug:slug,p_customer_name:$("customerName").value,p_customer_phone:$("customerPhone").value,
+   p_delivery_address:address,p_fulfillment:fulfillment,p_notes:$("notes").value,p_items:items
+  });
+  if(error)throw error;
+  $("app").hidden=true;$("result").hidden=false;
+  $("result").innerHTML='<section class="state order-confirm"><div class="big">✅</div><h2>अर्डर सफलतापूर्वक पठाइयो!</h2><p>तपाईंको अर्डर रेस्टुरेन्टको Kitchen मा पुगेको छ।</p><div class="order-ticket"><div><small>ORDER NUMBER</small><b>#'+esc(data.order_number)+'</b></div><div><small>ORDER TYPE</small><b>'+(fulfillment==="delivery"?"Home Delivery":"Pickup")+'</b></div><div><small>TOTAL</small><b>'+money(data.total)+'</b></div></div><p>रेस्टुरेन्टले अर्डर पुष्टि गरेपछि तपाईंलाई सम्पर्क गर्नेछ।</p></section>';
+ }catch(e){alert(e.message||"Order could not be sent. Please try again.");btn.disabled=false;btn.textContent="Place order";}
+};
+try{await load();}catch(e){$("loading").innerHTML='<div class="big">⚠️</div><h2>Menu unavailable</h2><p class="error">'+esc(e.message||"Please try again.")+'</p><button class="submit" onclick="location.reload()">Retry</button>';}
+</script></body></html>
