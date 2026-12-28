@@ -9,6 +9,7 @@ const APP_SHELL = [
   "./admin-login.html",
   "./customer.html",
   "./restaurant-order.html",
+  "./restaurant-home-order.html",
   "./rider.html",
   "./shop.html",
   "./manifest.webmanifest",
